@@ -31,8 +31,7 @@ noaa_fixture_router <- function(req) {
     return(mock_response(fixture_text("inventory.txt"), type = "text/plain"))
   }
   dataset <- httr2::url_parse(url)$query$dataset
-  file <- switch(
-    dataset,
+  file <- switch(dataset,
     "daily-summaries" = "daily.csv",
     "global-summary-of-the-month" = "monthly.csv",
     "global-summary-of-the-year" = "annual.csv",
@@ -41,7 +40,8 @@ noaa_fixture_router <- function(req) {
   )
   if (is.null(file)) {
     return(mock_response(
-      '{"errorMessage":"Invalid dataset"}', status = 400L,
+      '{"errorMessage":"Invalid dataset"}',
+      status = 400L,
       type = "application/json"
     ))
   }

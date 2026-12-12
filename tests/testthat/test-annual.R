@@ -13,9 +13,10 @@ test_that("noaa_annual returns one row per year", {
   on.exit(options(op))
 
   df <- noaa_annual("USW00094728", "2020-01-01", "2024-01-01",
-                    datatypes = "TAVG")
+    datatypes = "TAVG"
+  )
   expect_s3_class(df, "data.frame")
   expect_s3_class(df$date, "Date")
-  expect_equal(nrow(df), 5)
+  expect_identical(nrow(df), 5L)
   expect_false(is.unsorted(df$date))
 })

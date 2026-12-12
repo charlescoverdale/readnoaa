@@ -3,22 +3,8 @@
 #' Returns annual summary data from the NCEI Global Summary of the Year
 #' dataset.
 #'
-#' @param station Character. One or more station IDs.
-#' @param start_date Character. Start date in `"YYYY-MM-DD"` or
-#'   `"YYYY-MM"` format.
-#' @param end_date Character. End date in the same format.
-#' @param datatypes Optional character vector of data type codes.
-#' @param units Character. `"metric"` (default) or `"standard"`.
-#' @param include_flags Logical. Include data quality flags from NCEI
-#'   (default `FALSE`).
-#' @param include_location Logical. Include station latitude, longitude,
-#'   and elevation columns (default `FALSE`).
-#' @param drop_empty Logical. Drop columns that contain no data at all.
-#'   Defaults to `TRUE` when `datatypes` is `NULL`.
-#' @param cache Logical. Use cached data if available (default `TRUE`).
-#' @param refresh Logical. Ignore any cached copy and refetch (default
-#'   `FALSE`).
 #'
+#' @inheritParams noaa_monthly
 #' @return A data frame with columns including:
 #' \describe{
 #'   \item{station}{Character. Station identifier.}

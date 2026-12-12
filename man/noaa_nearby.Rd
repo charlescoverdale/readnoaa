@@ -27,7 +27,8 @@ noaa_nearby(
 e.g. \code{"TMAX"}. Only stations reporting all of them are returned.}
 
 \item{active_since}{Optional integer year. Only stations whose record
-extends to that year or later are returned.}
+extends to that year or later are returned. When \code{datatypes} is also
+given, the test applies to those data types.}
 
 \item{limit}{Integer. Maximum number of results (default 25). Use \code{Inf}
 for no limit.}

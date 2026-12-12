@@ -74,7 +74,9 @@ noaa_cache_info <- function() {
   out <- data.frame(
     file     = basename(files),
     size_kb  = round(info$size / 1024, 1),
-    age_days = round(as.numeric(difftime(Sys.time(), info$mtime, units = "days")), 2),
+    age_days = round(
+      as.numeric(difftime(Sys.time(), info$mtime, units = "days")), 2
+    ),
     stringsAsFactors = FALSE
   )
   out <- out[order(-out$size_kb), , drop = FALSE]

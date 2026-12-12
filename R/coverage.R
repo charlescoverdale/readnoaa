@@ -15,13 +15,11 @@
 #' The inventory file is around 36 MB. It is downloaded on first use and
 #' cached locally thereafter.
 #'
-#' @param station Character. One or more station IDs.
+#' @inheritParams noaa_monthly
 #' @param datatypes Optional character vector of data type (element) codes,
 #'   e.g. `c("TMAX", "PRCP")`, to restrict the result to.
 #' @param cache Logical. Use the cached inventory if available
 #'   (default `TRUE`).
-#' @param refresh Logical. Ignore any cached copy and refetch (default
-#'   `FALSE`).
 #'
 #' @param element Deprecated. Use `datatypes` instead.
 #' @return A data frame with columns:
@@ -61,8 +59,14 @@ noaa_coverage <- function(station, datatypes = NULL, cache = TRUE,
   missing_ids <- setdiff(station, unique(inv$station))
   if (length(missing_ids)) {
     cli::cli_warn(c(
-      "No inventory entry for {length(missing_ids)} station{?s}: {.val {missing_ids}}.",
-      "i" = "The GHCN-Daily inventory covers daily datasets only; hourly and marine station IDs will not appear."
+      paste(
+        "No inventory entry for {length(missing_ids)} station{?s}:",
+        "{.val {missing_ids}}."
+      ),
+      "i" = paste(
+        "The GHCN-Daily inventory covers daily datasets only; hourly and",
+        "marine station IDs will not appear."
+      )
     ))
   }
 

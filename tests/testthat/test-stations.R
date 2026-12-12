@@ -6,24 +6,24 @@ test_that("filter_bbox validates its input", {
 
 test_that("filter_bbox keeps only points inside the box", {
   df <- data.frame(
-    station  = c("in", "out_lat", "out_lon", "missing"),
-    latitude  = c(51.5, 20.0, 51.5, NA),
+    station = c("in", "out_lat", "out_lon", "missing"),
+    latitude = c(51.5, 20.0, 51.5, NA),
     longitude = c(-0.1, -0.1, 90.0, -0.1)
   )
   out <- filter_bbox(df, c(51.3, -0.5, 51.7, 0.3))
-  expect_equal(out$station, "in")
+  expect_identical(out$station, "in")
 })
 
 test_that("match_name treats text literally by default", {
   names_vec <- c("HEATHROW", "ST. LOUIS (LAMBERT)", "BEATHROW")
 
-  expect_equal(sum(match_name(names_vec, "HEATHROW", regex = FALSE)), 1)
+  expect_identical(sum(match_name(names_vec, "HEATHROW", regex = FALSE)), 1L)
   # A regex metacharacter must not act as a wildcard
-  expect_equal(sum(match_name(names_vec, ".EATHROW", regex = FALSE)), 0)
-  expect_equal(sum(match_name(names_vec, ".EATHROW", regex = TRUE)), 2)
+  expect_identical(sum(match_name(names_vec, ".EATHROW", regex = FALSE)), 0L)
+  expect_identical(sum(match_name(names_vec, ".EATHROW", regex = TRUE)), 2L)
   # Unbalanced parentheses would be an invalid regex
   expect_no_error(match_name(names_vec, "ST. LOUIS (", regex = FALSE))
-  expect_equal(sum(match_name(names_vec, "ST. LOUIS (", regex = FALSE)), 1)
+  expect_identical(sum(match_name(names_vec, "ST. LOUIS (", regex = FALSE)), 1L)
 })
 
 test_that("match_name is case-insensitive in both modes", {
@@ -39,8 +39,10 @@ test_that("noaa_stations returns documented columns", {
 
   df <- noaa_stations(text = "Heathrow")
   expect_s3_class(df, "data.frame")
-  expect_true(all(c("station", "name", "latitude", "longitude", "elevation",
-                    "state", "gsn_flag", "hcn_crn_flag", "wmo_id") %in% names(df)))
+  expect_true(all(c(
+    "station", "name", "latitude", "longitude", "elevation",
+    "state", "gsn_flag", "hcn_crn_flag", "wmo_id"
+  ) %in% names(df)))
   expect_gt(nrow(df), 0)
 })
 
@@ -51,7 +53,7 @@ test_that("missing elevations are NA rather than the -999.9 sentinel", {
   on.exit(options(op))
 
   df <- noaa_stations(limit = Inf)
-  expect_equal(sum(df$elevation == -999.9, na.rm = TRUE), 0)
+  expect_identical(sum(df$elevation == -999.9, na.rm = TRUE), 0L)
   expect_gt(sum(is.na(df$elevation)), 0)
 })
 
@@ -76,6 +78,6 @@ test_that("noaa_nearby handles a location with no stations nearby", {
   # Middle of the South Pacific
   df <- noaa_nearby(-40, -140, radius_km = 20)
   expect_s3_class(df, "data.frame")
-  expect_equal(nrow(df), 0)
+  expect_identical(nrow(df), 0L)
   expect_true("distance_km" %in% names(df))
 })

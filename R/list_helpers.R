@@ -81,12 +81,12 @@ noaa_datasets <- function() {
 #' stop recording some variables. Supply `start_date` and `end_date` to see
 #' only the elements whose record overlaps the period you care about.
 #'
+#' @inheritParams noaa_monthly
 #' @param dataset Character. Dataset identifier (e.g. `"daily-summaries"`).
 #' @param station Character. A station ID to query.
 #' @param start_date,end_date Optional character dates. For the daily
 #'   datasets these restrict the result to elements recorded during the
 #'   window; for other datasets they bound the sample request.
-#' @param cache Logical. Use cached data if available (default `TRUE`).
 #'
 #' @return A character vector of available data type codes.
 #'
@@ -118,8 +118,12 @@ noaa_datatypes <- function(dataset, station, start_date = NULL,
     # A station's element list covers its whole history, so restrict to the
     # elements whose record actually overlaps the window of interest.
     if (nrow(cov) > 0L && (!is.null(start_date) || !is.null(end_date))) {
-      from <- if (is.null(start_date)) -Inf else as.integer(format(as.Date(validate_date(start_date, "start_date")), "%Y"))
-      to   <- if (is.null(end_date))    Inf else as.integer(format(as.Date(validate_date(end_date, "end_date")), "%Y"))
+      year_of <- function(x, arg) {
+        as.integer(format(as.Date(validate_date(x, arg)), "%Y"))
+      }
+      from <- if (is.null(start_date)) -Inf else
+        year_of(start_date, "start_date")
+      to   <- if (is.null(end_date)) Inf else year_of(end_date, "end_date")
       cov  <- cov[cov$last_year >= from & cov$first_year <= to, , drop = FALSE]
     }
 
@@ -156,7 +160,10 @@ noaa_datatypes <- function(dataset, station, start_date = NULL,
 
   if (nrow(df) == 0L) {
     cli::cli_warn(c(
-      "No data returned for {.val {station}} between {.val {start_date}} and {.val {end_date}}.",
+      paste(
+        "No data returned for {.val {station}} between",
+        "{.val {start_date}} and {.val {end_date}}."
+      ),
       "i" = "Widen the window with {.arg start_date} and {.arg end_date}."
     ))
     return(character())

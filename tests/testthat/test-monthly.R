@@ -15,6 +15,6 @@ test_that("noaa_monthly returns one row per month", {
   df <- noaa_monthly("USW00094728", "2024-01", "2024-12", datatypes = "TAVG")
   expect_s3_class(df, "data.frame")
   expect_s3_class(df$date, "Date")
-  expect_equal(nrow(df), 12)
+  expect_identical(nrow(df), 12L)
   expect_false(is.unsorted(df$date))
 })

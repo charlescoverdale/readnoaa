@@ -4,13 +4,14 @@
 
 # Wraps the fixture router and records every request URL it sees.
 recording_router <- function() {
-  seen <- character()
+  seen <- new.env()
+  seen$urls <- character()
   list(
     respond = function(req) {
-      seen <<- c(seen, req$url)
+      seen$urls <- c(seen$urls, req$url)
       noaa_fixture_router(req)
     },
-    urls = function() seen
+    urls = function() seen$urls
   )
 }
 
@@ -23,7 +24,7 @@ test_that("noaa_daily parses a recorded response into a tidy frame", {
   local_noaa_mock()
   df <- suppressMessages(noaa_daily("USW00094728", "2024-01-01", "2024-01-07"))
 
-  expect_identical(names(df), c("station", "name", "date", "prcp", "tmax", "tmin"))
+  expect_named(df, c("station", "name", "date", "prcp", "tmax", "tmin"))
   expect_identical(nrow(df), 7L)
   expect_s3_class(df$date, "Date")
   expect_identical(df$date[1], as.Date("2024-01-01"))
@@ -58,7 +59,10 @@ test_that("noaa_monthly returns monthly dates", {
   )
   expect_identical(nrow(df), 3L)
   expect_s3_class(df$date, "Date")
-  expect_identical(df$date, as.Date(c("2024-01-01", "2024-02-01", "2024-03-01")))
+  expect_identical(
+    df$date,
+    as.Date(c("2024-01-01", "2024-02-01", "2024-03-01"))
+  )
   expect_true(all(c("prcp", "tavg") %in% names(df)))
 })
 
@@ -96,11 +100,14 @@ test_that("noaa_get passes a bounding box and switches normals to standard", {
   rec <- recording_router()
   local_noaa_mock(rec$respond)
   suppressMessages(noaa_get(
-    "daily-summaries", station = "USW00094728",
+    "daily-summaries",
+    station = "USW00094728",
     start_date = "2024-01-01", end_date = "2024-01-07",
     bbox = c(40, -75, 41, -73)
   ))
-  suppressMessages(noaa_get("normals-monthly-1991-2020", station = "USW00094728"))
+  suppressMessages(
+    noaa_get("normals-monthly-1991-2020", station = "USW00094728")
+  )
 
   urls <- rec$urls()
   expect_identical(query_of(urls[1])$boundingBox, "40,-75,41,-73")
@@ -113,8 +120,11 @@ test_that("noaa_get passes a bounding box and switches normals to standard", {
 test_that("a second identical request is served from the cache", {
   rec <- recording_router()
   local_noaa_mock(rec$respond)
-  first  <- suppressMessages(noaa_daily("USW00094728", "2024-01-01", "2024-01-07"))
-  second <- suppressMessages(noaa_daily("USW00094728", "2024-01-01", "2024-01-07"))
+  fetch <- function() {
+    suppressMessages(noaa_daily("USW00094728", "2024-01-01", "2024-01-07"))
+  }
+  first <- fetch()
+  second <- fetch()
 
   expect_length(rec$urls(), 1L)
   expect_identical(first, second)
@@ -131,7 +141,7 @@ test_that("refresh = TRUE and cache = FALSE both bypass the cache", {
   expect_length(rec$urls(), 3L)
 })
 
-test_that("noaa_cache_info lists cached files and noaa_clear_cache empties them", {
+test_that("noaa_cache_info lists the cache and noaa_clear_cache empties it", {
   local_noaa_mock()
   suppressMessages(noaa_daily("USW00094728", "2024-01-01", "2024-01-07"))
 
@@ -155,8 +165,10 @@ test_that("noaa_clear_cache reports when there is no cache directory", {
 
 test_that("an HTTP error from NCEI surfaces the API's own message", {
   local_noaa_mock(function(req) {
-    mock_response('{"errorMessage":"Bad station"}', status = 400L,
-                  type = "application/json")
+    mock_response('{"errorMessage":"Bad station"}',
+      status = 400L,
+      type = "application/json"
+    )
   })
   expect_error(
     suppressMessages(noaa_daily("BAD", "2024-01-01", "2024-01-07")),
@@ -195,8 +207,12 @@ test_that("a connection failure gives a clear error", {
 })
 
 test_that("an HTTP error on a metadata file is reported", {
-  local_noaa_mock(function(req) mock_response("", status = 503L,
-                                              type = "text/plain"))
+  local_noaa_mock(function(req) {
+    mock_response("",
+      status = 503L,
+      type = "text/plain"
+    )
+  })
   expect_error(suppressMessages(noaa_coverage("USW00094728")), "HTTP 503")
 })
 
@@ -250,8 +266,10 @@ test_that("noaa_nearby finds and ranks stations around a point", {
   expect_false(is.unsorted(df$distance_km))
   expect_true(all(df$distance_km <= 20))
 
-  tmax <- suppressMessages(noaa_nearby(40.78, -73.97, radius_km = 30,
-                                       datatypes = "TMAX", limit = 2))
+  tmax <- suppressMessages(noaa_nearby(40.78, -73.97,
+    radius_km = 30,
+    datatypes = "TMAX", limit = 2
+  ))
   expect_lte(nrow(tmax), 2L)
 
   none <- suppressMessages(noaa_nearby(0, 0, radius_km = 5))
@@ -261,7 +279,9 @@ test_that("noaa_nearby finds and ranks stations around a point", {
 
 test_that("noaa_coverage reports element records and flags unknown stations", {
   local_noaa_mock()
-  cov <- suppressMessages(noaa_coverage("USW00094728", datatypes = c("tmax", "prcp")))
+  cov <- suppressMessages(
+    noaa_coverage("USW00094728", datatypes = c("tmax", "prcp"))
+  )
   expect_identical(cov$element, c("PRCP", "TMAX"))
   expect_identical(cov$years, cov$last_year - cov$first_year + 1L)
 
@@ -284,7 +304,8 @@ test_that("noaa_datatypes reads the inventory for daily datasets", {
 
   # TAVG ran 1998 to 2005 at Central Park, so a later window drops it.
   recent <- suppressMessages(noaa_datatypes(
-    "daily-summaries", "USW00094728", start_date = "2020-01-01",
+    "daily-summaries", "USW00094728",
+    start_date = "2020-01-01",
     end_date = "2024-12-31"
   ))
   expect_true("TAVG" %in% all_time)
@@ -325,7 +346,7 @@ test_that("noaa_datatypes warns when the sample request is empty", {
 
 # ---- messages ----------------------------------------------------------------
 
-test_that("progress messages show by default and readnoaa.quiet silences them", {
+test_that("readnoaa.quiet silences progress messages", {
   local_noaa_mock()
   expect_message(
     noaa_daily("USW00094728", "2024-01-01", "2024-01-07"),
@@ -334,7 +355,8 @@ test_that("progress messages show by default and readnoaa.quiet silences them", 
 
   withr::local_options(readnoaa.quiet = TRUE)
   expect_silent(noaa_daily("USW00094728", "2024-01-01", "2024-01-07",
-                           refresh = TRUE))
+    refresh = TRUE
+  ))
   expect_silent(noaa_stations(text = "heathrow"))
   expect_silent(noaa_coverage("USW00094728"))
   expect_silent(noaa_clear_cache())

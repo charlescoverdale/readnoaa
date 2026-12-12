@@ -14,27 +14,18 @@
 #' altogether. Use [noaa_coverage()] to check a station's record before
 #' relying on it.
 #'
+#' @inheritParams noaa_monthly
 #' @param station Character. One or more station IDs (e.g.
 #'   `"USW00094728"` for Central Park, NYC).
-#' @param start_date Character. Start date in `"YYYY-MM-DD"` or
-#'   `"YYYY-MM"` format.
-#' @param end_date Character. End date in the same format.
 #' @param datatypes Optional character vector of data type codes to retrieve
 #'   (e.g. `c("TMAX", "TMIN")`). If `NULL`, all available types are returned.
 #' @param units Character. `"metric"` (default, Celsius/mm) or `"standard"`
 #'   (Fahrenheit/inches).
-#' @param include_flags Logical. Include data quality flags from NCEI
-#'   (default `FALSE`).
-#' @param include_location Logical. Include station latitude, longitude,
-#'   and elevation columns (default `FALSE`).
 #' @param drop_empty Logical. Drop columns that contain no data at all.
 #'   Defaults to `TRUE` when `datatypes` is `NULL`, because an unfiltered
 #'   request returns the whole GHCN-Daily element set as columns and few
 #'   stations report more than a handful of them. When you name `datatypes`
 #'   explicitly, every requested column is kept.
-#' @param cache Logical. Use cached data if available (default `TRUE`).
-#' @param refresh Logical. Ignore any cached copy and refetch (default
-#'   `FALSE`).
 #'
 #' @return A data frame with columns including:
 #' \describe{

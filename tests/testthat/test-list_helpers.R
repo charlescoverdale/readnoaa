@@ -17,7 +17,7 @@ test_that("noaa_datasets only advertises supported identifiers", {
 
 test_that("noaa_datasets records datasets that need a bounding box", {
   df <- noaa_datasets()
-  expect_equal(df$requires[df$dataset == "global-marine"], "bbox")
+  expect_identical(df$requires[df$dataset == "global-marine"], "bbox")
 })
 
 test_that("noaa_datatypes reports what a station records, not the schema", {
@@ -35,7 +35,8 @@ test_that("noaa_datatypes reports what a station records, not the schema", {
   expect_lt(length(all_time), 100)
 
   recent <- noaa_datatypes("daily-summaries", "USW00094728",
-                           start_date = "2025-01-01")
+    start_date = "2025-01-01"
+  )
   expect_lt(length(recent), length(all_time))
   expect_true(all(c("TMAX", "TMIN", "PRCP") %in% recent))
 })

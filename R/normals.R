@@ -9,7 +9,8 @@
 #' \describe{
 #'   \item{`"monthly"`}{`normals-monthly-1991-2020`. Twelve rows per station.}
 #'   \item{`"daily"`}{`normals-daily-1991-2020`. One row per day of the year.}
-#'   \item{`"hourly"`}{`normals-hourly-1991-2020`. One row per hour of the year.}
+#'   \item{`"hourly"`}{`normals-hourly-1991-2020`. One row per hour of the
+#'     year.}
 #'   \item{`"annual"`}{`normals-annualseasonal-1991-2020`. One row per station,
 #'     covering annual and seasonal statistics.}
 #' }
@@ -36,22 +37,12 @@
 #' published units and, unlike the observational functions, has no metric
 #' option. Convert after the fact if you need Celsius or millimetres.
 #'
-#' @param station Character. One or more station IDs.
+#' @inheritParams noaa_monthly
 #' @param period Character. One of `"monthly"`, `"daily"`, `"hourly"`, or
 #'   `"annual"`.
-#' @param datatypes Optional character vector of data type codes.
 #' @param start_date,end_date Optional character dates bounding the window
 #'   for the `"daily"` and `"hourly"` periods. Ignored for `"monthly"` and
 #'   `"annual"`, which cover the whole year by construction.
-#' @param include_flags Logical. Include data quality flags from NCEI
-#'   (default `FALSE`).
-#' @param include_location Logical. Include station latitude, longitude,
-#'   and elevation columns (default `FALSE`).
-#' @param drop_empty Logical. Drop columns that contain no data at all.
-#'   Defaults to `TRUE` when `datatypes` is `NULL`.
-#' @param cache Logical. Use cached data if available (default `TRUE`).
-#' @param refresh Logical. Ignore any cached copy and refetch (default
-#'   `FALSE`).
 #'
 #' @return A data frame. Columns vary by period, but typically include
 #'   `station`, a climatological `date` with derived `month`/`day`/`hour`
@@ -95,14 +86,28 @@ noaa_normals <- function(station, period = "monthly", datatypes = NULL,
 
   if (needs_window) {
     # 2020 is a leap year, so the default window includes 29 February.
-    start_date <- if (is.null(start_date)) "2020-01-01" else validate_date(start_date, "start_date")
-    end_date   <- if (is.null(end_date))   "2020-12-31" else validate_date(end_date, "end_date")
+    start_date <- if (is.null(start_date)) {
+      "2020-01-01"
+    } else {
+      validate_date(start_date, "start_date")
+    }
+    end_date <- if (is.null(end_date)) {
+      "2020-12-31"
+    } else {
+      validate_date(end_date, "end_date")
+    }
     validate_date_range(start_date, end_date)
   } else {
     if (!is.null(start_date) || !is.null(end_date)) {
       cli::cli_warn(c(
-        "{.arg start_date} and {.arg end_date} are ignored for {.val {period}} normals.",
-        "i" = "The {.val {period}} dataset covers the full year in one response."
+        paste(
+          "{.arg start_date} and {.arg end_date} are ignored for",
+          "{.val {period}} normals."
+        ),
+        "i" = paste(
+          "The {.val {period}} dataset covers the full year in one",
+          "response."
+        )
       ))
     }
     start_date <- NULL

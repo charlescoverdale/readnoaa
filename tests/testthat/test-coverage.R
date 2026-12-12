@@ -26,7 +26,7 @@ test_that("noaa_coverage distinguishes current from lapsed stations", {
   cov <- noaa_coverage(c("USW00094728", "ASN00066062"), datatypes = "TMAX")
 
   central_park <- cov$last_year[cov$station == "USW00094728"]
-  sydney_obs   <- cov$last_year[cov$station == "ASN00066062"]
+  sydney_obs <- cov$last_year[cov$station == "ASN00066062"]
 
   # Central Park is maintained; Sydney Observatory Hill stopped years ago
   expect_gt(central_park, sydney_obs)

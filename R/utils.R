@@ -27,7 +27,10 @@ validate_date <- function(x, arg_name = "date") {
     return(paste0(x, "-01"))
   }
   cli::cli_abort(
-    "{.arg {arg_name}} must be in {.val YYYY-MM-DD} or {.val YYYY-MM} format, not {.val {x}}."
+    paste(
+      "{.arg {arg_name}} must be in {.val YYYY-MM-DD} or {.val YYYY-MM}",
+      "format, not {.val {x}}."
+    )
   )
 }
 
@@ -43,7 +46,10 @@ validate_date_range <- function(start_date, end_date) {
   e <- as.Date(end_date)
   if (s > e) {
     cli::cli_abort(
-      "{.arg start_date} ({.val {start_date}}) must be before {.arg end_date} ({.val {end_date}})."
+      paste(
+        "{.arg start_date} ({.val {start_date}}) must be before",
+        "{.arg end_date} ({.val {end_date}})."
+      )
     )
   }
   invisible(NULL)
@@ -206,56 +212,8 @@ convert_date_column <- function(df) {
     return(df)
   }
 
-  all_match <- function(pat) all(grepl(pat, present))
-
-  # Hourly observations: ISO 8601 timestamps. Kept as POSIXct in UTC, which
-  # is the timescale NCEI publishes these datasets on.
-  if (all_match("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?$")) {
-    df$date <- as.POSIXct(x, format = "%Y-%m-%dT%H:%M:%S", tz = "UTC")
-    return(df)
-  }
-
-  if (all_match("^\\d{4}-\\d{2}-\\d{2}$")) {
-    df$date <- as.Date(x, format = "%Y-%m-%d")
-    return(df)
-  }
-
-  if (all_match("^\\d{4}-\\d{2}$")) {
-    df$date <- as.Date(paste0(x, "-01"), format = "%Y-%m-%d")
-    return(df)
-  }
-
-  if (all_match("^\\d{4}$")) {
-    df$date <- as.Date(paste0(x, "-01-01"), format = "%Y-%m-%d")
-    return(df)
-  }
-
-  # Hourly normals: MM-DDTHH:MM:SS
-  if (all_match("^\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?$")) {
-    df$date <- x
-    df <- insert_after_date(df, list(
-      month = as.integer(substr(x, 1, 2)),
-      day   = as.integer(substr(x, 4, 5)),
-      hour  = as.integer(substr(x, 7, 8))
-    ))
-    return(df)
-  }
-
-  # Daily normals: MM-DD
-  if (all_match("^\\d{2}-\\d{2}$")) {
-    df$date <- x
-    df <- insert_after_date(df, list(
-      month = as.integer(substr(x, 1, 2)),
-      day   = as.integer(substr(x, 4, 5))
-    ))
-    return(df)
-  }
-
-  # Monthly normals: MM
-  if (all_match("^\\d{1,2}$")) {
-    df$date <- x
-    df <- insert_after_date(df, list(month = as.integer(x)))
-    return(df)
+  for (fmt in date_formats) {
+    if (all(grepl(fmt$pattern, present))) return(fmt$convert(df, x))
   }
 
   # Anything unrecognised is left exactly as the API sent it rather than
@@ -265,12 +223,82 @@ convert_date_column <- function(df) {
 }
 
 
+#' Date layouts returned by NCEI, tried in order
+#'
+#' Observations become `Date` (or `POSIXct` for hourly data, in UTC, the
+#' timescale NCEI publishes on). Normals have no year, so they keep the
+#' text and gain `month`, `day` and `hour` columns as appropriate.
+#' @noRd
+date_formats <- list(
+  hourly = list(
+    pattern = "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?$",
+    convert = function(df, x) {
+      df$date <- as.POSIXct(x, format = "%Y-%m-%dT%H:%M:%S", tz = "UTC")
+      df
+    }
+  ),
+  daily = list(
+    pattern = "^\\d{4}-\\d{2}-\\d{2}$",
+    convert = function(df, x) {
+      df$date <- as.Date(x, format = "%Y-%m-%d")
+      df
+    }
+  ),
+  monthly = list(
+    pattern = "^\\d{4}-\\d{2}$",
+    convert = function(df, x) {
+      df$date <- as.Date(paste0(x, "-01"), format = "%Y-%m-%d")
+      df
+    }
+  ),
+  annual = list(
+    pattern = "^\\d{4}$",
+    convert = function(df, x) {
+      df$date <- as.Date(paste0(x, "-01-01"), format = "%Y-%m-%d")
+      df
+    }
+  ),
+  hourly_normals = list(
+    pattern = "^\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?$",
+    convert = function(df, x) {
+      df$date <- x
+      insert_after_date(df, list(
+        month = as.integer(substr(x, 1, 2)),
+        day   = as.integer(substr(x, 4, 5)),
+        hour  = as.integer(substr(x, 7, 8))
+      ))
+    }
+  ),
+  daily_normals = list(
+    pattern = "^\\d{2}-\\d{2}$",
+    convert = function(df, x) {
+      df$date <- x
+      insert_after_date(df, list(
+        month = as.integer(substr(x, 1, 2)),
+        day   = as.integer(substr(x, 4, 5))
+      ))
+    }
+  ),
+  monthly_normals = list(
+    pattern = "^\\d{1,2}$",
+    convert = function(df, x) {
+      df$date <- x
+      insert_after_date(df, list(month = as.integer(x)))
+    }
+  )
+)
+
+
 #' Insert derived columns immediately after `date`
 #' @noRd
 insert_after_date <- function(df, new_cols) {
   pos   <- match("date", names(df))
   left  <- df[, seq_len(pos), drop = FALSE]
-  right <- if (pos < ncol(df)) df[, seq(pos + 1L, ncol(df)), drop = FALSE] else NULL
+  right <- if (pos < ncol(df)) {
+    df[, seq(pos + 1L, ncol(df)), drop = FALSE]
+  } else {
+    NULL
+  }
 
   add <- as.data.frame(new_cols, stringsAsFactors = FALSE)
   out <- if (is.null(right)) cbind(left, add) else cbind(left, add, right)
@@ -333,7 +361,7 @@ order_by_station_date <- function(df) {
 drop_empty_cols <- function(df, keep = c("station", "name", "date",
                                          "month", "day", "hour")) {
   if (nrow(df) == 0L) return(df)
-  has_data <- vapply(df, function(x) any(!is.na(x)), logical(1))
+  has_data <- vapply(df, function(x) !all(is.na(x)), logical(1))
   has_data[names(df) %in% keep] <- TRUE
   df[, has_data, drop = FALSE]
 }

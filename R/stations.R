@@ -9,6 +9,7 @@
 #' Both draw on the GHCN-Daily element inventory, an additional file of
 #' around 36 MB that is downloaded on first use and cached thereafter.
 #'
+#' @inheritParams noaa_coverage
 #' @param bbox Optional numeric vector of length 4 defining a bounding box:
 #'   `c(south_lat, west_lon, north_lat, east_lon)`.
 #' @param text Optional character string to search station names
@@ -24,10 +25,7 @@
 #'   for no limit.
 #' @param cache Logical. Use cached station list if available
 #'   (default `TRUE`).
-#' @param refresh Logical. Ignore any cached copy and refetch (default
-#'   `FALSE`).
 #'
-#' @param element Deprecated. Use `datatypes` instead.
 #' @return A data frame with columns:
 #' \describe{
 #'   \item{station}{Character. Station identifier.}
@@ -91,21 +89,15 @@ noaa_stations <- function(bbox = NULL, text = NULL, datatypes = NULL,
 #' Searches for weather stations within a given radius of a point,
 #' sorted by distance. Uses the GHCN-Daily station inventory.
 #'
+#' @inheritParams noaa_stations
 #' @param lat Numeric. Latitude of the target location.
 #' @param lon Numeric. Longitude of the target location.
 #' @param radius_km Numeric. Search radius in kilometres (default 50).
-#' @param datatypes Optional character vector of data type (element) codes,
-#'   e.g. `"TMAX"`. Only stations reporting all of them are returned.
-#' @param active_since Optional integer year. Only stations whose record
-#'   extends to that year or later are returned.
 #' @param limit Integer. Maximum number of results (default 25). Use `Inf`
 #'   for no limit.
 #' @param cache Logical. Use cached station list if available
 #'   (default `TRUE`).
-#' @param refresh Logical. Ignore any cached copy and refetch (default
-#'   `FALSE`).
 #'
-#' @param element Deprecated. Use `datatypes` instead.
 #' @return A data frame with the same columns as [noaa_stations()] plus:
 #' \describe{
 #'   \item{distance_km}{Numeric. Distance from the target point in
@@ -137,12 +129,16 @@ noaa_nearby <- function(lat, lon, radius_km = 50, datatypes = NULL,
   # Pre-filter with a generous bounding box, then compute exact distances.
   lat_offset <- radius_km / 111
   cos_lat    <- cos(lat * pi / 180)
-  lon_offset <- if (abs(cos_lat) < 1e-6) 180 else min(180, radius_km / (111 * abs(cos_lat)))
+  lon_offset <- if (abs(cos_lat) < 1e-6) {
+    180
+  } else {
+    min(180, radius_km / (111 * abs(cos_lat)))
+  }
 
-  df <- df[!is.na(df$latitude) & !is.na(df$longitude) &
-           df$latitude  >= lat - lat_offset & df$latitude  <= lat + lat_offset &
-           df$longitude >= lon - lon_offset & df$longitude <= lon + lon_offset, ,
-           drop = FALSE]
+  in_box <- !is.na(df$latitude) & !is.na(df$longitude) &
+    df$latitude  >= lat - lat_offset & df$latitude  <= lat + lat_offset &
+    df$longitude >= lon - lon_offset & df$longitude <= lon + lon_offset
+  df <- df[in_box, , drop = FALSE]
   noaa_step_done()
 
   if (nrow(df) == 0L) {
@@ -187,7 +183,10 @@ match_name <- function(names_vec, text, regex) {
 filter_bbox <- function(df, bbox) {
   if (length(bbox) != 4L || anyNA(bbox)) {
     cli::cli_abort(
-      "{.arg bbox} must be a numeric vector of length 4: {.code c(south, west, north, east)}."
+      paste(
+        "{.arg bbox} must be a numeric vector of length 4:",
+        "{.code c(south, west, north, east)}."
+      )
     )
   }
   df[!is.na(df$latitude) & !is.na(df$longitude) &
