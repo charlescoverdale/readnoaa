@@ -46,7 +46,7 @@ noaa_annual <- function(station, start_date, end_date, datatypes = NULL,
   end_date   <- validate_date(end_date, "end_date")
   validate_date_range(start_date, end_date)
 
-  cli::cli_progress_step("Fetching annual summaries")
+  noaa_step("Fetching annual summaries")
   df <- noaa_fetch(
     dataset = "global-summary-of-the-year",
     stations = station,
@@ -59,7 +59,7 @@ noaa_annual <- function(station, start_date, end_date, datatypes = NULL,
     cache = cache,
     refresh = refresh
   )
-  cli::cli_progress_done()
+  noaa_step_done()
 
   if (drop_empty) df <- drop_empty_cols(df)
   order_by_station_date(df)

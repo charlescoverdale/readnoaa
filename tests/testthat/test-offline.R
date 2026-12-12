@@ -226,7 +226,7 @@ test_that("noaa_stations filters by bounding box, element and activity", {
   expect_setequal(ny$station, c("USW00094728", "USW00014732", "USW00094789"))
 
   snow <- suppressMessages(noaa_stations(
-    bbox = c(40, -75, 41, -73), element = "SNOW", active_since = 2020
+    bbox = c(40, -75, 41, -73), datatypes = "SNOW", active_since = 2020
   ))
   expect_true(all(snow$station %in% ny$station))
   expect_lte(nrow(snow), nrow(ny))
@@ -251,7 +251,7 @@ test_that("noaa_nearby finds and ranks stations around a point", {
   expect_true(all(df$distance_km <= 20))
 
   tmax <- suppressMessages(noaa_nearby(40.78, -73.97, radius_km = 30,
-                                       element = "TMAX", limit = 2))
+                                       datatypes = "TMAX", limit = 2))
   expect_lte(nrow(tmax), 2L)
 
   none <- suppressMessages(noaa_nearby(0, 0, radius_km = 5))
@@ -261,7 +261,7 @@ test_that("noaa_nearby finds and ranks stations around a point", {
 
 test_that("noaa_coverage reports element records and flags unknown stations", {
   local_noaa_mock()
-  cov <- suppressMessages(noaa_coverage("USW00094728", element = c("tmax", "prcp")))
+  cov <- suppressMessages(noaa_coverage("USW00094728", datatypes = c("tmax", "prcp")))
   expect_identical(cov$element, c("PRCP", "TMAX"))
   expect_identical(cov$years, cov$last_year - cov$first_year + 1L)
 
@@ -320,4 +320,41 @@ test_that("noaa_datatypes warns when the sample request is empty", {
     "No data returned"
   )
   expect_identical(types, character())
+})
+
+
+# ---- messages ----------------------------------------------------------------
+
+test_that("progress messages show by default and readnoaa.quiet silences them", {
+  local_noaa_mock()
+  expect_message(
+    noaa_daily("USW00094728", "2024-01-01", "2024-01-07"),
+    "Fetching daily summaries"
+  )
+
+  withr::local_options(readnoaa.quiet = TRUE)
+  expect_silent(noaa_daily("USW00094728", "2024-01-01", "2024-01-07",
+                           refresh = TRUE))
+  expect_silent(noaa_stations(text = "heathrow"))
+  expect_silent(noaa_coverage("USW00094728"))
+  expect_silent(noaa_clear_cache())
+  expect_silent(noaa_cache_info())
+})
+
+test_that("the deprecated element argument still works but warns", {
+  local_noaa_mock()
+  expect_warning(
+    old <- suppressMessages(noaa_coverage("USW00094728", element = "TMAX")),
+    "deprecated"
+  )
+  new <- suppressMessages(noaa_coverage("USW00094728", datatypes = "TMAX"))
+  expect_identical(old, new)
+  expect_warning(
+    suppressMessages(noaa_stations(text = "cntrl", element = "TMAX")),
+    "deprecated"
+  )
+  expect_warning(
+    suppressMessages(noaa_nearby(40.78, -73.97, element = "TMAX")),
+    "deprecated"
+  )
 })

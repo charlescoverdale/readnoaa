@@ -337,3 +337,55 @@ drop_empty_cols <- function(df, keep = c("station", "name", "date",
   has_data[names(df) %in% keep] <- TRUE
   df[, has_data, drop = FALSE]
 }
+
+
+# ---- messages ----------------------------------------------------------------
+
+#' Is readnoaa set to run quietly?
+#' @noRd
+noaa_is_quiet <- function() {
+  isTRUE(getOption("readnoaa.quiet", default = FALSE))
+}
+
+#' Start a progress step unless `readnoaa.quiet` is set
+#'
+#' The step is tied to the caller's frame, so it closes automatically when
+#' the calling function returns, as `cli::cli_progress_step()` does.
+#' @noRd
+noaa_step <- function(msg, .envir = parent.frame()) {
+  if (!noaa_is_quiet()) cli::cli_progress_step(msg, .envir = .envir)
+  invisible()
+}
+
+#' Close the current progress step unless `readnoaa.quiet` is set
+#' @noRd
+noaa_step_done <- function(.envir = parent.frame()) {
+  if (!noaa_is_quiet()) cli::cli_progress_done(.envir = .envir)
+  invisible()
+}
+
+#' Emit an informational or success message unless `readnoaa.quiet` is set
+#' @noRd
+noaa_inform <- function(msg, type = c("info", "success"),
+                        .envir = parent.frame()) {
+  if (noaa_is_quiet()) return(invisible())
+  type <- match.arg(type)
+  if (type == "success") {
+    cli::cli_alert_success(msg, .envir = .envir)
+  } else {
+    cli::cli_alert_info(msg, .envir = .envir)
+  }
+  invisible()
+}
+
+
+#' Accept the deprecated `element` argument as an alias for `datatypes`
+#' @noRd
+resolve_datatypes <- function(datatypes, element) {
+  if (is.null(element)) return(datatypes)
+  cli::cli_warn(c(
+    "The {.arg element} argument is deprecated.",
+    "i" = "Use {.arg datatypes} instead."
+  ))
+  if (is.null(datatypes)) element else datatypes
+}

@@ -19,9 +19,9 @@ noaa_clear_cache <- function() {
   if (dir.exists(cache_dir)) {
     files <- list.files(cache_dir, full.names = TRUE)
     if (length(files)) unlink(files, recursive = TRUE)
-    cli::cli_alert_success("Cache cleared.")
+    noaa_inform("Cache cleared.", "success")
   } else {
-    cli::cli_alert_info("No cache to clear.")
+    noaa_inform("No cache to clear.")
   }
   invisible(NULL)
 }
@@ -54,7 +54,7 @@ noaa_clear_cache <- function() {
 noaa_cache_info <- function() {
   cache_dir <- noaa_cache_dir()
   if (!dir.exists(cache_dir)) {
-    cli::cli_alert_info("No cache directory yet.")
+    noaa_inform("No cache directory yet.")
     return(invisible(data.frame(
       file = character(), size_kb = numeric(), age_days = numeric(),
       stringsAsFactors = FALSE
@@ -63,7 +63,7 @@ noaa_cache_info <- function() {
 
   files <- list.files(cache_dir, full.names = TRUE)
   if (!length(files)) {
-    cli::cli_alert_info("Cache is empty.")
+    noaa_inform("Cache is empty.")
     return(invisible(data.frame(
       file = character(), size_kb = numeric(), age_days = numeric(),
       stringsAsFactors = FALSE

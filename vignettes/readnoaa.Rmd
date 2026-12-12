@@ -148,7 +148,7 @@ If you don't know the station ID, find stations near a location:
 
 ```{r nearby-stations}
 london <- noaa_nearby(51.5, -0.1, radius_km = 50,
-                      element = "TMAX", active_since = 2025)
+                      datatypes = "TMAX", active_since = 2025)
 london[, c("station", "name", "distance_km")]
 ```
 

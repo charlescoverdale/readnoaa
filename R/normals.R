@@ -109,7 +109,7 @@ noaa_normals <- function(station, period = "monthly", datatypes = NULL,
     end_date   <- NULL
   }
 
-  cli::cli_progress_step("Fetching {period} climate normals")
+  noaa_step("Fetching {period} climate normals")
   # Standard units: a metric request converts some normals and not others
   # (monthly TAVG stays in Fahrenheit) and turns ranges such as DUTR
   # negative, by converting a difference as if it were a temperature.
@@ -125,7 +125,7 @@ noaa_normals <- function(station, period = "monthly", datatypes = NULL,
     cache = cache,
     refresh = refresh
   )
-  cli::cli_progress_done()
+  noaa_step_done()
 
   if (drop_empty) df <- drop_empty_cols(df)
 

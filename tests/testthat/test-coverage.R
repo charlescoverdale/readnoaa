@@ -9,7 +9,7 @@ test_that("noaa_coverage reports element spans", {
   op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa_coverage"))
   on.exit(options(op))
 
-  cov <- noaa_coverage("USW00094728", element = c("TMAX", "PRCP"))
+  cov <- noaa_coverage("USW00094728", datatypes = c("TMAX", "PRCP"))
   expect_s3_class(cov, "data.frame")
   expect_named(cov, c("station", "element", "first_year", "last_year", "years"))
   expect_setequal(cov$element, c("TMAX", "PRCP"))
@@ -23,7 +23,7 @@ test_that("noaa_coverage distinguishes current from lapsed stations", {
   op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa_coverage"))
   on.exit(options(op))
 
-  cov <- noaa_coverage(c("USW00094728", "ASN00066062"), element = "TMAX")
+  cov <- noaa_coverage(c("USW00094728", "ASN00066062"), datatypes = "TMAX")
 
   central_park <- cov$last_year[cov$station == "USW00094728"]
   sydney_obs   <- cov$last_year[cov$station == "ASN00066062"]

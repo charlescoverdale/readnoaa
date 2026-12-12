@@ -70,7 +70,7 @@ noaa_daily <- function(station, start_date, end_date, datatypes = NULL,
 
   chunks <- chunk_date_range(start_date, end_date)
 
-  cli::cli_progress_step("Fetching daily summaries")
+  noaa_step("Fetching daily summaries")
   dfs <- lapply(chunks, function(ch) {
     noaa_fetch(
       dataset = "daily-summaries",
@@ -85,7 +85,7 @@ noaa_daily <- function(station, start_date, end_date, datatypes = NULL,
       refresh = refresh
     )
   })
-  cli::cli_progress_done()
+  noaa_step_done()
 
   df <- rbind_chunks(dfs)
   if (drop_empty) df <- drop_empty_cols(df)

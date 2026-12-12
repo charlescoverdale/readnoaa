@@ -9,6 +9,13 @@
   `list_datatypes()` is now `noaa_datatypes()`. The old names still work
   but give a deprecation warning, and will be removed in a later release.
 
+* `noaa_stations()`, `noaa_nearby()` and `noaa_coverage()` take `datatypes`
+  instead of `element`, matching the data functions. `element` still works
+  but gives a deprecation warning.
+
+* Set `options(readnoaa.quiet = TRUE)` to silence progress and status
+  messages. Warnings and errors still show.
+
 ## Other changes
 
 * Requests to NCEI now time out instead of hanging. httr2 sets no transfer

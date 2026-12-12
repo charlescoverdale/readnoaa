@@ -61,7 +61,7 @@ noaa_get <- function(dataset, station = NULL, start_date = NULL,
   # ranges negative, so request them in the units they are published in.
   if (startsWith(dataset, "normals-")) units <- "standard"
 
-  cli::cli_progress_step("Fetching {dataset} data")
+  noaa_step("Fetching {dataset} data")
   df <- noaa_fetch(
     dataset = dataset,
     stations = station,
@@ -75,7 +75,7 @@ noaa_get <- function(dataset, station = NULL, start_date = NULL,
     cache = cache,
     refresh = refresh
   )
-  cli::cli_progress_done()
+  noaa_step_done()
 
   if (drop_empty) df <- drop_empty_cols(df)
   df

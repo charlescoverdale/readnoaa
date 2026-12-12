@@ -195,7 +195,7 @@ Returns the first and last year of data for each element a station reports, take
 **Usage**
 
 ```r
-noaa_coverage(station, element = NULL, cache = TRUE, refresh = FALSE)
+noaa_coverage(station, datatypes = NULL, cache = TRUE, refresh = FALSE)
 ```
 
 **Arguments**
@@ -215,7 +215,7 @@ A data frame with columns: stationCharacter. Station identifier. elementCharacte
 op <- options(readnoaa.cache_dir = tempdir())
 try({
   # What does Central Park record, and through when?
-  noaa_coverage("USW00094728", element = c("TMAX", "TMIN", "PRCP"))
+  noaa_coverage("USW00094728", datatypes = c("TMAX", "TMIN", "PRCP"))
 })
 options(op)
 ```
@@ -399,7 +399,7 @@ noaa_nearby(
   lat,
   lon,
   radius_km = 50,
-  element = NULL,
+  datatypes = NULL,
   active_since = NULL,
   limit = 25L,
   cache = TRUE,
@@ -432,7 +432,7 @@ try({
 
   # Only those still reporting maximum temperature recently
   noaa_nearby(51.5, -0.1, radius_km = 25,
-  element = "TMAX", active_since = 2024)
+  datatypes = "TMAX", active_since = 2024)
 })
 options(op)
 ```
@@ -507,7 +507,7 @@ Searches the GHCN-Daily station inventory by bounding box or text query. The sta
 noaa_stations(
   bbox = NULL,
   text = NULL,
-  element = NULL,
+  datatypes = NULL,
   active_since = NULL,
   regex = FALSE,
   limit = 25L,

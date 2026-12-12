@@ -40,14 +40,14 @@ syd[1:5, c("station", "name", "distance_km")]
 The first result is the closest. But is it still reporting?
 
 ```{r coverage-check}
-noaa_coverage(syd$station[1], element = "TMAX")
+noaa_coverage(syd$station[1], datatypes = "TMAX")
 ```
 
 To filter to only active stations, add `element` and `active_since`:
 
 ```{r active-only}
 syd_active <- noaa_nearby(-33.87, 151.21, radius_km = 30,
-                          element = "TMAX", active_since = 2025)
+                          datatypes = "TMAX", active_since = 2025)
 syd_active[1:5, c("station", "name", "distance_km")]
 ```
 
@@ -76,7 +76,7 @@ For a specific set of variables:
 
 ```{r coverage-specific}
 noaa_coverage("UKM00003772",
-              element = c("TMAX", "TMIN", "PRCP", "SNOW"))
+              datatypes = c("TMAX", "TMIN", "PRCP", "SNOW"))
 ```
 
 Heathrow records temperature and precipitation but not snowfall — the
@@ -94,7 +94,7 @@ stations <- c("USW00094728", "UKM00003772", "JA000047662", "ASN00066037")
 station_names <- c("New York", "London", "Tokyo", "Sydney")
 
 cov_list <- lapply(seq_along(stations), function(i) {
-  c <- noaa_coverage(stations[i], element = c("TMAX", "TMIN", "PRCP"))
+  c <- noaa_coverage(stations[i], datatypes = c("TMAX", "TMIN", "PRCP"))
   c$city <- station_names[i]
   c
 })
@@ -132,13 +132,13 @@ temperature data, then fetch and plot it.
 
 ```{r berlin-workflow}
 berlin <- noaa_nearby(52.52, 13.40, radius_km = 30,
-                      element = "TMAX", active_since = 2024)
+                      datatypes = "TMAX", active_since = 2024)
 station_id <- berlin$station[1]
 station_id
 ```
 
 ```{r berlin-coverage}
-noaa_coverage(station_id, element = c("TMAX", "TMIN"))
+noaa_coverage(station_id, datatypes = c("TMAX", "TMIN"))
 ```
 
 ```{r berlin-fetch-plot, fig.height = 5}

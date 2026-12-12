@@ -469,7 +469,7 @@ fetch_inventory <- function(cache = TRUE, refresh = FALSE) {
     if (!is.null(got)) return(got)
   }
 
-  cli::cli_alert_info("Downloading the GHCN-Daily element inventory (~36 MB, cached after first use).")
+  noaa_inform("Downloading the GHCN-Daily element inventory (~36 MB, cached after first use).")
   lines <- fetch_ghcnd_file(noaa_inventory_url, "element inventory")
   lines <- lines[nchar(lines) >= 45L]
 

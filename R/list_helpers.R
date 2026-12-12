@@ -144,7 +144,7 @@ noaa_datatypes <- function(dataset, station, start_date = NULL,
   }
   validate_date_range(start_date, end_date)
 
-  cli::cli_progress_step("Discovering data types for {dataset}")
+  noaa_step("Discovering data types for {dataset}")
   df <- noaa_fetch(
     dataset = dataset,
     stations = station,
@@ -152,7 +152,7 @@ noaa_datatypes <- function(dataset, station, start_date = NULL,
     end_date = end_date,
     cache = cache
   )
-  cli::cli_progress_done()
+  noaa_step_done()
 
   if (nrow(df) == 0L) {
     cli::cli_warn(c(
