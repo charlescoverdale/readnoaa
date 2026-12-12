@@ -8,11 +8,18 @@ vignette: >
 ---
 
 ```{r, include = FALSE}
+library(readnoaa)
+not_on_cran <- identical(Sys.getenv("NOT_CRAN"), "true")
 knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>",
-  eval = FALSE
+  collapse   = TRUE,
+  comment    = "#>",
+  fig.width  = 8,
+  fig.height = 4.5,
+  fig.align  = "center",
+  dpi        = 120,
+  eval       = not_on_cran
 )
+op <- options(readnoaa.cache_dir = tempfile("readnoaa_vignette_"))
 ```
 
 Every NOAA data request needs a station ID. This vignette shows how to
@@ -24,146 +31,132 @@ that look right but have stopped reporting.
 `noaa_nearby()` finds the closest stations to a latitude/longitude
 point:
 
-```{r}
+```{r nearby-sydney}
 library(readnoaa)
+library(ggplot2)
 
-# Stations within 30 km of central Sydney
 syd <- noaa_nearby(-33.87, 151.21, radius_km = 30)
-syd[, c("station", "name", "distance_km")]
-#>      station                           name distance_km
-#>  ASN00066062    SYDNEY (OBSERVATORY HILL)        2.75
-#>  ASN00066196 SYDNEY HARBOUR (WEDDING CAKE W)    5.86
-#>  ASN00066037             SYDNEY AIRPORT AMO      9.16
-#>  ...
+syd[1:5, c("station", "name", "distance_km")]
 ```
 
-The first result — Sydney Observatory Hill — is the closest. But is it
-still reporting?
+To filter to only active stations, add `element` and `active_since`:
 
-```{r}
-noaa_coverage("ASN00066062", element = "TMAX")
-#>      station element first_year last_year years
-#>  ASN00066062    TMAX       1859      2020   162
+```{r active-only}
+syd_active <- noaa_nearby(-33.87, 151.21, radius_km = 30,
+                          element = "TMAX", active_since = 2025)
+syd_active[1:5, c("station", "name", "distance_km")]
 ```
-
-It stopped in 2020. To filter to only active stations, add `element`
-and `active_since`:
-
-```{r}
-syd <- noaa_nearby(-33.87, 151.21, radius_km = 30,
-                   element = "TMAX", active_since = 2025)
-syd[, c("station", "name", "distance_km")]
-#>      station                           name distance_km
-#>  ASN00066196 SYDNEY HARBOUR (WEDDING CAKE W)    5.86
-#>  ASN00066037             SYDNEY AIRPORT AMO      9.16
-#>  ASN00066194      CANTERBURY RACECOURSE AWS      9.76
-```
-
-Now every station in the list is currently recording maximum temperature.
 
 ## By name
 
-`noaa_stations()` searches by text:
-
-```{r}
+```{r search-name}
 noaa_stations(text = "Tokyo")[, c("station", "name", "latitude", "longitude")]
-#>      station          name latitude longitude
-#>  JA000047662         TOKYO   35.692   139.750
-#>  JAE00247662 TOKYO YOTEIEN   35.690   139.760
-```
-
-Text matching is literal by default. For pattern matching, use
-`regex = TRUE`:
-
-```{r}
-noaa_stations(text = "^SAN FRAN", regex = TRUE)[, c("station", "name")]
-```
-
-## By bounding box
-
-For a geographic region, pass a bounding box as
-`c(south, west, north, east)`:
-
-```{r}
-# Stations in a box around the Bay Area
-bay <- noaa_stations(bbox = c(37.2, -122.6, 38.0, -121.8))
-nrow(bay)
-#> [1] 47
 ```
 
 ## Checking what a station records
 
-Stations vary enormously in what they measure. A station might record
-temperature but not wind, or precipitation but not snowfall.
-`noaa_coverage()` shows the full picture:
+Stations vary enormously in what they measure. `noaa_coverage()` shows
+the full picture:
 
-```{r}
-noaa_coverage("USW00094728")
-#>      station element first_year last_year years
-#>  USW00094728    PRCP       1869      2026   158
-#>  USW00094728    SNOW       1869      2026   158
-#>  USW00094728    SNWD       1869      2026   158
-#>  USW00094728    TMAX       1869      2026   158
-#>  USW00094728    TMIN       1869      2026   158
-#>  ...
-```
-
-For a specific set of variables:
-
-```{r}
+```{r coverage-specific}
 noaa_coverage("UKM00003772",
               element = c("TMAX", "TMIN", "PRCP", "SNOW"))
-#>      station element first_year last_year years
-#>  UKM00003772    PRCP       1949      2026    78
-#>  UKM00003772    TMAX       1949      2026    78
-#>  UKM00003772    TMIN       1949      2026    78
 ```
 
 Heathrow records temperature and precipitation but not snowfall — the
 SNOW row is simply absent.
 
+## Visualising station coverage
+
+When comparing several candidate stations, it helps to visualise their
+record lengths:
+
+```{r coverage-comparison, fig.height = 4}
+stations <- c("USW00094728", "UKM00003772", "JA000047662", "ASN00066037")
+station_names <- c("New York", "London", "Tokyo", "Sydney")
+
+cov_list <- lapply(seq_along(stations), function(i) {
+  c <- noaa_coverage(stations[i], element = c("TMAX", "TMIN", "PRCP"))
+  c$city <- station_names[i]
+  c
+})
+cov_all <- do.call(rbind, cov_list)
+
+ggplot(cov_all, aes(y = city, colour = city)) +
+  geom_segment(aes(x = first_year, xend = last_year,
+                   yend = city),
+               linewidth = 3, alpha = 0.7) +
+  geom_point(aes(x = first_year), size = 2) +
+  geom_point(aes(x = last_year), size = 2) +
+  facet_wrap(~ toupper(element), ncol = 1) +
+  scale_colour_manual(values = c("New York" = "#2C5F8A",
+                                 "London" = "#D4833B",
+                                 "Tokyo" = "#5A8A6E",
+                                 "Sydney" = "#8B5E83")) +
+  labs(title = "Station record lengths",
+       subtitle = "How far back each station's data goes",
+       x = "Year", y = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        legend.position = "none",
+        panel.grid.minor = element_blank(),
+        strip.text = element_text(face = "bold"))
+```
+
 ## A complete workflow
 
-Putting it together: find a station near Berlin, verify it has recent
-temperature data, then fetch it.
+Find a station near Berlin, verify it has recent temperature data, then
+fetch and plot it:
 
-```{r}
-# 1. Find stations near Berlin
+```{r berlin-workflow}
 berlin <- noaa_nearby(52.52, 13.40, radius_km = 30,
                       element = "TMAX", active_since = 2024)
 station_id <- berlin$station[1]
 station_id
-#> [1] "GME00111445"
+```
 
-# 2. Check its record
+```{r berlin-coverage}
 noaa_coverage(station_id, element = c("TMAX", "TMIN"))
-#>      station element first_year last_year years
-#>  GME00111445    TMAX       1876      2026   151
-#>  GME00111445    TMIN       1876      2026   151
+```
 
-# 3. Fetch data
+```{r berlin-fetch-plot, fig.height = 5}
 temps <- noaa_daily(station_id, "2024-01-01", "2024-12-31",
                     datatypes = c("TMAX", "TMIN"))
-head(temps)
-#>      station               name       date tmax tmin
-#>  GME00111445 BERLIN-TEMPELHOF 2024-01-01  7.5  2.5
-#>  GME00111445 BERLIN-TEMPELHOF 2024-01-02  5.0  1.0
-#>  ...
+temps$tavg <- (temps$tmax + temps$tmin) / 2
+
+ggplot(temps, aes(x = date)) +
+  geom_ribbon(aes(ymin = tmin, ymax = tmax),
+              fill = "#D4833B", alpha = 0.25) +
+  geom_line(aes(y = tavg), colour = "#A0592B", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50",
+             linewidth = 0.3) +
+  scale_x_date(date_breaks = "2 months", date_labels = "%b") +
+  labs(title = paste("Daily temperatures in", temps$name[1], "— 2024"),
+       subtitle = paste("Station", station_id,
+                        "— shaded area shows daily min/max range"),
+       x = NULL, y = "Temperature (°C)") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank())
 ```
 
 ## Common station IDs
 
-For quick reference, here are well-known stations with long, continuous
-records:
+```{r station-table, echo = FALSE, eval = TRUE}
+ref <- data.frame(
+  Station = c("USW00094728", "USW00023174", "USW00094846",
+              "USW00014739", "UKM00003772", "ASN00066037",
+              "JA000047662", "GME00111445", "FRM00007156"),
+  Location = c("New York (Central Park)", "Los Angeles (LAX)",
+               "Chicago (O'Hare)", "Boston (Logan)",
+               "London (Heathrow)", "Sydney (Airport)",
+               "Tokyo", "Berlin (Tempelhof)",
+               "Paris (Montsouris)"),
+  stringsAsFactors = FALSE
+)
+knitr::kable(ref, align = "ll")
+```
 
-| Station | Location | TMAX from |
-|---|---|---|
-| `USW00094728` | New York (Central Park) | 1869 |
-| `USW00023174` | Los Angeles (LAX) | 1944 |
-| `USW00094846` | Chicago (O'Hare) | 1958 |
-| `USW00014739` | Boston (Logan) | 1936 |
-| `UKM00003772` | London (Heathrow) | 1949 |
-| `ASN00066037` | Sydney (Airport) | 1929 |
-| `JA000047662` | Tokyo | 1875 |
-| `GME00111445` | Berlin (Tempelhof) | 1876 |
-| `FRM00007156` | Paris (Montsouris) | 1900 |
+```{r teardown, include = FALSE}
+options(op)
+```
