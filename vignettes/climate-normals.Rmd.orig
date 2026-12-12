@@ -41,7 +41,7 @@ nrm[, c("station", "month", "mly_tavg_normal", "mly_prcp_normal")]
 Normals are published in US customary units (°F, inches). The
 `mly_tavg_normal` column is average temperature in Fahrenheit and
 `mly_prcp_normal` is precipitation in inches. This is an NCEI
-convention — the API's metric conversion is inconsistent for normals, so
+convention: the API's metric conversion is inconsistent for normals, so
 readnoaa always requests the published units.
 
 ## Visualising the annual cycle
@@ -61,7 +61,7 @@ ggplot(nrm, aes(x = month_name)) +
     sec.axis = sec_axis(~ . / 3, name = "Temperature (°C)")
   ) +
   labs(title = "New York City climate normals (1991–2020)",
-       subtitle = "Central Park — bars: precipitation, line: temperature",
+       subtitle = "Central Park. Bars: precipitation, line: temperature",
        x = NULL) +
   theme_minimal(base_size = 13) +
   theme(plot.title = element_text(face = "bold"),
@@ -153,7 +153,7 @@ January but only about 1 °C cooler in July.
 
 ## Daily normals
 
-For finer resolution, use daily normals — the expected temperature for
+For finer resolution, use daily normals: the expected temperature for
 each day of the year. This is useful for detecting heat waves or
 building agricultural models:
 
@@ -175,7 +175,7 @@ ggplot(daily_nrm, aes(x = day)) +
   scale_x_continuous(breaks = c(1, 32, 60, 91, 121, 152,
                                 182, 213, 244, 274, 305, 335),
                      labels = month.abb) +
-  labs(title = "Daily normal temperatures — New York City",
+  labs(title = "Daily normal temperatures, New York City",
        subtitle = "1991–2020 averages, shaded area shows normal daily range",
        x = NULL, y = "Temperature (°C)") +
   theme_minimal(base_size = 13) +

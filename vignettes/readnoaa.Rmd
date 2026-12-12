@@ -31,7 +31,7 @@ API. The planned replacement never materialised.
 **readnoaa** fills this gap. It targets NOAA's current
 [NCEI Data Service API](https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation),
 which is actively maintained, requires no API key, and covers the same
-daily, monthly, and annual data that rnoaa provided — plus 30-year
+daily, monthly, and annual data that rnoaa provided, plus 30-year
 climate normals.
 
 If you're migrating from rnoaa, the main differences are:
@@ -86,7 +86,7 @@ ggplot(nyc, aes(x = date)) +
              linewidth = 0.3) +
   scale_x_date(date_breaks = "2 months", date_labels = "%b") +
   labs(title = "New York City daily temperatures, 2024",
-       subtitle = "Central Park (USW00094728) — shaded area shows daily min/max range",
+       subtitle = "Central Park (USW00094728). Shading: daily min/max range",
        x = NULL, y = "Temperature (°C)") +
   theme_minimal(base_size = 13) +
   theme(plot.title = element_text(face = "bold"),

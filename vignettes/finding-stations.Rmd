@@ -23,7 +23,7 @@ op <- options(readnoaa.cache_dir = tempfile("readnoaa_vignette_"))
 ```
 
 Every NOAA data request needs a station ID. This vignette shows how to
-find the right station for your analysis — and how to avoid stations
+find the right station for your analysis, and how to avoid stations
 that look right but have stopped reporting.
 
 ## By location
@@ -63,7 +63,7 @@ noaa_coverage("UKM00003772",
               datatypes = c("TMAX", "TMIN", "PRCP", "SNOW"))
 ```
 
-Heathrow records temperature and precipitation but not snowfall — the
+Heathrow records temperature and precipitation but not snowfall: the
 SNOW row is simply absent.
 
 ## Visualising station coverage
@@ -131,9 +131,9 @@ ggplot(temps, aes(x = date)) +
   geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50",
              linewidth = 0.3) +
   scale_x_date(date_breaks = "2 months", date_labels = "%b") +
-  labs(title = paste("Daily temperatures in", temps$name[1], "— 2024"),
+  labs(title = paste("Daily temperatures in", temps$name[1], "(2024)"),
        subtitle = paste("Station", station_id,
-                        "— shaded area shows daily min/max range"),
+                        "(shading: daily min/max range)"),
        x = NULL, y = "Temperature (°C)") +
   theme_minimal(base_size = 13) +
   theme(plot.title = element_text(face = "bold"),
