@@ -11,3 +11,4 @@
 ^vignettes/.*\.Rmd\.orig$
 ^vignettes/precompute\.R$
 ^\.[^/]+$
+^codemeta\.json$
