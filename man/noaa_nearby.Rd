@@ -8,11 +8,12 @@ noaa_nearby(
   lat,
   lon,
   radius_km = 50,
-  element = NULL,
+  datatypes = NULL,
   active_since = NULL,
   limit = 25L,
   cache = TRUE,
-  refresh = FALSE
+  refresh = FALSE,
+  element = NULL
 )
 }
 \arguments{
@@ -22,11 +23,12 @@ noaa_nearby(
 
 \item{radius_km}{Numeric. Search radius in kilometres (default 50).}
 
-\item{element}{Optional character vector of element codes (e.g.
-\code{"TMAX"}). Only stations reporting all of them are returned.}
+\item{datatypes}{Optional character vector of data type (element) codes,
+e.g. \code{"TMAX"}. Only stations reporting all of them are returned.}
 
 \item{active_since}{Optional integer year. Only stations whose record
-extends to that year or later are returned.}
+extends to that year or later are returned. When \code{datatypes} is also
+given, the test applies to those data types.}
 
 \item{limit}{Integer. Maximum number of results (default 25). Use \code{Inf}
 for no limit.}
@@ -36,6 +38,8 @@ for no limit.}
 
 \item{refresh}{Logical. Ignore any cached copy and refetch (default
 \code{FALSE}).}
+
+\item{element}{Deprecated. Use \code{datatypes} instead.}
 }
 \value{
 A data frame with the same columns as \code{\link[=noaa_stations]{noaa_stations()}} plus:
@@ -57,7 +61,7 @@ try({
 
   # Only those still reporting maximum temperature recently
   noaa_nearby(51.5, -0.1, radius_km = 25,
-  element = "TMAX", active_since = 2024)
+  datatypes = "TMAX", active_since = 2024)
 })
 options(op)
 }

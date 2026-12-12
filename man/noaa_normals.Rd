@@ -60,7 +60,8 @@ Four periods are available, each backed by a different NCEI dataset:
 \describe{
 \item{\code{"monthly"}}{\code{normals-monthly-1991-2020}. Twelve rows per station.}
 \item{\code{"daily"}}{\code{normals-daily-1991-2020}. One row per day of the year.}
-\item{\code{"hourly"}}{\code{normals-hourly-1991-2020}. One row per hour of the year.}
+\item{\code{"hourly"}}{\code{normals-hourly-1991-2020}. One row per hour of the
+year.}
 \item{\code{"annual"}}{\code{normals-annualseasonal-1991-2020}. One row per station,
 covering annual and seasonal statistics.}
 }

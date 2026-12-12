@@ -18,8 +18,8 @@
 #' @family data access
 #' @export
 #' @examples
-#' list_datasets()
-list_datasets <- function() {
+#' noaa_datasets()
+noaa_datasets <- function() {
   data.frame(
     dataset = c(
       "daily-summaries",
@@ -81,12 +81,12 @@ list_datasets <- function() {
 #' stop recording some variables. Supply `start_date` and `end_date` to see
 #' only the elements whose record overlaps the period you care about.
 #'
+#' @inheritParams noaa_monthly
 #' @param dataset Character. Dataset identifier (e.g. `"daily-summaries"`).
 #' @param station Character. A station ID to query.
 #' @param start_date,end_date Optional character dates. For the daily
 #'   datasets these restrict the result to elements recorded during the
 #'   window; for other datasets they bound the sample request.
-#' @param cache Logical. Use cached data if available (default `TRUE`).
 #'
 #' @return A character vector of available data type codes.
 #'
@@ -98,34 +98,22 @@ list_datasets <- function() {
 #' op <- options(readnoaa.cache_dir = tempdir())
 #' try({
 #'   # Everything Central Park has ever recorded
-#'   list_datatypes("daily-summaries", "USW00094728")
+#'   noaa_datatypes("daily-summaries", "USW00094728")
 #'
 #'   # Only what it still records
-#'   list_datatypes("daily-summaries", "USW00094728", start_date = "2025-01-01")
+#'   noaa_datatypes("daily-summaries", "USW00094728", start_date = "2025-01-01")
 #' })
 #' options(op)
 #' }
-list_datatypes <- function(dataset, station, start_date = NULL,
+noaa_datatypes <- function(dataset, station, start_date = NULL,
                            end_date = NULL, cache = TRUE) {
 
   # The daily datasets have a published inventory, which is both exact and
   # cheaper than guessing from a sample request.
   if (dataset %in% c("daily-summaries", "global-summary-of-the-month",
                      "global-summary-of-the-year")) {
-    cov <- fetch_inventory(cache = cache)
-    cov <- cov[cov$station %in% station, , drop = FALSE]
-
-    # A station's element list covers its whole history, so restrict to the
-    # elements whose record actually overlaps the window of interest.
-    if (nrow(cov) > 0L && (!is.null(start_date) || !is.null(end_date))) {
-      from <- if (is.null(start_date)) -Inf else as.integer(format(as.Date(validate_date(start_date, "start_date")), "%Y"))
-      to   <- if (is.null(end_date))    Inf else as.integer(format(as.Date(validate_date(end_date, "end_date")), "%Y"))
-      cov  <- cov[cov$last_year >= from & cov$first_year <= to, , drop = FALSE]
-    }
-
-    if (nrow(cov) > 0L) {
-      return(sort(unique(cov$element)))
-    }
+    found <- inventory_datatypes(station, start_date, end_date, cache)
+    if (length(found)) return(found)
     cli::cli_warn(c(
       "No inventory entry for station {.val {station}}.",
       "i" = "Falling back to a sample request."
@@ -144,7 +132,7 @@ list_datatypes <- function(dataset, station, start_date = NULL,
   }
   validate_date_range(start_date, end_date)
 
-  cli::cli_progress_step("Discovering data types for {dataset}")
+  noaa_step("Discovering data types for {dataset}")
   df <- noaa_fetch(
     dataset = dataset,
     stations = station,
@@ -152,11 +140,14 @@ list_datatypes <- function(dataset, station, start_date = NULL,
     end_date = end_date,
     cache = cache
   )
-  cli::cli_progress_done()
+  noaa_step_done()
 
   if (nrow(df) == 0L) {
     cli::cli_warn(c(
-      "No data returned for {.val {station}} between {.val {start_date}} and {.val {end_date}}.",
+      paste(
+        "No data returned for {.val {station}} between",
+        "{.val {start_date}} and {.val {end_date}}."
+      ),
       "i" = "Widen the window with {.arg start_date} and {.arg end_date}."
     ))
     return(character())
@@ -169,4 +160,28 @@ list_datatypes <- function(dataset, station, start_date = NULL,
   types <- setdiff(names(df), exclude)
   types <- types[!grepl("_attributes$", types)]
   sort(toupper(types))
+}
+
+
+#' Data types a station reports in the GHCN-Daily inventory
+#'
+#' Restricted to elements whose record overlaps the requested window.
+#' @return Sorted character vector; empty if the station is not listed.
+#' @noRd
+inventory_datatypes <- function(station, start_date, end_date, cache) {
+  cov <- fetch_inventory(cache = cache)
+  cov <- cov[cov$station %in% station, , drop = FALSE]
+
+  # A station's element list covers its whole history, so restrict to the
+  # elements whose record actually overlaps the window of interest.
+  if (nrow(cov) > 0L && (!is.null(start_date) || !is.null(end_date))) {
+    year_of <- function(x, arg) {
+      as.integer(format(as.Date(validate_date(x, arg)), "%Y"))
+    }
+    from <- if (is.null(start_date)) -Inf else
+      year_of(start_date, "start_date")
+    to   <- if (is.null(end_date)) Inf else year_of(end_date, "end_date")
+    cov  <- cov[cov$last_year >= from & cov$first_year <= to, , drop = FALSE]
+  }
+  sort(unique(cov$element))
 }

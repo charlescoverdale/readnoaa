@@ -8,6 +8,8 @@
 
 library(knitr)
 
+dir.create("vignettes/figures", showWarnings = FALSE)
+
 orig_files <- list.files("vignettes", pattern = "\\.Rmd\\.orig$",
                          full.names = TRUE)
 

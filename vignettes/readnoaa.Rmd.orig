@@ -30,7 +30,7 @@ API. The planned replacement never materialised.
 **readnoaa** fills this gap. It targets NOAA's current
 [NCEI Data Service API](https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation),
 which is actively maintained, requires no API key, and covers the same
-daily, monthly, and annual data that rnoaa provided — plus 30-year
+daily, monthly, and annual data that rnoaa provided, plus 30-year
 climate normals.
 
 If you're migrating from rnoaa, the main differences are:
@@ -85,7 +85,7 @@ ggplot(nyc, aes(x = date)) +
              linewidth = 0.3) +
   scale_x_date(date_breaks = "2 months", date_labels = "%b") +
   labs(title = "New York City daily temperatures, 2024",
-       subtitle = "Central Park (USW00094728) — shaded area shows daily min/max range",
+       subtitle = "Central Park (USW00094728). Shading: daily min/max range",
        x = NULL, y = "Temperature (°C)") +
   theme_minimal(base_size = 13) +
   theme(plot.title = element_text(face = "bold"),
@@ -149,7 +149,7 @@ If you don't know the station ID, find stations near a location:
 
 ```{r nearby-stations}
 london <- noaa_nearby(51.5, -0.1, radius_km = 50,
-                      element = "TMAX", active_since = 2025)
+                      datatypes = "TMAX", active_since = 2025)
 london[, c("station", "name", "distance_km")]
 ```
 
@@ -187,7 +187,7 @@ observed temperatures to normals.
 
 Data is cached locally after the first download. Requests for recent
 data (last 5 weeks) expire after 1 day; older data expires after 30
-days. Use `cache_info()` to see what's stored, `clear_cache()` to reset,
+days. Use `noaa_cache_info()` to see what's stored, `noaa_clear_cache()` to reset,
 or pass `refresh = TRUE` to any function to force a fresh download.
 
 ## Migrating from rnoaa

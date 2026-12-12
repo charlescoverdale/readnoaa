@@ -8,6 +8,24 @@
 \description{
 Provides clean, tidy access to climate and weather data from the 'National Oceanic and Atmospheric Administration' ('NOAA') via the 'National Centers for Environmental Information' ('NCEI') Data Service API \url{https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation}. Covers daily weather observations, monthly and annual summaries, and 30-year climate normals from over 100,000 stations across 180 countries. No API key is required. Dedicated functions handle the most common datasets, while a generic fetcher provides access to all 'NCEI' datasets. Station discovery functions help users find stations by location or name. Data is downloaded on first use and cached locally for subsequent calls. This package is not endorsed or certified by 'NOAA'.
 }
+\section{Package options}{
+
+readnoaa reads these options, set with \code{\link[=options]{options()}}:
+\itemize{
+\item \code{readnoaa.quiet}: \code{TRUE} suppresses progress and status messages.
+Warnings and errors are still shown. Defaults to \code{FALSE}.
+\item \code{readnoaa.cache_dir}: the directory used for the local cache. Defaults
+to \code{tools::R_user_dir("readnoaa", "cache")}.
+\item \code{readnoaa.cache_days}: how many days a cached response is reused
+(default 30).
+\item \code{readnoaa.cache_days_recent}: the same for requests ending within the
+last 35 days, which NCEI may still be filling in (default 1).
+\item \code{readnoaa.timeout}: a hard limit, in seconds, on each request. By
+default a request is abandoned only if the connection takes over 20
+seconds to open or the transfer stalls for 60 seconds.
+}
+}
+
 \seealso{
 Useful links:
 \itemize{
@@ -18,11 +36,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Charles Coverdale \email{charlesfcoverdale@gmail.com} [copyright holder]
+\strong{Maintainer}: Charles Coverdale \email{charlesfcoverdale@gmail.com} (\href{https://orcid.org/0009-0005-0405-6153}{ORCID}) [copyright holder]
 
 Authors:
 \itemize{
-  \item Charles Coverdale \email{charlesfcoverdale@gmail.com} [copyright holder]
+  \item Charles Coverdale \email{charlesfcoverdale@gmail.com} (\href{https://orcid.org/0009-0005-0405-6153}{ORCID}) [copyright holder]
 }
 
 }

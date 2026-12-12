@@ -23,7 +23,7 @@ op <- options(readnoaa.cache_dir = tempfile("readnoaa_vignette_"))
 ```
 
 Every NOAA data request needs a station ID. This vignette shows how to
-find the right station for your analysis — and how to avoid stations
+find the right station for your analysis, and how to avoid stations
 that look right but have stopped reporting.
 
 ## By location
@@ -43,7 +43,7 @@ To filter to only active stations, add `element` and `active_since`:
 
 ```{r active-only}
 syd_active <- noaa_nearby(-33.87, 151.21, radius_km = 30,
-                          element = "TMAX", active_since = 2025)
+                          datatypes = "TMAX", active_since = 2025)
 syd_active[1:5, c("station", "name", "distance_km")]
 ```
 
@@ -60,10 +60,10 @@ the full picture:
 
 ```{r coverage-specific}
 noaa_coverage("UKM00003772",
-              element = c("TMAX", "TMIN", "PRCP", "SNOW"))
+              datatypes = c("TMAX", "TMIN", "PRCP", "SNOW"))
 ```
 
-Heathrow records temperature and precipitation but not snowfall — the
+Heathrow records temperature and precipitation but not snowfall: the
 SNOW row is simply absent.
 
 ## Visualising station coverage
@@ -76,7 +76,7 @@ stations <- c("USW00094728", "UKM00003772", "JA000047662", "ASN00066037")
 station_names <- c("New York", "London", "Tokyo", "Sydney")
 
 cov_list <- lapply(seq_along(stations), function(i) {
-  c <- noaa_coverage(stations[i], element = c("TMAX", "TMIN", "PRCP"))
+  c <- noaa_coverage(stations[i], datatypes = c("TMAX", "TMIN", "PRCP"))
   c$city <- station_names[i]
   c
 })
@@ -110,13 +110,13 @@ fetch and plot it:
 
 ```{r berlin-workflow}
 berlin <- noaa_nearby(52.52, 13.40, radius_km = 30,
-                      element = "TMAX", active_since = 2024)
+                      datatypes = "TMAX", active_since = 2024)
 station_id <- berlin$station[1]
 station_id
 ```
 
 ```{r berlin-coverage}
-noaa_coverage(station_id, element = c("TMAX", "TMIN"))
+noaa_coverage(station_id, datatypes = c("TMAX", "TMIN"))
 ```
 
 ```{r berlin-fetch-plot, fig.height = 5}
@@ -131,9 +131,9 @@ ggplot(temps, aes(x = date)) +
   geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50",
              linewidth = 0.3) +
   scale_x_date(date_breaks = "2 months", date_labels = "%b") +
-  labs(title = paste("Daily temperatures in", temps$name[1], "— 2024"),
+  labs(title = paste("Daily temperatures in", temps$name[1], "(2024)"),
        subtitle = paste("Station", station_id,
-                        "— shaded area shows daily min/max range"),
+                        "(shading: daily min/max range)"),
        x = NULL, y = "Temperature (°C)") +
   theme_minimal(base_size = 13) +
   theme(plot.title = element_text(face = "bold"),

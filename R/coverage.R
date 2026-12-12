@@ -15,14 +15,13 @@
 #' The inventory file is around 36 MB. It is downloaded on first use and
 #' cached locally thereafter.
 #'
-#' @param station Character. One or more station IDs.
-#' @param element Optional character vector of element codes (e.g.
-#'   `c("TMAX", "PRCP")`) to restrict the result to.
+#' @inheritParams noaa_monthly
+#' @param datatypes Optional character vector of data type (element) codes,
+#'   e.g. `c("TMAX", "PRCP")`, to restrict the result to.
 #' @param cache Logical. Use the cached inventory if available
 #'   (default `TRUE`).
-#' @param refresh Logical. Ignore any cached copy and refetch (default
-#'   `FALSE`).
 #'
+#' @param element Deprecated. Use `datatypes` instead.
 #' @return A data frame with columns:
 #' \describe{
 #'   \item{station}{Character. Station identifier.}
@@ -39,12 +38,13 @@
 #' op <- options(readnoaa.cache_dir = tempdir())
 #' try({
 #'   # What does Central Park record, and through when?
-#'   noaa_coverage("USW00094728", element = c("TMAX", "TMIN", "PRCP"))
+#'   noaa_coverage("USW00094728", datatypes = c("TMAX", "TMIN", "PRCP"))
 #' })
 #' options(op)
 #' }
-noaa_coverage <- function(station, element = NULL, cache = TRUE,
-                          refresh = FALSE) {
+noaa_coverage <- function(station, datatypes = NULL, cache = TRUE,
+                          refresh = FALSE, element = NULL) {
+  datatypes <- resolve_datatypes(datatypes, element)
   if (missing(station) || !length(station)) {
     cli::cli_abort("{.arg station} must name at least one station.")
   }
@@ -52,15 +52,21 @@ noaa_coverage <- function(station, element = NULL, cache = TRUE,
   inv <- fetch_inventory(cache = cache, refresh = refresh)
   out <- inv[inv$station %in% station, , drop = FALSE]
 
-  if (!is.null(element)) {
-    out <- out[out$element %in% toupper(element), , drop = FALSE]
+  if (!is.null(datatypes)) {
+    out <- out[out$element %in% toupper(datatypes), , drop = FALSE]
   }
 
   missing_ids <- setdiff(station, unique(inv$station))
   if (length(missing_ids)) {
     cli::cli_warn(c(
-      "No inventory entry for {length(missing_ids)} station{?s}: {.val {missing_ids}}.",
-      "i" = "The GHCN-Daily inventory covers daily datasets only; hourly and marine station IDs will not appear."
+      paste(
+        "No inventory entry for {length(missing_ids)} station{?s}:",
+        "{.val {missing_ids}}."
+      ),
+      "i" = paste(
+        "The GHCN-Daily inventory covers daily datasets only; hourly and",
+        "marine station IDs will not appear."
+      )
     ))
   }
 

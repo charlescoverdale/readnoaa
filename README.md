@@ -1,6 +1,6 @@
 # readnoaa
 
-[![CRAN status](https://www.r-pkg.org/badges/version/readnoaa)](https://CRAN.R-project.org/package=readnoaa) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/readnoaa)](https://CRAN.R-project.org/package=readnoaa) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/readnoaa)](https://CRAN.R-project.org/package=readnoaa) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![R-CMD-check](https://github.com/charlescoverdale/readnoaa/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/readnoaa/actions/workflows/R-CMD-check.yaml) [![test-coverage](https://github.com/charlescoverdale/readnoaa/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/charlescoverdale/readnoaa/actions/workflows/test-coverage.yaml) [![CRAN status](https://www.r-pkg.org/badges/version/readnoaa)](https://CRAN.R-project.org/package=readnoaa) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/readnoaa)](https://CRAN.R-project.org/package=readnoaa) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/readnoaa)](https://CRAN.R-project.org/package=readnoaa) [![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
 **readnoaa** provides clean, tidy access to climate and weather data from [NOAA](https://www.noaa.gov/) (the National Oceanic and Atmospheric Administration) directly from R. No API key required.
 
@@ -18,9 +18,18 @@ Beyond current observations, NOAA publishes 30-year climate normals: statistical
 
 ## Why readnoaa?
 
-The flagship R package for NOAA data, [rnoaa](https://github.com/ropensci/rnoaa) (~3,300 downloads/month at its peak), was archived from CRAN in February 2024 when NOAA deprecated its CDO v2 API. The planned rOpenSci replacement never materialised. The only remaining CRAN package ([noaa](https://cran.r-project.org/package=noaa), 3 functions, ~180 downloads/month) still targets the broken old API.
+readnoaa targets NOAA's current [NCEI Data Service API](https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation), which needs no API key, together with the GHCN-Daily station and element inventories. It focuses on station-based daily, monthly and annual summaries and the 1991-2020 climate normals, and on finding stations by location, name and the variables they actually record.
 
-**readnoaa** fills this gap by targeting NOAA's current NCEI Data Service v1 API. It provides dedicated functions for the most common datasets (daily observations, monthly and annual summaries, climate normals) plus a generic fetcher for the full archive. Station discovery functions help you find stations by location or name, and check what they actually record.
+Related packages cover neighbouring ground:
+
+| Package | Source | Main focus |
+|---|---|---|
+| [rnoaa](https://github.com/ropensci/rnoaa) | Several NOAA APIs, including Climate Data Online v2 | Archived on CRAN in February 2024; readnoaa covers its GHCN-Daily and normals use cases |
+| [GSODR](https://docs.ropensci.org/GSODR/) | Global Surface Summary of the Day | Cleaned GSOD daily data; NCEI retired GSOD in August 2025 |
+| [worldmet](https://openair-project.github.io/worldmet/) | Integrated Surface Database and GHCN | Hourly surface meteorology, designed to pair with openair |
+| [noaa](https://cran.r-project.org/package=noaa) | Climate Data Online v2 (token required) | Several CDO endpoints through one interface |
+
+Choose readnoaa when you want GHCN-Daily summaries or climate normals without an API key, with station discovery and a local cache built in.
 
 ## Installation
 
@@ -64,7 +73,7 @@ Not every station in the list is still reporting. Add `element` and `active_sinc
 
 ```r
 near <- noaa_nearby(51.5, -0.1, radius_km = 40,
-                    element = "TMAX", active_since = 2025)
+                    datatypes = "TMAX", active_since = 2025)
 near[, c("station", "name", "latitude", "longitude", "distance_km")]
 #>      station     name latitude longitude distance_km
 #>  UKM00003772 HEATHROW  51.4780   -0.4610    25.11402
@@ -149,7 +158,7 @@ Every NOAA data request needs a station ID. There are three ways to work with th
 
 ```r
 syd <- noaa_nearby(-33.87, 151.21, radius_km = 30,
-                   element = "TMAX", active_since = 2025)
+                   datatypes = "TMAX", active_since = 2025)
 syd[, c("station", "name", "wmo_id", "distance_km")]
 #>      station                           name wmo_id distance_km
 #>  ASN00066196 SYDNEY HARBOUR (WEDDING CAKE W  95766    5.859814
@@ -177,7 +186,7 @@ Text is matched literally, so punctuation in a station name is safe. Pass `regex
 **3. Check what a station records** using `noaa_coverage()`:
 
 ```r
-noaa_coverage("USW00094728", element = c("TMAX", "TMIN", "PRCP", "SNOW"))
+noaa_coverage("USW00094728", datatypes = c("TMAX", "TMIN", "PRCP", "SNOW"))
 #>      station element first_year last_year years
 #>  USW00094728    PRCP       1869      2026   158
 #>  USW00094728    SNOW       1869      2026   158
@@ -219,10 +228,10 @@ This is the question worth asking before any analysis. NCEI publishes US station
 | Normal temperature | `MLY-TAVG-NORMAL` | °F | `noaa_normals()` |
 | Normal precipitation | `MLY-PRCP-NORMAL` | inches | `noaa_normals()` |
 
-`list_datatypes()` reports what a particular station records, drawn from NOAA's element inventory rather than the dataset schema. Supply a date window to see only what it still records:
+`noaa_datatypes()` reports what a particular station records, drawn from NOAA's element inventory rather than the dataset schema. Supply a date window to see only what it still records:
 
 ```r
-list_datatypes("daily-summaries", "USW00094728")
+noaa_datatypes("daily-summaries", "USW00094728")
 #>  [1] "ACMH" "ACSH" "ADPT" "ASLP" "ASTP" "AWBT" "AWND" "DAEV" "DASF" "DAWM"
 #> [11] "EVAP" "FMTM" "MDEV" "MDSF" "MDWM" "PGTM" "PRCP" "PSUN" "RHAV" "RHMN"
 #> [21] "RHMX" "SNOW" "SNWD" "TAVG" "TMAX" "TMIN" "TOBS" "TSUN" "WDF1" "WDF2"
@@ -230,7 +239,7 @@ list_datatypes("daily-summaries", "USW00094728")
 #> [41] "WT01" "WT02" "WT03" "WT04" "WT05" "WT06" "WT07" "WT08" "WT09" "WT11"
 #> [51] "WT13" "WT14" "WT15" "WT16" "WT17" "WT18" "WT19" "WT21" "WT22"
 
-list_datatypes("daily-summaries", "USW00094728", start_date = "2025-01-01")
+noaa_datatypes("daily-summaries", "USW00094728", start_date = "2025-01-01")
 #>  [1] "AWND" "PGTM" "PRCP" "SNOW" "SNWD" "TMAX" "TMIN" "WDF2" "WDF5" "WSF2"
 #> [11] "WSF5" "WT01" "WT02" "WT03" "WT04" "WT06" "WT08" "WT09"
 ```
@@ -268,18 +277,20 @@ To include station coordinates (latitude, longitude, elevation) with each observ
 | `noaa_stations()` | Search for stations by bounding box or text |
 | `noaa_nearby()` | Find stations near a point |
 | `noaa_coverage()` | Which elements a station records, and for which years |
-| `list_datasets()` | Curated table of common datasets |
-| `list_datatypes()` | Data types a station records |
-| `cache_info()` | Inspect the local cache |
-| `clear_cache()` | Clear the local cache |
+| `noaa_datasets()` | Curated table of common datasets |
+| `noaa_datatypes()` | Data types a station records |
+| `noaa_cache_info()` | Inspect the local cache |
+| `noaa_clear_cache()` | Clear the local cache |
 
 ## Caching
 
 Data is cached locally in `tools::R_user_dir("readnoaa", "cache")` on first download, and the location can be changed with `options(readnoaa.cache_dir = ...)`.
 
+Progress messages can be silenced with `options(readnoaa.quiet = TRUE)`. Warnings and errors still show.
+
 Cached responses expire, which matters because NCEI publishes recent observations with a lag and continues to revise them. A request whose window reaches into the last five weeks is treated as provisional and expires after a day; older windows are treated as settled and expire after 30 days. Both thresholds are configurable through `readnoaa.cache_days_recent` and `readnoaa.cache_days`.
 
-Any single call can bypass the cache with `refresh = TRUE`, or skip it entirely with `cache = FALSE`. `cache_info()` lists what is currently stored along with its age, and `clear_cache()` empties it.
+Any single call can bypass the cache with `refresh = TRUE`, or skip it entirely with `cache = FALSE`. `noaa_cache_info()` lists what is currently stored along with its age, and `noaa_clear_cache()` empties it.
 
 Responses that contain no observations are never cached, so a request made while NCEI is still publishing a window will not freeze that gap in place.
 

@@ -65,7 +65,7 @@ for the hourly datasets, which publish ISO 8601 timestamps.
 }
 \description{
 A generic fetcher for direct access to any NCEI dataset. Use
-\code{\link[=list_datasets]{list_datasets()}} to see common dataset identifiers and the arguments
+\code{\link[=noaa_datasets]{noaa_datasets()}} to see common dataset identifiers and the arguments
 each one requires.
 }
 \examples{
@@ -81,9 +81,9 @@ options(op)
 }
 \seealso{
 Other data access:
-\code{\link[=cache_info]{cache_info()}},
-\code{\link[=clear_cache]{clear_cache()}},
-\code{\link[=list_datasets]{list_datasets()}},
-\code{\link[=list_datatypes]{list_datatypes()}}
+\code{\link[=noaa_cache_info]{noaa_cache_info()}},
+\code{\link[=noaa_clear_cache]{noaa_clear_cache()}},
+\code{\link[=noaa_datasets]{noaa_datasets()}},
+\code{\link[=noaa_datatypes]{noaa_datatypes()}}
 }
 \concept{data access}

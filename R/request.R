@@ -1,12 +1,16 @@
 # Internal HTTP helpers for readnoaa
 
 noaa_data_url      <- "https://www.ncei.noaa.gov/access/services/data/v1"
-noaa_stations_url  <- "https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt"
-noaa_inventory_url <- "https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-inventory.txt"
+ghcnd_base_url     <- "https://www.ncei.noaa.gov/pub/data/ghcn/daily/"
+noaa_stations_url  <- paste0(ghcnd_base_url, "ghcnd-stations.txt")
+noaa_inventory_url <- paste0(ghcnd_base_url, "ghcnd-inventory.txt")
 
 #' @noRd
 noaa_cache_dir <- function() {
-  getOption("readnoaa.cache_dir", default = tools::R_user_dir("readnoaa", "cache"))
+  getOption(
+    "readnoaa.cache_dir",
+    default = tools::R_user_dir("readnoaa", "cache")
+  )
 }
 
 
@@ -36,11 +40,17 @@ noaa_request <- function(url) {
   if (!is.null(timeout)) {
     if (!is.numeric(timeout) || length(timeout) != 1L || is.na(timeout) ||
         timeout <= 0) {
-      cli::cli_abort("Option {.code readnoaa.timeout} must be a single positive number of seconds.")
+      cli::cli_abort(paste(
+        "Option {.code readnoaa.timeout} must be a single positive number",
+        "of seconds."
+      ))
     }
     req <- httr2::req_timeout(req, timeout)
   }
-  httr2::req_user_agent(req, "readnoaa R package (https://github.com/charlescoverdale/readnoaa)")
+  httr2::req_user_agent(
+    req,
+    "readnoaa R package (https://github.com/charlescoverdale/readnoaa)"
+  )
 }
 
 
@@ -94,7 +104,11 @@ noaa_cache_key <- function(dataset, stations = NULL, start_date = NULL,
 
   prefix <- dataset
   if (!is.null(stations)) {
-    extra  <- if (length(stations) > 1L) paste0("+", length(stations) - 1L) else ""
+    extra  <- if (length(stations) > 1L) {
+      paste0("+", length(stations) - 1L)
+    } else {
+      ""
+    }
     prefix <- paste0(prefix, "_", stations[1], extra)
   }
   if (!is.null(start_date)) prefix <- paste0(prefix, "_", start_date)
@@ -210,7 +224,8 @@ ncei_error_detail <- function(body) {
   if (!length(body) || !nzchar(body)) return(character())
 
   pull <- function(key) {
-    m <- regmatches(body, gregexpr(paste0('"', key, '"\\s*:\\s*"[^"]*"'), body))[[1]]
+    pattern <- paste0('"', key, '"\\s*:\\s*"[^"]*"')
+    m <- regmatches(body, gregexpr(pattern, body))[[1]]
     if (!length(m)) return(character())
     m <- sub(paste0('^"', key, '"\\s*:\\s*"'), "", m)
     sub('"$', "", m)
@@ -251,8 +266,7 @@ noaa_fetch <- function(dataset, stations = NULL, start_date = NULL,
                        include_location = FALSE, cache = TRUE,
                        refresh = FALSE) {
 
-  cache_dir  <- noaa_cache_dir()
-  cache_file <- file.path(cache_dir, noaa_cache_key(
+  cache_file <- file.path(noaa_cache_dir(), noaa_cache_key(
     dataset, stations, start_date, end_date, datatypes, bbox,
     units, include_flags, include_location
   ))
@@ -261,32 +275,57 @@ noaa_fetch <- function(dataset, stations = NULL, start_date = NULL,
     return(parse_noaa_csv(read_cache(cache_file)))
   }
 
-  params <- list(dataset = dataset, format = "csv", units = units,
-                 includeStationName = "true")
+  params <- ncei_query_params(
+    dataset, stations, start_date, end_date, datatypes, units, bbox,
+    include_flags, include_location
+  )
+  body <- ncei_check_response(ncei_perform(params), dataset)
+  df <- parse_noaa_csv(body)
 
-  if (include_flags) {
-    params$includeAttributes <- "true"
-  }
-  if (include_location) {
-    params$includeStationLocation <- "true"
-  }
-
-  if (!is.null(stations)) {
-    params$stations <- paste(stations, collapse = ",")
-  }
-  if (!is.null(start_date)) {
-    params$startDate <- start_date
-  }
-  if (!is.null(end_date)) {
-    params$endDate <- end_date
-  }
-  if (!is.null(datatypes)) {
-    params$dataTypes <- paste(datatypes, collapse = ",")
-  }
-  if (!is.null(bbox)) {
-    params$boundingBox <- paste(bbox, collapse = ",")
+  # Only cache responses that actually carry observations. A header-only or
+  # partial response usually means the window runs past what NCEI has
+  # published yet; caching it would freeze that gap in place permanently.
+  if (cache && nrow(df) > 0L) {
+    write_cache(body, cache_file)
   }
 
+  df
+}
+
+
+#' Build the query parameters for a Data Service request
+#'
+#' Optional arguments that are `NULL` or `FALSE` are left out of the query.
+#' @return A named list of query parameters.
+#' @noRd
+ncei_query_params <- function(dataset, stations, start_date, end_date,
+                              datatypes, units, bbox, include_flags,
+                              include_location) {
+  collapse <- function(x) if (is.null(x)) NULL else paste(x, collapse = ",")
+  params <- list(
+    dataset = dataset,
+    format = "csv",
+    units = units,
+    includeStationName = "true",
+    includeAttributes = if (include_flags) "true",
+    includeStationLocation = if (include_location) "true",
+    stations = collapse(stations),
+    startDate = start_date,
+    endDate = end_date,
+    dataTypes = collapse(datatypes),
+    boundingBox = collapse(bbox)
+  )
+  params[!vapply(params, is.null, logical(1))]
+}
+
+
+#' Send a Data Service request with throttling and retries
+#'
+#' HTTP error statuses are returned rather than raised, so that
+#' `ncei_check_response()` can report the API's own error message.
+#' @return An httr2 response.
+#' @noRd
+ncei_perform <- function(params) {
   req <- noaa_request(noaa_data_url)
   req <- httr2::req_url_query(req, !!!params)
   req <- httr2::req_throttle(req, rate = 3 / 10)
@@ -298,36 +337,50 @@ noaa_fetch <- function(dataset, stations = NULL, start_date = NULL,
   )
   req <- httr2::req_error(req, is_error = function(resp) FALSE)
 
-  resp <- tryCatch(
+  tryCatch(
     httr2::req_perform(req),
     error = function(e) {
       cli::cli_abort(c(
         "Failed to connect to the NCEI Data Service API.",
         "i" = "Check your internet connection or try again later.",
-        "i" = "Original error: {conditionMessage(e)}"
+        "x" = "Original error: {conditionMessage(e)}"
       ))
     }
   )
+}
 
+
+#' Validate a Data Service response and return its body
+#'
+#' NCEI signals errors in three ways: an HTTP error status (often with a
+#' JSON body), an HTML error page with status 200, or an empty body.
+#' @return Character. The CSV response body.
+#' @noRd
+ncei_check_response <- function(resp, dataset) {
   status <- httr2::resp_status(resp)
   ct     <- httr2::resp_content_type(resp)
   body   <- tryCatch(httr2::resp_body_string(resp), error = function(e) "")
 
   if (status >= 400L || grepl("json", ct, fixed = TRUE)) {
     detail <- ncei_error_detail(body)
-    msg <- c("NCEI API returned HTTP {status} for dataset {.val {dataset}}.")
-    if (length(detail)) {
-      names(detail) <- rep("x", length(detail))
-      msg <- c(msg, detail)
-    }
-    msg <- c(msg, "i" = "See {.url https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation}.")
-    cli::cli_abort(msg)
+    names(detail) <- rep("x", length(detail))
+    cli::cli_abort(c(
+      "NCEI API returned HTTP {status} for dataset {.val {dataset}}.",
+      detail,
+      "i" = paste0(
+        "See {.url https://www.ncei.noaa.gov/support/",
+        "access-data-service-api-user-documentation}."
+      )
+    ))
   }
 
   if (grepl("text/html", ct, fixed = TRUE)) {
     cli::cli_abort(c(
       "NCEI returned an error page instead of data.",
-      "i" = "Check that {.arg dataset} ({.val {dataset}}) and station IDs are valid."
+      "i" = paste(
+        "Check that {.arg dataset} ({.val {dataset}}) and station IDs",
+        "are valid."
+      )
     ))
   }
 
@@ -338,16 +391,7 @@ noaa_fetch <- function(dataset, stations = NULL, start_date = NULL,
     ))
   }
 
-  df <- parse_noaa_csv(body)
-
-  # Only cache responses that actually carry observations. A header-only or
-  # partial response usually means the window runs past what NCEI has
-  # published yet; caching it would freeze that gap in place permanently.
-  if (cache && nrow(df) > 0L) {
-    write_cache(body, cache_file)
-  }
-
-  df
+  body
 }
 
 
@@ -369,13 +413,16 @@ fetch_ghcnd_file <- function(url, label) {
       cli::cli_abort(c(
         "Failed to download the GHCN-Daily {label}.",
         "i" = "Check your internet connection or try again later.",
-        "i" = "Original error: {conditionMessage(e)}"
+        "x" = "Original error: {conditionMessage(e)}"
       ))
     }
   )
 
   if (httr2::resp_status(resp) >= 400L) {
-    cli::cli_abort("NCEI returned HTTP {httr2::resp_status(resp)} for the GHCN-Daily {label}.")
+    cli::cli_abort(paste(
+      "NCEI returned HTTP {httr2::resp_status(resp)} for the GHCN-Daily",
+      "{label}."
+    ))
   }
 
   txt <- httr2::resp_body_string(resp)
@@ -469,7 +516,10 @@ fetch_inventory <- function(cache = TRUE, refresh = FALSE) {
     if (!is.null(got)) return(got)
   }
 
-  cli::cli_alert_info("Downloading the GHCN-Daily element inventory (~36 MB, cached after first use).")
+  noaa_inform(paste(
+    "Downloading the GHCN-Daily element inventory (~36 MB, cached after",
+    "first use)."
+  ))
   lines <- fetch_ghcnd_file(noaa_inventory_url, "element inventory")
   lines <- lines[nchar(lines) >= 45L]
 

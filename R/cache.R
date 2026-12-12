@@ -6,22 +6,22 @@
 #' @return Invisible `NULL`.
 #'
 #' @family data access
-#' @seealso [cache_info()] to inspect the cache before clearing it.
+#' @seealso [noaa_cache_info()] to inspect the cache before clearing it.
 #' @export
 #' @examples
 #' \donttest{
 #' op <- options(readnoaa.cache_dir = tempdir())
-#' clear_cache()
+#' noaa_clear_cache()
 #' options(op)
 #' }
-clear_cache <- function() {
+noaa_clear_cache <- function() {
   cache_dir <- noaa_cache_dir()
   if (dir.exists(cache_dir)) {
     files <- list.files(cache_dir, full.names = TRUE)
     if (length(files)) unlink(files, recursive = TRUE)
-    cli::cli_alert_success("Cache cleared.")
+    noaa_inform("Cache cleared.", "success")
   } else {
-    cli::cli_alert_info("No cache to clear.")
+    noaa_inform("No cache to clear.")
   }
   invisible(NULL)
 }
@@ -48,13 +48,13 @@ clear_cache <- function() {
 #' @examples
 #' \donttest{
 #' op <- options(readnoaa.cache_dir = tempdir())
-#' cache_info()
+#' noaa_cache_info()
 #' options(op)
 #' }
-cache_info <- function() {
+noaa_cache_info <- function() {
   cache_dir <- noaa_cache_dir()
   if (!dir.exists(cache_dir)) {
-    cli::cli_alert_info("No cache directory yet.")
+    noaa_inform("No cache directory yet.")
     return(invisible(data.frame(
       file = character(), size_kb = numeric(), age_days = numeric(),
       stringsAsFactors = FALSE
@@ -63,7 +63,7 @@ cache_info <- function() {
 
   files <- list.files(cache_dir, full.names = TRUE)
   if (!length(files)) {
-    cli::cli_alert_info("Cache is empty.")
+    noaa_inform("Cache is empty.")
     return(invisible(data.frame(
       file = character(), size_kb = numeric(), age_days = numeric(),
       stringsAsFactors = FALSE
@@ -74,7 +74,9 @@ cache_info <- function() {
   out <- data.frame(
     file     = basename(files),
     size_kb  = round(info$size / 1024, 1),
-    age_days = round(as.numeric(difftime(Sys.time(), info$mtime, units = "days")), 2),
+    age_days = round(
+      as.numeric(difftime(Sys.time(), info$mtime, units = "days")), 2
+    ),
     stringsAsFactors = FALSE
   )
   out <- out[order(-out$size_kb), , drop = FALSE]

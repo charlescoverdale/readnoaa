@@ -7,12 +7,13 @@
 noaa_stations(
   bbox = NULL,
   text = NULL,
-  element = NULL,
+  datatypes = NULL,
   active_since = NULL,
   regex = FALSE,
   limit = 25L,
   cache = TRUE,
-  refresh = FALSE
+  refresh = FALSE,
+  element = NULL
 )
 }
 \arguments{
@@ -22,12 +23,12 @@ noaa_stations(
 \item{text}{Optional character string to search station names
 (case-insensitive). Matched literally unless \code{regex = TRUE}.}
 
-\item{element}{Optional character vector of element codes (e.g.
-\code{"TMAX"}). Only stations reporting all of them are returned.}
+\item{datatypes}{Optional character vector of data type (element) codes,
+e.g. \code{"TMAX"}. Only stations reporting all of them are returned.}
 
 \item{active_since}{Optional integer year. Only stations whose record
-extends to that year or later are returned. When \code{element} is also
-given, the test applies to those elements.}
+extends to that year or later are returned. When \code{datatypes} is also
+given, the test applies to those data types.}
 
 \item{regex}{Logical. Treat \code{text} as a regular expression rather than a
 literal string (default \code{FALSE}).}
@@ -40,6 +41,8 @@ for no limit.}
 
 \item{refresh}{Logical. Ignore any cached copy and refetch (default
 \code{FALSE}).}
+
+\item{element}{Deprecated. Use \code{datatypes} instead.}
 }
 \value{
 A data frame with columns:
@@ -63,7 +66,7 @@ query. The station list (~130,000 stations worldwide) is downloaded
 once and cached locally.
 }
 \details{
-Set \code{element} or \code{active_since} to restrict results to stations that
+Set \code{datatypes} or \code{active_since} to restrict results to stations that
 actually report a given variable, or that were still reporting recently.
 Both draw on the GHCN-Daily element inventory, an additional file of
 around 36 MB that is downloaded on first use and cached thereafter.

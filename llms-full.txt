@@ -13,7 +13,7 @@ function with its signature, arguments, return value, and example.
 
 ---
 
-## `cache_info()`
+## `noaa_cache_info()`
 
 **Inspect the readnoaa cache**
 
@@ -22,7 +22,7 @@ Lists the cached responses currently on disk, with their size and age. Useful fo
 **Usage**
 
 ```r
-cache_info()
+noaa_cache_info()
 ```
 
 **Returns**
@@ -33,13 +33,13 @@ A data frame with columns `file`, `size_kb`, and `age_days`, returned invisibly 
 
 ```r
 op <- options(readnoaa.cache_dir = tempdir())
-cache_info()
+noaa_cache_info()
 options(op)
 ```
 
 ---
 
-## `clear_cache()`
+## `noaa_clear_cache()`
 
 **Clear the readnoaa cache**
 
@@ -48,7 +48,7 @@ Deletes all locally cached NOAA data files. The next call to any data function w
 **Usage**
 
 ```r
-clear_cache()
+noaa_clear_cache()
 ```
 
 **Returns**
@@ -59,13 +59,13 @@ Invisible `NULL`.
 
 ```r
 op <- options(readnoaa.cache_dir = tempdir())
-clear_cache()
+noaa_clear_cache()
 options(op)
 ```
 
 ---
 
-## `list_datasets()`
+## `noaa_datasets()`
 
 **List common NCEI datasets**
 
@@ -74,7 +74,7 @@ Returns a curated table of the most commonly used NCEI datasets. No network call
 **Usage**
 
 ```r
-list_datasets()
+noaa_datasets()
 ```
 
 **Returns**
@@ -84,12 +84,12 @@ A data frame with columns: datasetCharacter. Dataset identifier for use with `no
 **Example**
 
 ```r
-list_datasets()
+noaa_datasets()
 ```
 
 ---
 
-## `list_datatypes()`
+## `noaa_datatypes()`
 
 **List available data types for a dataset**
 
@@ -98,7 +98,7 @@ Reports the element codes a station actually records.
 **Usage**
 
 ```r
-list_datatypes(
+noaa_datatypes(
   dataset,
   station,
   start_date = NULL,
@@ -124,10 +124,10 @@ A character vector of available data type codes.
 op <- options(readnoaa.cache_dir = tempdir())
 try({
   # Everything Central Park has ever recorded
-  list_datatypes("daily-summaries", "USW00094728")
+  noaa_datatypes("daily-summaries", "USW00094728")
 
   # Only what it still records
-  list_datatypes("daily-summaries", "USW00094728", start_date = "2025-01-01")
+  noaa_datatypes("daily-summaries", "USW00094728", start_date = "2025-01-01")
 })
 options(op)
 ```
@@ -195,7 +195,7 @@ Returns the first and last year of data for each element a station reports, take
 **Usage**
 
 ```r
-noaa_coverage(station, element = NULL, cache = TRUE, refresh = FALSE)
+noaa_coverage(station, datatypes = NULL, cache = TRUE, refresh = FALSE)
 ```
 
 **Arguments**
@@ -215,7 +215,7 @@ A data frame with columns: stationCharacter. Station identifier. elementCharacte
 op <- options(readnoaa.cache_dir = tempdir())
 try({
   # What does Central Park record, and through when?
-  noaa_coverage("USW00094728", element = c("TMAX", "TMIN", "PRCP"))
+  noaa_coverage("USW00094728", datatypes = c("TMAX", "TMIN", "PRCP"))
 })
 options(op)
 ```
@@ -280,7 +280,7 @@ options(op)
 
 **Fetch any NCEI dataset**
 
-A generic fetcher for direct access to any NCEI dataset. Use `list_datasets()` to see common dataset identifiers and the arguments each one requires.
+A generic fetcher for direct access to any NCEI dataset. Use `noaa_datasets()` to see common dataset identifiers and the arguments each one requires.
 
 **Usage**
 
@@ -399,7 +399,7 @@ noaa_nearby(
   lat,
   lon,
   radius_km = 50,
-  element = NULL,
+  datatypes = NULL,
   active_since = NULL,
   limit = 25L,
   cache = TRUE,
@@ -432,7 +432,7 @@ try({
 
   # Only those still reporting maximum temperature recently
   noaa_nearby(51.5, -0.1, radius_km = 25,
-  element = "TMAX", active_since = 2024)
+  datatypes = "TMAX", active_since = 2024)
 })
 options(op)
 ```
@@ -507,7 +507,7 @@ Searches the GHCN-Daily station inventory by bounding box or text query. The sta
 noaa_stations(
   bbox = NULL,
   text = NULL,
-  element = NULL,
+  datatypes = NULL,
   active_since = NULL,
   regex = FALSE,
   limit = 25L,

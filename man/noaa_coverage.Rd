@@ -4,19 +4,27 @@
 \alias{noaa_coverage}
 \title{Check what a station records, and for how long}
 \usage{
-noaa_coverage(station, element = NULL, cache = TRUE, refresh = FALSE)
+noaa_coverage(
+  station,
+  datatypes = NULL,
+  cache = TRUE,
+  refresh = FALSE,
+  element = NULL
+)
 }
 \arguments{
 \item{station}{Character. One or more station IDs.}
 
-\item{element}{Optional character vector of element codes (e.g.
-\code{c("TMAX", "PRCP")}) to restrict the result to.}
+\item{datatypes}{Optional character vector of data type (element) codes,
+e.g. \code{c("TMAX", "PRCP")}, to restrict the result to.}
 
 \item{cache}{Logical. Use the cached inventory if available
 (default \code{TRUE}).}
 
 \item{refresh}{Logical. Ignore any cached copy and refetch (default
 \code{FALSE}).}
+
+\item{element}{Deprecated. Use \code{datatypes} instead.}
 }
 \value{
 A data frame with columns:
@@ -50,7 +58,7 @@ cached locally thereafter.
 op <- options(readnoaa.cache_dir = tempdir())
 try({
   # What does Central Park record, and through when?
-  noaa_coverage("USW00094728", element = c("TMAX", "TMIN", "PRCP"))
+  noaa_coverage("USW00094728", datatypes = c("TMAX", "TMIN", "PRCP"))
 })
 options(op)
 }

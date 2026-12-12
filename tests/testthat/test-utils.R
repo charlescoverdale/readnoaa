@@ -1,6 +1,6 @@
 test_that("validate_date accepts and normalises valid formats", {
-  expect_equal(validate_date("2024-01-15"), "2024-01-15")
-  expect_equal(validate_date("2024-01"), "2024-01-01")
+  expect_identical(validate_date("2024-01-15"), "2024-01-15")
+  expect_identical(validate_date("2024-01"), "2024-01-01")
   expect_null(validate_date(NULL))
 })
 
@@ -11,7 +11,10 @@ test_that("validate_date rejects malformed input", {
 })
 
 test_that("validate_date_range requires start before end", {
-  expect_error(validate_date_range("2024-06-01", "2024-01-01"), "must be before")
+  expect_error(
+    validate_date_range("2024-06-01", "2024-01-01"),
+    "must be before"
+  )
   expect_silent(validate_date_range("2024-01-01", "2024-06-01"))
   expect_silent(validate_date_range(NULL, "2024-06-01"))
 })
@@ -22,9 +25,9 @@ test_that("chunk_date_range splits long ranges at year boundaries", {
 
   many <- chunk_date_range("2023-06-01", "2025-03-01")
   expect_length(many, 3)
-  expect_equal(many[[1]], c("2023-06-01", "2023-12-31"))
-  expect_equal(many[[2]], c("2024-01-01", "2024-12-31"))
-  expect_equal(many[[3]], c("2025-01-01", "2025-03-01"))
+  expect_identical(many[[1]], c("2023-06-01", "2023-12-31"))
+  expect_identical(many[[2]], c("2024-01-01", "2024-12-31"))
+  expect_identical(many[[3]], c("2025-01-01", "2025-03-01"))
 })
 
 test_that("haversine computes known distances", {
@@ -50,7 +53,7 @@ test_that("parse_noaa_csv lowercases names and types columns", {
   expect_s3_class(df$date, "Date")
   expect_type(df$tmax, "double")
   expect_type(df$station, "character")
-  expect_equal(nrow(df), 2)
+  expect_identical(nrow(df), 2L)
 })
 
 test_that("parse_noaa_csv preserves station IDs with leading zeros", {
@@ -65,7 +68,7 @@ test_that("parse_noaa_csv preserves station IDs with leading zeros", {
 
 test_that("parse_noaa_csv lowercases names even when there are no rows", {
   df <- parse_noaa_csv('"STATION","NAME","DATE","TMAX"')
-  expect_equal(nrow(df), 0)
+  expect_identical(nrow(df), 0L)
   expect_named(df, c("station", "name", "date", "tmax"))
 })
 
@@ -96,8 +99,11 @@ test_that("parse_noaa_csv does not blank out text columns", {
 
 test_that("daily, monthly and annual dates become Date", {
   expect_s3_class(parse_noaa_csv('"DATE"\n"2024-01-31"')$date, "Date")
-  expect_equal(parse_noaa_csv('"DATE"\n"2024-03"')$date, as.Date("2024-03-01"))
-  expect_equal(parse_noaa_csv('"DATE"\n"2024"')$date, as.Date("2024-01-01"))
+  expect_identical(
+    parse_noaa_csv('"DATE"\n"2024-03"')$date,
+    as.Date("2024-03-01")
+  )
+  expect_identical(parse_noaa_csv('"DATE"\n"2024"')$date, as.Date("2024-01-01"))
 })
 
 test_that("hourly ISO 8601 timestamps become POSIXct, not NA", {
@@ -110,11 +116,16 @@ test_that("hourly ISO 8601 timestamps become POSIXct, not NA", {
   df <- parse_noaa_csv(csv)
   expect_s3_class(df$date, "POSIXct")
   expect_false(anyNA(df$date))
-  expect_equal(format(df$date[1], "%Y-%m-%d %H:%M", tz = "UTC"), "2024-06-01 00:51")
+  expect_identical(
+    format(df$date[1], "%Y-%m-%d %H:%M", tz = "UTC"),
+    "2024-06-01 00:51"
+  )
 })
 
 test_that("normals pseudo-dates are kept and split into calendar parts", {
-  monthly <- parse_noaa_csv('"STATION","DATE"\n"USW00094728","01"\n"USW00094728","02"')
+  monthly <- parse_noaa_csv(
+    '"STATION","DATE"\n"USW00094728","01"\n"USW00094728","02"'
+  )
   expect_identical(monthly$date, c("01", "02"))
   expect_identical(monthly$month, c(1L, 2L))
 
@@ -129,22 +140,24 @@ test_that("normals pseudo-dates are kept and split into calendar parts", {
 
 test_that("rbind_chunks unions differing column sets", {
   a <- data.frame(station = "X", date = as.Date("2024-01-01"), tmax = 1)
-  b <- data.frame(station = "X", date = as.Date("2025-01-01"), tmax = 2, snow = 0)
+  b <- data.frame(
+    station = "X", date = as.Date("2025-01-01"), tmax = 2, snow = 0
+  )
   out <- rbind_chunks(list(a, b))
-  expect_equal(nrow(out), 2)
+  expect_identical(nrow(out), 2L)
   expect_true(all(c("tmax", "snow") %in% names(out)))
   expect_true(is.na(out$snow[1]))
 })
 
 test_that("rbind_chunks tolerates empty inputs", {
-  expect_equal(nrow(rbind_chunks(list())), 0)
-  expect_equal(nrow(rbind_chunks(list(data.frame()))), 0)
+  expect_identical(nrow(rbind_chunks(list())), 0L)
+  expect_identical(nrow(rbind_chunks(list(data.frame()))), 0L)
 })
 
 test_that("order_by_station_date copes with missing columns", {
   df <- data.frame(value = c(3, 1, 2))
   expect_equal(order_by_station_date(df)$value, c(3, 1, 2))
-  expect_equal(nrow(order_by_station_date(data.frame())), 0)
+  expect_identical(nrow(order_by_station_date(data.frame())), 0L)
 })
 
 test_that("order_by_station_date sorts by station then date", {
@@ -153,8 +166,8 @@ test_that("order_by_station_date sorts by station then date", {
     date = as.Date(c("2024-01-01", "2024-02-01", "2024-01-01"))
   )
   out <- order_by_station_date(df)
-  expect_equal(out$station, c("A", "A", "B"))
-  expect_equal(out$date[1], as.Date("2024-01-01"))
+  expect_identical(out$station, c("A", "A", "B"))
+  expect_identical(out$date[1], as.Date("2024-01-01"))
 })
 
 test_that("drop_empty_cols removes all-NA columns but keeps identifiers", {
@@ -168,10 +181,10 @@ test_that("drop_empty_cols removes all-NA columns but keeps identifiers", {
 })
 
 test_that("noaa_request sets connect and stall timeouts", {
-  req <- readnoaa:::noaa_request("https://www.ncei.noaa.gov/access/services/data/v1")
-  expect_equal(req$options$connecttimeout, 20L)
-  expect_equal(req$options$low_speed_limit, 1L)
-  expect_equal(req$options$low_speed_time, 60L)
+  req <- noaa_request("https://www.ncei.noaa.gov/access/services/data/v1")
+  expect_identical(req$options$connecttimeout, 20L)
+  expect_identical(req$options$low_speed_limit, 1L)
+  expect_identical(req$options$low_speed_time, 60L)
   expect_null(req$options$timeout_ms)
   expect_match(req$options$useragent, "readnoaa")
 })
@@ -179,11 +192,11 @@ test_that("noaa_request sets connect and stall timeouts", {
 test_that("readnoaa.timeout adds a hard cap and is validated", {
   op <- options(readnoaa.timeout = 90)
   on.exit(options(op), add = TRUE)
-  req <- readnoaa:::noaa_request("https://www.ncei.noaa.gov/access/services/data/v1")
+  req <- noaa_request("https://www.ncei.noaa.gov/access/services/data/v1")
   expect_equal(req$options$timeout_ms, 90000)
 
   options(readnoaa.timeout = "soon")
-  expect_error(readnoaa:::noaa_request("https://example.org"), "readnoaa.timeout")
+  expect_error(noaa_request("https://example.org"), "readnoaa.timeout")
 })
 
 test_that("a stalled transfer surfaces as the informative connection error", {
@@ -193,13 +206,15 @@ test_that("a stalled transfer surfaces as the informative connection error", {
     stop("Timeout was reached [www.ncei.noaa.gov]: Operation too slow")
   })
   expect_error(
-    readnoaa:::noaa_fetch("daily-summaries", stations = "USW00094728",
-                          start_date = "2020-01-01", end_date = "2020-01-02",
-                          cache = FALSE),
+    noaa_fetch("daily-summaries",
+      stations = "USW00094728",
+      start_date = "2020-01-01", end_date = "2020-01-02",
+      cache = FALSE
+    ),
     "Failed to connect to the NCEI Data Service API"
   )
   expect_error(
-    readnoaa:::fetch_ghcnd_file("https://www.ncei.noaa.gov/x.txt", "station list"),
+    fetch_ghcnd_file("https://www.ncei.noaa.gov/x.txt", "station list"),
     "Failed to download the GHCN-Daily station list"
   )
 })
