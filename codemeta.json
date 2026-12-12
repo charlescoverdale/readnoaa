@@ -26,7 +26,8 @@
       "@type": "Person",
       "givenName": "Charles",
       "familyName": "Coverdale",
-      "email": "charlesfcoverdale@gmail.com"
+      "email": "charlesfcoverdale@gmail.com",
+      "@id": "https://orcid.org/0009-0005-0405-6153"
     }
   ],
   "copyrightHolder": [
@@ -34,7 +35,8 @@
       "@type": "Person",
       "givenName": "Charles",
       "familyName": "Coverdale",
-      "email": "charlesfcoverdale@gmail.com"
+      "email": "charlesfcoverdale@gmail.com",
+      "@id": "https://orcid.org/0009-0005-0405-6153"
     }
   ],
   "maintainer": [
@@ -42,7 +44,8 @@
       "@type": "Person",
       "givenName": "Charles",
       "familyName": "Coverdale",
-      "email": "charlesfcoverdale@gmail.com"
+      "email": "charlesfcoverdale@gmail.com",
+      "@id": "https://orcid.org/0009-0005-0405-6153"
     }
   ],
   "softwareSuggestions": [
@@ -148,7 +151,7 @@
     },
     "SystemRequirements": null
   },
-  "fileSize": "188.637KB",
+  "fileSize": "189.908KB",
   "citation": [
     {
       "@type": "SoftwareSourceCode",
