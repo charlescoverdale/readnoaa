@@ -8,3 +8,5 @@
 ^_pkgdown\.yml$
 ^llms.*\.txt$
 ^\.github$
+^vignettes/.*\.Rmd\.orig$
+^vignettes/precompute\.R$

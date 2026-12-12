@@ -1,0 +1,221 @@
+---
+title: "Getting started with readnoaa"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with readnoaa}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 8,
+  fig.height = 4.5,
+  fig.align = "center",
+  fig.path = "figures/readnoaa-",
+  dpi = 120,
+  warning = FALSE,
+  message = FALSE
+)
+```
+
+## Why readnoaa?
+
+The R ecosystem's main package for NOAA data, **rnoaa** (from rOpenSci),
+was archived from CRAN in February 2024 when NOAA deprecated its CDO v2
+API. The planned replacement never materialised.
+
+**readnoaa** fills this gap. It targets NOAA's current
+[NCEI Data Service API](https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation),
+which is actively maintained, requires no API key, and covers the same
+daily, monthly, and annual data that rnoaa provided — plus 30-year
+climate normals.
+
+If you're migrating from rnoaa, the main differences are:
+
+| | rnoaa | readnoaa |
+|---|---|---|
+| API | NCDC v2 (deprecated) | NCEI Data Service v1 |
+| API key | Required | Not required |
+| CRAN status | Archived | Active |
+| Station IDs | Same GHCN IDs | Same GHCN IDs |
+| Data types | Same codes (TMAX, TMIN, etc.) | Same codes |
+
+Your station IDs and data type codes carry over directly.
+
+## Installation
+
+```r
+install.packages("readnoaa")
+```
+
+## Fetching daily weather data
+
+The most common task: get daily temperature and precipitation for a
+station. Station IDs follow the GHCN-Daily format (e.g. `USW00094728`
+for Central Park, New York).
+
+```{r daily-data}
+library(readnoaa)
+library(ggplot2)
+
+nyc <- noaa_daily("USW00094728", "2024-01-01", "2024-12-31",
+                  datatypes = c("TMAX", "TMIN", "PRCP"))
+head(nyc)
+```
+
+Data is returned in metric units by default (°C, mm). Pass
+`units = "standard"` for Fahrenheit and inches.
+
+## Visualising a year of weather
+
+A temperature ribbon chart with daily highs and lows is one of the most
+informative ways to show a year of weather:
+
+```{r temperature-ribbon, fig.height = 5}
+nyc$tavg <- (nyc$tmax + nyc$tmin) / 2
+
+ggplot(nyc, aes(x = date)) +
+  geom_ribbon(aes(ymin = tmin, ymax = tmax),
+              fill = "#4A90D9", alpha = 0.25) +
+  geom_line(aes(y = tavg), colour = "#2C5F8A", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50",
+             linewidth = 0.3) +
+  scale_x_date(date_breaks = "2 months", date_labels = "%b") +
+  labs(title = "New York City daily temperatures, 2024",
+       subtitle = "Central Park (USW00094728) — shaded area shows daily min/max range",
+       x = NULL, y = "Temperature (°C)") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank())
+```
+
+And daily precipitation as a bar chart beneath it:
+
+```{r precipitation-bars}
+ggplot(nyc[nyc$prcp > 0, ], aes(x = date, y = prcp)) +
+  geom_col(fill = "#4A90D9", alpha = 0.7, width = 1) +
+  scale_x_date(date_breaks = "2 months", date_labels = "%b",
+               limits = range(nyc$date)) +
+  labs(title = "New York City daily precipitation, 2024",
+       subtitle = "Central Park (USW00094728)",
+       x = NULL, y = "Precipitation (mm)") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank())
+```
+
+## Comparing multiple cities
+
+Pass a vector of station IDs to compare locations in a single call:
+
+```{r multi-city-fetch}
+cities <- noaa_monthly(
+  c("USW00094728", "USW00023174", "USW00094846"),
+  "2024-01", "2024-12",
+  datatypes = "TAVG"
+)
+
+city_labels <- c(
+  "USW00094728" = "New York",
+  "USW00023174" = "Los Angeles",
+  "USW00094846" = "Chicago"
+)
+cities$city <- city_labels[cities$station]
+```
+
+```{r multi-city-chart, fig.height = 5}
+ggplot(cities, aes(x = date, y = tavg, colour = city)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  scale_colour_manual(values = c("New York" = "#2C5F8A",
+                                 "Los Angeles" = "#D4833B",
+                                 "Chicago" = "#5A8A6E")) +
+  scale_x_date(date_breaks = "2 months", date_labels = "%b") +
+  labs(title = "Monthly average temperatures, 2024",
+       subtitle = "Three US cities compared",
+       x = NULL, y = "Temperature (°C)", colour = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        legend.position = "bottom",
+        panel.grid.minor = element_blank())
+```
+
+## Finding stations
+
+If you don't know the station ID, find stations near a location:
+
+```{r nearby-stations}
+london <- noaa_nearby(51.5, -0.1, radius_km = 50,
+                      element = "TMAX", active_since = 2025)
+london[, c("station", "name", "distance_km")]
+```
+
+The `element` and `active_since` arguments filter to stations that
+actually record the variable you need and are still reporting. Without
+them you'll get stations that stopped reporting years ago.
+
+Or search by name:
+
+```{r search-stations}
+noaa_stations(text = "Heathrow")[, c("station", "name", "wmo_id")]
+```
+
+See `vignette("finding-stations")` for a complete guide to station
+discovery.
+
+## Climate normals
+
+Climate normals are 30-year averages (1991–2020). They are the standard
+baseline for comparing current weather to "normal":
+
+```{r normals-preview}
+nrm <- noaa_normals("USW00094728", "monthly",
+                    datatypes = c("MLY-TAVG-NORMAL", "MLY-PRCP-NORMAL"))
+nrm[, c("station", "month", "mly_tavg_normal", "mly_prcp_normal")]
+```
+
+Note: normals are published in US customary units (°F, inches) because
+the API's metric conversion is inconsistent for this dataset.
+
+See `vignette("climate-normals")` for worked examples comparing
+observed temperatures to normals.
+
+## Caching
+
+Data is cached locally after the first download. Requests for recent
+data (last 5 weeks) expire after 1 day; older data expires after 30
+days. Use `cache_info()` to see what's stored, `clear_cache()` to reset,
+or pass `refresh = TRUE` to any function to force a fresh download.
+
+## Migrating from rnoaa
+
+If you have existing rnoaa code, the migration is straightforward:
+
+```r
+# rnoaa (no longer works)
+# library(rnoaa)
+# ghcnd_search("USW00094728", var = "TMAX",
+#              date_min = "2024-01-01", date_max = "2024-12-31")
+
+# readnoaa equivalent
+library(readnoaa)
+noaa_daily("USW00094728", "2024-01-01", "2024-12-31",
+           datatypes = "TMAX")
+```
+
+The main mapping:
+
+| rnoaa function | readnoaa equivalent |
+|---|---|
+| `ghcnd_search()` | `noaa_daily()` |
+| `ncdc()` with `datasetid = "GSOM"` | `noaa_monthly()` |
+| `ncdc()` with `datasetid = "GSOY"` | `noaa_annual()` |
+| `ncdc_stations()` | `noaa_stations()` |
+| `ghcnd_stations()` | `noaa_stations()` |
+| `meteo_nearby_stations()` | `noaa_nearby()` |
+
+Station IDs and data type codes (TMAX, TMIN, PRCP, etc.) are identical
+between the two packages.
