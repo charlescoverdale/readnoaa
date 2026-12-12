@@ -43,8 +43,8 @@ API's metric conversion is inconsistent for this dataset.
 ## Visualising the annual cycle
 
 ```{r annual-cycle}
-nrm$tavg_c <- (nrm$mly_tavg_normal - 32) * 5 / 9
-nrm$prcp_mm <- nrm$mly_prcp_normal * 25.4
+nrm$tavg_c <- (as.numeric(nrm$mly_tavg_normal) - 32) * 5 / 9
+nrm$prcp_mm <- as.numeric(nrm$mly_prcp_normal) * 25.4
 nrm$month_name <- factor(month.abb[nrm$month], levels = month.abb)
 
 ggplot(nrm, aes(x = month_name)) +
@@ -107,7 +107,7 @@ city_names <- c("New York", "Los Angeles", "London")
 normals_list <- lapply(seq_along(stations), function(i) {
   n <- noaa_normals(stations[i], "monthly",
                     datatypes = "MLY-TAVG-NORMAL")
-  n$tavg_c <- (n$mly_tavg_normal - 32) * 5 / 9
+  n$tavg_c <- (as.numeric(n$mly_tavg_normal) - 32) * 5 / 9
   n$city <- city_names[i]
   n
 })
@@ -143,9 +143,9 @@ daily_nrm <- noaa_normals("USW00094728", "daily",
                           datatypes = c("DLY-TAVG-NORMAL",
                                         "DLY-TMAX-NORMAL",
                                         "DLY-TMIN-NORMAL"))
-daily_nrm$tavg_c <- (daily_nrm$dly_tavg_normal - 32) * 5 / 9
-daily_nrm$tmax_c <- (daily_nrm$dly_tmax_normal - 32) * 5 / 9
-daily_nrm$tmin_c <- (daily_nrm$dly_tmin_normal - 32) * 5 / 9
+daily_nrm$tavg_c <- (as.numeric(daily_nrm$dly_tavg_normal) - 32) * 5 / 9
+daily_nrm$tmax_c <- (as.numeric(daily_nrm$dly_tmax_normal) - 32) * 5 / 9
+daily_nrm$tmin_c <- (as.numeric(daily_nrm$dly_tmin_normal) - 32) * 5 / 9
 
 ggplot(daily_nrm, aes(x = day)) +
   geom_ribbon(aes(ymin = tmin_c, ymax = tmax_c),
