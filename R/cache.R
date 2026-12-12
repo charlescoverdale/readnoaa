@@ -6,15 +6,15 @@
 #' @return Invisible `NULL`.
 #'
 #' @family data access
-#' @seealso [cache_info()] to inspect the cache before clearing it.
+#' @seealso [noaa_cache_info()] to inspect the cache before clearing it.
 #' @export
 #' @examples
 #' \donttest{
 #' op <- options(readnoaa.cache_dir = tempdir())
-#' clear_cache()
+#' noaa_clear_cache()
 #' options(op)
 #' }
-clear_cache <- function() {
+noaa_clear_cache <- function() {
   cache_dir <- noaa_cache_dir()
   if (dir.exists(cache_dir)) {
     files <- list.files(cache_dir, full.names = TRUE)
@@ -48,10 +48,10 @@ clear_cache <- function() {
 #' @examples
 #' \donttest{
 #' op <- options(readnoaa.cache_dir = tempdir())
-#' cache_info()
+#' noaa_cache_info()
 #' options(op)
 #' }
-cache_info <- function() {
+noaa_cache_info <- function() {
   cache_dir <- noaa_cache_dir()
   if (!dir.exists(cache_dir)) {
     cli::cli_alert_info("No cache directory yet.")

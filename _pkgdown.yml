@@ -43,15 +43,20 @@ reference:
     desc: "Generic data access and discovery"
     contents:
       - noaa_get
-      - list_datasets
-      - list_datatypes
+      - noaa_datasets
+      - noaa_datatypes
 
   - title: "Cache"
     desc: "Inspect and clear the local cache"
     contents:
-      - cache_info
-      - clear_cache
+      - noaa_cache_info
+      - noaa_clear_cache
 
   - title: "Package"
     contents:
       - readnoaa-package
+
+  - title: "Deprecated"
+    desc: "Old names kept for one release"
+    contents:
+      - readnoaa-deprecated

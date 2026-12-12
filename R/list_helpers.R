@@ -18,8 +18,8 @@
 #' @family data access
 #' @export
 #' @examples
-#' list_datasets()
-list_datasets <- function() {
+#' noaa_datasets()
+noaa_datasets <- function() {
   data.frame(
     dataset = c(
       "daily-summaries",
@@ -98,14 +98,14 @@ list_datasets <- function() {
 #' op <- options(readnoaa.cache_dir = tempdir())
 #' try({
 #'   # Everything Central Park has ever recorded
-#'   list_datatypes("daily-summaries", "USW00094728")
+#'   noaa_datatypes("daily-summaries", "USW00094728")
 #'
 #'   # Only what it still records
-#'   list_datatypes("daily-summaries", "USW00094728", start_date = "2025-01-01")
+#'   noaa_datatypes("daily-summaries", "USW00094728", start_date = "2025-01-01")
 #' })
 #' options(op)
 #' }
-list_datatypes <- function(dataset, station, start_date = NULL,
+noaa_datatypes <- function(dataset, station, start_date = NULL,
                            end_date = NULL, cache = TRUE) {
 
   # The daily datasets have a published inventory, which is both exact and

@@ -174,8 +174,8 @@ observed temperatures to normals.
 
 ## Caching
 
-Data is cached locally after the first download. Use `cache_info()` to
-see what's stored, `clear_cache()` to reset, or pass `refresh = TRUE`
+Data is cached locally after the first download. Use `noaa_cache_info()` to
+see what's stored, `noaa_clear_cache()` to reset, or pass `refresh = TRUE`
 to force a fresh download.
 
 ## Migrating from rnoaa

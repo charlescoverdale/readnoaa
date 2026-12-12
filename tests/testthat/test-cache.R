@@ -1,7 +1,7 @@
-test_that("clear_cache runs without error", {
+test_that("noaa_clear_cache runs without error", {
   op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa_clear"))
   on.exit(options(op))
-  expect_no_error(clear_cache())
+  expect_no_error(noaa_clear_cache())
 })
 
 test_that("cache keys stay within filesystem name limits", {
@@ -71,10 +71,23 @@ test_that("write_cache is atomic and leaves no temporary files", {
   expect_length(list.files(dir, pattern = "\\.tmp"), 0)
 })
 
-test_that("cache_info reports an empty cache without error", {
+test_that("noaa_cache_info reports an empty cache without error", {
   op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa_empty_info"))
   on.exit(options(op))
-  res <- suppressMessages(cache_info())
+  res <- suppressMessages(noaa_cache_info())
   expect_s3_class(res, "data.frame")
   expect_equal(nrow(res), 0)
+})
+
+test_that("old function names still work but warn", {
+  local_noaa_mock()
+  expect_warning(clear_cache(), "noaa_clear_cache")
+  expect_warning(cache_info(), "noaa_cache_info")
+  expect_warning(ds <- list_datasets(), "noaa_datasets")
+  expect_identical(ds, noaa_datasets())
+  expect_warning(
+    dt <- list_datatypes("daily-summaries", "USW00094728"),
+    "noaa_datatypes"
+  )
+  expect_true("TMAX" %in% dt)
 })

@@ -1,5 +1,16 @@
 # readnoaa (development version)
 
+## Renamed functions
+
+* Four exports gain the `noaa_` prefix so that every function in the package
+  shares it and none clashes with functions in other packages:
+  `cache_info()` is now `noaa_cache_info()`, `clear_cache()` is now
+  `noaa_clear_cache()`, `list_datasets()` is now `noaa_datasets()`, and
+  `list_datatypes()` is now `noaa_datatypes()`. The old names still work
+  but give a deprecation warning, and will be removed in a later release.
+
+## Other changes
+
 * Requests to NCEI now time out instead of hanging. httr2 sets no transfer
   timeout, so a server that accepted the connection and then stalled froze
   the R session indefinitely. Every request now gives up if the connection

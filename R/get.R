@@ -1,7 +1,7 @@
 #' Fetch any NCEI dataset
 #'
 #' A generic fetcher for direct access to any NCEI dataset. Use
-#' [list_datasets()] to see common dataset identifiers and the arguments
+#' [noaa_datasets()] to see common dataset identifiers and the arguments
 #' each one requires.
 #'
 #' @param dataset Character. The dataset identifier (e.g.

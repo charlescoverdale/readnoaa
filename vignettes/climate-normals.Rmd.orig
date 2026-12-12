@@ -114,9 +114,9 @@ scale:
 stations <- c(
   "USW00094728",   # New York
   "USW00023174",   # Los Angeles
-  "UKM00003772"    # London
+  "USW00094846"    # Chicago O'Hare
 )
-city_names <- c("New York", "Los Angeles", "London")
+city_names <- c("New York", "Los Angeles", "Chicago")
 
 normals_list <- lapply(seq_along(stations), function(i) {
   n <- noaa_normals(stations[i], "monthly",
@@ -137,7 +137,7 @@ ggplot(all_normals, aes(x = month_name, y = tavg_c,
   geom_point(size = 2.5) +
   scale_colour_manual(values = c("New York" = "#2C5F8A",
                                  "Los Angeles" = "#D4833B",
-                                 "London" = "#5A8A6E")) +
+                                 "Chicago" = "#5A8A6E")) +
   labs(title = "Monthly normal temperatures",
        subtitle = "30-year averages (1991–2020)",
        x = NULL, y = "Temperature (°C)", colour = NULL) +
@@ -147,9 +147,9 @@ ggplot(all_normals, aes(x = month_name, y = tavg_c,
         panel.grid.minor = element_blank())
 ```
 
-Los Angeles stays mild year-round, while New York and London have much
-wider seasonal swings. London's winters are milder than New York's
-(thanks to the Gulf Stream), but its summers are cooler.
+Los Angeles stays mild year-round, while New York and Chicago have much
+wider seasonal swings. Chicago is about 5 °C colder than New York in
+January but only about 1 °C cooler in July.
 
 ## Daily normals
 
@@ -226,5 +226,5 @@ vars <- data.frame(
 knitr::kable(vars, align = "lll")
 ```
 
-Use `list_datatypes("normals-monthly", station_id)` to see the full set
+Use `noaa_datatypes("normals-monthly", station_id)` to see the full set
 available for a given station.

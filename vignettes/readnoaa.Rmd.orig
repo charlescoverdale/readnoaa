@@ -187,7 +187,7 @@ observed temperatures to normals.
 
 Data is cached locally after the first download. Requests for recent
 data (last 5 weeks) expire after 1 day; older data expires after 30
-days. Use `cache_info()` to see what's stored, `clear_cache()` to reset,
+days. Use `noaa_cache_info()` to see what's stored, `noaa_clear_cache()` to reset,
 or pass `refresh = TRUE` to any function to force a fresh download.
 
 ## Migrating from rnoaa
