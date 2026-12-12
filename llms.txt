@@ -505,3 +505,16 @@ Inspect and clear the local cache
   [`readnoaa-package`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-package.md)
   : readnoaa: Access 'NOAA' Climate and Weather Data
 
+# Articles
+
+### Get started
+
+- [Getting started with
+  readnoaa](https://charlescoverdale.github.io/readnoaa/articles/readnoaa.md):
+
+### Guides
+
+- [Finding weather
+  stations](https://charlescoverdale.github.io/readnoaa/articles/finding-stations.md):
+- [Climate normals and historical
+  comparisons](https://charlescoverdale.github.io/readnoaa/articles/climate-normals.md):
