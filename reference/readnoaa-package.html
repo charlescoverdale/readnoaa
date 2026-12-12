@@ -45,6 +45,22 @@
 
 
     <div class="section level2">
+    <h2 id="package-options">Package options<a class="anchor" aria-label="anchor" href="#package-options"></a></h2>
+
+
+<p>readnoaa reads these options, set with <code><a href="https://rdrr.io/r/base/options.html" class="external-link">options()</a></code>:</p><ul><li><p><code>readnoaa.quiet</code>: <code>TRUE</code> suppresses progress and status messages.
+Warnings and errors are still shown. Defaults to <code>FALSE</code>.</p></li>
+<li><p><code>readnoaa.cache_dir</code>: the directory used for the local cache. Defaults
+to <code>tools::R_user_dir("readnoaa", "cache")</code>.</p></li>
+<li><p><code>readnoaa.cache_days</code>: how many days a cached response is reused
+(default 30).</p></li>
+<li><p><code>readnoaa.cache_days_recent</code>: the same for requests ending within the
+last 35 days, which NCEI may still be filling in (default 1).</p></li>
+<li><p><code>readnoaa.timeout</code>: a hard limit, in seconds, on each request. By
+default a request is abandoned only if the connection takes over 20
+seconds to open or the transfer stalls for 60 seconds.</p></li>
+</ul></div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Useful links:</p><ul><li><p><a href="https://charlescoverdale.github.io/readnoaa/">https://charlescoverdale.github.io/readnoaa/</a></p></li>
 <li><p><a href="https://github.com/charlescoverdale/readnoaa" class="external-link">https://github.com/charlescoverdale/readnoaa</a></p></li>
@@ -53,8 +69,8 @@
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
-    <p><strong>Maintainer</strong>: Charles Coverdale <a href="mailto:charlesfcoverdale@gmail.com">charlesfcoverdale@gmail.com</a> [copyright holder]</p>
-<p>Authors:</p><ul><li><p>Charles Coverdale <a href="mailto:charlesfcoverdale@gmail.com">charlesfcoverdale@gmail.com</a> [copyright holder]</p></li>
+    <p><strong>Maintainer</strong>: Charles Coverdale <a href="mailto:charlesfcoverdale@gmail.com">charlesfcoverdale@gmail.com</a> (<a href="https://orcid.org/0009-0005-0405-6153" class="external-link">ORCID</a>) [copyright holder]</p>
+<p>Authors:</p><ul><li><p>Charles Coverdale <a href="mailto:charlesfcoverdale@gmail.com">charlesfcoverdale@gmail.com</a> (<a href="https://orcid.org/0009-0005-0405-6153" class="external-link">ORCID</a>) [copyright holder]</p></li>
 </ul></div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

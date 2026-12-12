@@ -68,211 +68,205 @@
     
 <p>Climate normals are 30-year averages that represent “typical” weather
 for a location. NOAA publishes normals for the 1991–2020 period,
-following World Meteorological Organization guidelines. They are the
-standard baseline for answering “is this month warmer than normal?” or
-“how does this city’s climate compare to that one?”</p>
+following World Meteorological Organization guidelines.</p>
 <div class="section level2">
 <h2 id="fetching-monthly-normals">Fetching monthly normals<a class="anchor" aria-label="anchor" href="#fetching-monthly-normals"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/readnoaa/">readnoaa</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">nrm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_normals.html">noaa_normals</a></span><span class="op">(</span><span class="st">"USW00094728"</span>, <span class="st">"monthly"</span>,</span>
 <span>                    datatypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MLY-TAVG-NORMAL"</span>, <span class="st">"MLY-PRCP-NORMAL"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Fetching monthly climate normals</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching monthly climate normals <span style="color: #B2B2B2;">[212ms]</span></span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="va">nrm</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"month"</span>, <span class="st">"mly_tavg_normal"</span>, <span class="st">"mly_prcp_normal"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;      station month mly_tavg_normal mly_prcp_normal</span></span>
-<span><span class="co">#&gt;  USW00094728     1            33.7            3.64</span></span>
-<span><span class="co">#&gt;  USW00094728     2            35.9            3.19</span></span>
-<span><span class="co">#&gt;  USW00094728     3            42.8            4.29</span></span>
-<span><span class="co">#&gt;  USW00094728     4            53.4            3.94</span></span>
-<span><span class="co">#&gt;  USW00094728     5            63.1            3.98</span></span>
-<span><span class="co">#&gt;  USW00094728     6            72.3            4.54</span></span>
-<span><span class="co">#&gt;  USW00094728     7            78.1            4.60</span></span>
-<span><span class="co">#&gt;  USW00094728     8            76.5            4.44</span></span>
-<span><span class="co">#&gt;  USW00094728     9            69.5            4.31</span></span>
-<span><span class="co">#&gt;  USW00094728    10            57.9            4.38</span></span>
-<span><span class="co">#&gt;  USW00094728    11            47.0            3.44</span></span>
-<span><span class="co">#&gt;  USW00094728    12            37.5            3.98</span></span></code></pre></div>
-<p>Normals are published in US customary units (°F, inches). The
-<code>mly_tavg_normal</code> column is the average temperature in
-Fahrenheit and <code>mly_prcp_normal</code> is precipitation in inches.
-This is an NCEI convention — the API’s metric conversion is inconsistent
-for normals, so readnoaa always requests the published units.</p>
+<span><span class="co">#&gt;        station month mly_tavg_normal mly_prcp_normal</span></span>
+<span><span class="co">#&gt; 1  USW00094728     1            33.7            3.64</span></span>
+<span><span class="co">#&gt; 2  USW00094728     2            35.9            3.19</span></span>
+<span><span class="co">#&gt; 3  USW00094728     3            42.8            4.29</span></span>
+<span><span class="co">#&gt; 4  USW00094728     4            53.7            4.09</span></span>
+<span><span class="co">#&gt; 5  USW00094728     5            63.2            3.96</span></span>
+<span><span class="co">#&gt; 6  USW00094728     6            72.0            4.54</span></span>
+<span><span class="co">#&gt; 7  USW00094728     7            77.5            4.60</span></span>
+<span><span class="co">#&gt; 8  USW00094728     8            76.1            4.56</span></span>
+<span><span class="co">#&gt; 9  USW00094728     9            69.2            4.31</span></span>
+<span><span class="co">#&gt; 10 USW00094728    10            57.9            4.38</span></span>
+<span><span class="co">#&gt; 11 USW00094728    11            48.0            3.58</span></span>
+<span><span class="co">#&gt; 12 USW00094728    12            39.1            4.38</span></span></code></pre></div>
+<p>Normals are published in US customary units (°F, inches) because the
+API’s metric conversion is inconsistent for this dataset.</p>
+</div>
+<div class="section level2">
+<h2 id="visualising-the-annual-cycle">Visualising the annual cycle<a class="anchor" aria-label="anchor" href="#visualising-the-annual-cycle"></a>
+</h2>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">nrm</span><span class="op">$</span><span class="va">tavg_c</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">nrm</span><span class="op">$</span><span class="va">mly_tavg_normal</span><span class="op">)</span> <span class="op">-</span> <span class="fl">32</span><span class="op">)</span> <span class="op">*</span> <span class="fl">5</span> <span class="op">/</span> <span class="fl">9</span></span>
+<span><span class="va">nrm</span><span class="op">$</span><span class="va">prcp_mm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">nrm</span><span class="op">$</span><span class="va">mly_prcp_normal</span><span class="op">)</span> <span class="op">*</span> <span class="fl">25.4</span></span>
+<span><span class="va">nrm</span><span class="op">$</span><span class="va">month_name</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">month.abb</span><span class="op">[</span><span class="va">nrm</span><span class="op">$</span><span class="va">month</span><span class="op">]</span>, levels <span class="op">=</span> <span class="va">month.abb</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">nrm</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">month_name</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">prcp_mm</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"#4A90D9"</span>, alpha <span class="op">=</span> <span class="fl">0.4</span>, width <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">tavg_c</span> <span class="op">*</span> <span class="fl">3</span>, group <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"#C0392B"</span>,</span>
+<span>            linewidth <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">tavg_c</span> <span class="op">*</span> <span class="fl">3</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"#C0392B"</span>, size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span></span>
+<span>    name <span class="op">=</span> <span class="st">"Precipitation (mm)"</span>,</span>
+<span>    sec.axis <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/sec_axis.html" class="external-link">sec_axis</a></span><span class="op">(</span><span class="op">~</span> <span class="va">.</span> <span class="op">/</span> <span class="fl">3</span>, name <span class="op">=</span> <span class="st">"Temperature (°C)"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"New York City climate normals (1991–2020)"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="st">"Central Park. Bars: precipitation, line: temperature"</span>,</span>
+<span>       x <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
+<span>        axis.title.y.left <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#4A90D9"</span><span class="op">)</span>,</span>
+<span>        axis.title.y.right <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#C0392B"</span><span class="op">)</span>,</span>
+<span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="climate-normals_files/figure-html/annual-cycle-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="comparing-observed-to-normal">Comparing observed to normal<a class="anchor" aria-label="anchor" href="#comparing-observed-to-normal"></a>
 </h2>
-<p>A common analysis: how did this year’s temperatures compare to the
-30-year average? Fetch the monthly observed data alongside the
-normals.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Observed monthly temperatures for 2024</span></span>
-<span><span class="va">obs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_monthly.html">noaa_monthly</a></span><span class="op">(</span><span class="st">"USW00094728"</span>, <span class="st">"2024-01"</span>, <span class="st">"2024-12"</span>,</span>
+<p>How did 2024 temperatures compare to the 30-year average?</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">obs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_monthly.html">noaa_monthly</a></span><span class="op">(</span><span class="st">"USW00094728"</span>, <span class="st">"2024-01"</span>, <span class="st">"2024-12"</span>,</span>
 <span>                    datatypes <span class="op">=</span> <span class="st">"TAVG"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Normals (already fetched above)</span></span>
-<span><span class="co"># Convert normal from °F to °C for comparison</span></span>
-<span><span class="va">nrm</span><span class="op">$</span><span class="va">tavg_normal_c</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">nrm</span><span class="op">$</span><span class="va">mly_tavg_normal</span> <span class="op">-</span> <span class="fl">32</span><span class="op">)</span> <span class="op">*</span> <span class="fl">5</span> <span class="op">/</span> <span class="fl">9</span></span>
-<span></span>
-<span><span class="co"># Merge on month</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Fetching monthly summaries</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching monthly summaries <span style="color: #B2B2B2;">[91ms]</span></span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="va">obs</span><span class="op">$</span><span class="va">month</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">obs</span><span class="op">$</span><span class="va">date</span>, <span class="st">"%m"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">merged</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">obs</span>, <span class="va">nrm</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"month"</span>, <span class="st">"tavg_normal_c"</span><span class="op">)</span><span class="op">]</span>, by <span class="op">=</span> <span class="st">"month"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Anomaly: how much warmer/cooler than normal</span></span>
-<span><span class="va">merged</span><span class="op">$</span><span class="va">anomaly</span> <span class="op">&lt;-</span> <span class="va">merged</span><span class="op">$</span><span class="va">tavg</span> <span class="op">-</span> <span class="va">merged</span><span class="op">$</span><span class="va">tavg_normal_c</span></span>
-<span><span class="va">merged</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"month"</span>, <span class="st">"tavg"</span>, <span class="st">"tavg_normal_c"</span>, <span class="st">"anomaly"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;  month  tavg tavg_normal_c anomaly</span></span>
-<span><span class="co">#&gt;      1   2.1          0.94    1.16</span></span>
-<span><span class="co">#&gt;      2   5.3          2.17    3.13</span></span>
-<span><span class="co">#&gt;      3   8.4          6.00    2.40</span></span>
-<span><span class="co">#&gt;  ...</span></span></code></pre></div>
+<span><span class="va">merged</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">obs</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"month"</span>, <span class="st">"tavg"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>                <span class="va">nrm</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"month"</span>, <span class="st">"tavg_c"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>                by <span class="op">=</span> <span class="st">"month"</span><span class="op">)</span></span>
+<span><span class="va">merged</span><span class="op">$</span><span class="va">anomaly</span> <span class="op">&lt;-</span> <span class="va">merged</span><span class="op">$</span><span class="va">tavg</span> <span class="op">-</span> <span class="va">merged</span><span class="op">$</span><span class="va">tavg_c</span></span>
+<span><span class="va">merged</span><span class="op">$</span><span class="va">month_name</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">month.abb</span><span class="op">[</span><span class="va">merged</span><span class="op">$</span><span class="va">month</span><span class="op">]</span>, levels <span class="op">=</span> <span class="va">month.abb</span><span class="op">)</span></span>
+<span><span class="va">merged</span><span class="op">$</span><span class="va">sign</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">merged</span><span class="op">$</span><span class="va">anomaly</span> <span class="op">&gt;=</span> <span class="fl">0</span>, <span class="st">"Above normal"</span>, <span class="st">"Below normal"</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">merged</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">month_name</span>, y <span class="op">=</span> <span class="va">anomaly</span>, fill <span class="op">=</span> <span class="va">sign</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.7</span>, alpha <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linewidth <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Above normal"</span> <span class="op">=</span> <span class="st">"#C0392B"</span>,</span>
+<span>                                <span class="st">"Below normal"</span> <span class="op">=</span> <span class="st">"#2C5F8A"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"New York City temperature anomalies, 2024"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="st">"Departure from 1991–2020 normals (°C)"</span>,</span>
+<span>       x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Anomaly (°C)"</span>, fill <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
+<span>        legend.position <span class="op">=</span> <span class="st">"bottom"</span>,</span>
+<span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="climate-normals_files/figure-html/anomaly-chart-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="comparing-cities">Comparing cities<a class="anchor" aria-label="anchor" href="#comparing-cities"></a>
 </h2>
-<p>Normals let you compare the climate of different locations on a
-common scale:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">stations</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"USW00094728"</span>,   <span class="co"># New York</span></span>
-<span>  <span class="st">"USW00023174"</span>,   <span class="co"># Los Angeles</span></span>
-<span>  <span class="st">"UKM00003772"</span>    <span class="co"># London</span></span>
-<span><span class="op">)</span></span>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">stations</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"USW00094728"</span>, <span class="st">"USW00023174"</span>, <span class="st">"USW00094846"</span><span class="op">)</span></span>
+<span><span class="va">city_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"New York"</span>, <span class="st">"Los Angeles"</span>, <span class="st">"Chicago"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">normals_list</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">stations</span>, <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_normals.html">noaa_normals</a></span><span class="op">(</span><span class="va">s</span>, <span class="st">"monthly"</span>, datatypes <span class="op">=</span> <span class="st">"MLY-TAVG-NORMAL"</span><span class="op">)</span></span>
-<span>  <span class="va">n</span><span class="op">$</span><span class="va">tavg_c</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">n</span><span class="op">$</span><span class="va">mly_tavg_normal</span> <span class="op">-</span> <span class="fl">32</span><span class="op">)</span> <span class="op">*</span> <span class="fl">5</span> <span class="op">/</span> <span class="fl">9</span></span>
+<span><span class="va">normals_list</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">stations</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_normals.html">noaa_normals</a></span><span class="op">(</span><span class="va">stations</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="st">"monthly"</span>,</span>
+<span>                    datatypes <span class="op">=</span> <span class="st">"MLY-TAVG-NORMAL"</span><span class="op">)</span></span>
+<span>  <span class="va">n</span><span class="op">$</span><span class="va">tavg_c</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">n</span><span class="op">$</span><span class="va">mly_tavg_normal</span><span class="op">)</span> <span class="op">-</span> <span class="fl">32</span><span class="op">)</span> <span class="op">*</span> <span class="fl">5</span> <span class="op">/</span> <span class="fl">9</span></span>
+<span>  <span class="va">n</span><span class="op">$</span><span class="va">city</span> <span class="op">&lt;-</span> <span class="va">city_names</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
 <span>  <span class="va">n</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Fetching monthly climate normals</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching monthly climate normals <span style="color: #B2B2B2;">[80ms]</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Fetching monthly climate normals</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching monthly climate normals <span style="color: #B2B2B2;">[79ms]</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Fetching monthly climate normals</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching monthly climate normals <span style="color: #B2B2B2;">[78ms]</span></span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="va">all_normals</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">normals_list</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Pivot for comparison</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">all_normals</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">month</span>, y <span class="op">=</span> <span class="va">tavg_c</span>, colour <span class="op">=</span> <span class="va">name</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">12</span>, labels <span class="op">=</span> <span class="va">month.abb</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="va">all_normals</span><span class="op">$</span><span class="va">month_name</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">month.abb</span><span class="op">[</span><span class="va">all_normals</span><span class="op">$</span><span class="va">month</span><span class="op">]</span>,</span>
+<span>                                 levels <span class="op">=</span> <span class="va">month.abb</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">all_normals</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">month_name</span>, y <span class="op">=</span> <span class="va">tavg_c</span>,</span>
+<span>                        colour <span class="op">=</span> <span class="va">city</span>, group <span class="op">=</span> <span class="va">city</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">2.5</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"New York"</span> <span class="op">=</span> <span class="st">"#2C5F8A"</span>,</span>
+<span>                                 <span class="st">"Los Angeles"</span> <span class="op">=</span> <span class="st">"#D4833B"</span>,</span>
+<span>                                 <span class="st">"Chicago"</span> <span class="op">=</span> <span class="st">"#5A8A6E"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Monthly normal temperatures"</span>,</span>
-<span>       subtitle <span class="op">=</span> <span class="st">"30-year averages, 1991-2020"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="st">"30-year averages (1991–2020)"</span>,</span>
 <span>       x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Temperature (°C)"</span>, colour <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
+<span>        legend.position <span class="op">=</span> <span class="st">"bottom"</span>,</span>
+<span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="climate-normals_files/figure-html/city-comparison-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="daily-normals">Daily normals<a class="anchor" aria-label="anchor" href="#daily-normals"></a>
 </h2>
-<p>For finer resolution, use daily normals — the expected temperature
-for each day of the year:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<p>For finer resolution, useful for detecting heat waves or building
+agricultural models:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">daily_nrm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_normals.html">noaa_normals</a></span><span class="op">(</span><span class="st">"USW00094728"</span>, <span class="st">"daily"</span>,</span>
-<span>                          datatypes <span class="op">=</span> <span class="st">"DLY-TAVG-NORMAL"</span>,</span>
-<span>                          start_date <span class="op">=</span> <span class="st">"06-01"</span>, end_date <span class="op">=</span> <span class="st">"08-31"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">daily_nrm</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"day"</span>, <span class="st">"dly_tavg_normal"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      station   day dly_tavg_normal</span></span>
-<span><span class="co">#&gt;  USW00094728   152            65.4</span></span>
-<span><span class="co">#&gt;  USW00094728   153            65.6</span></span>
-<span><span class="co">#&gt;  USW00094728   154            65.9</span></span></code></pre></div>
-<p>The <code>day</code> column is the day of the year (1–366). Daily
-normals are useful for detecting heat waves (sustained departures from
-the daily expected value) or for agriculture and energy models that need
-day-level baselines.</p>
+<span>                          datatypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DLY-TAVG-NORMAL"</span>,</span>
+<span>                                        <span class="st">"DLY-TMAX-NORMAL"</span>,</span>
+<span>                                        <span class="st">"DLY-TMIN-NORMAL"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Fetching daily climate normals</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching daily climate normals <span style="color: #B2B2B2;">[142ms]</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="va">daily_nrm</span><span class="op">$</span><span class="va">tavg_c</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">daily_nrm</span><span class="op">$</span><span class="va">dly_tavg_normal</span><span class="op">)</span> <span class="op">-</span> <span class="fl">32</span><span class="op">)</span> <span class="op">*</span> <span class="fl">5</span> <span class="op">/</span> <span class="fl">9</span></span>
+<span><span class="va">daily_nrm</span><span class="op">$</span><span class="va">tmax_c</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">daily_nrm</span><span class="op">$</span><span class="va">dly_tmax_normal</span><span class="op">)</span> <span class="op">-</span> <span class="fl">32</span><span class="op">)</span> <span class="op">*</span> <span class="fl">5</span> <span class="op">/</span> <span class="fl">9</span></span>
+<span><span class="va">daily_nrm</span><span class="op">$</span><span class="va">tmin_c</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">daily_nrm</span><span class="op">$</span><span class="va">dly_tmin_normal</span><span class="op">)</span> <span class="op">-</span> <span class="fl">32</span><span class="op">)</span> <span class="op">*</span> <span class="fl">5</span> <span class="op">/</span> <span class="fl">9</span></span>
+<span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">daily_nrm</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">day</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_ribbon</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">tmin_c</span>, ymax <span class="op">=</span> <span class="va">tmax_c</span><span class="op">)</span>,</span>
+<span>              fill <span class="op">=</span> <span class="st">"#4A90D9"</span>, alpha <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">tavg_c</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"#2C5F8A"</span>, linewidth <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey50"</span>,</span>
+<span>             linewidth <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">32</span>, <span class="fl">60</span>, <span class="fl">91</span>, <span class="fl">121</span>, <span class="fl">152</span>,</span>
+<span>                                <span class="fl">182</span>, <span class="fl">213</span>, <span class="fl">244</span>, <span class="fl">274</span>, <span class="fl">305</span>, <span class="fl">335</span><span class="op">)</span>,</span>
+<span>                     labels <span class="op">=</span> <span class="va">month.abb</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Daily normal temperatures, New York City"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="st">"1991–2020 averages, shaded area shows normal daily range"</span>,</span>
+<span>       x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Temperature (°C)"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
+<span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="climate-normals_files/figure-html/daily-normals-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="available-normal-periods">Available normal periods<a class="anchor" aria-label="anchor" href="#available-normal-periods"></a>
 </h2>
-<p>Four temporal resolutions are available:</p>
 <table class="table">
 <thead><tr class="header">
-<th>Period</th>
-<th>Function call</th>
-<th>Granularity</th>
+<th align="left">Period</th>
+<th align="left">Function call</th>
+<th align="left">Granularity</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>Monthly</td>
-<td><code>noaa_normals(id, "monthly")</code></td>
-<td>12 values/year</td>
+<td align="left">Monthly</td>
+<td align="left">noaa_normals(id, “monthly”)</td>
+<td align="left">12 values/year</td>
 </tr>
 <tr class="even">
-<td>Daily</td>
-<td><code>noaa_normals(id, "daily")</code></td>
-<td>366 values/year</td>
+<td align="left">Daily</td>
+<td align="left">noaa_normals(id, “daily”)</td>
+<td align="left">366 values/year</td>
 </tr>
 <tr class="odd">
-<td>Hourly</td>
-<td><code>noaa_normals(id, "hourly")</code></td>
-<td>8,784 values/year</td>
+<td align="left">Hourly</td>
+<td align="left">noaa_normals(id, “hourly”)</td>
+<td align="left">8,784 values/year</td>
 </tr>
 <tr class="even">
-<td>Annual</td>
-<td><code>noaa_normals(id, "annual")</code></td>
-<td>1 value</td>
+<td align="left">Annual</td>
+<td align="left">noaa_normals(id, “annual”)</td>
+<td align="left">1 value</td>
 </tr>
 </tbody>
 </table>
-<p>The daily and hourly periods accept <code>start_date</code> and
-<code>end_date</code> to narrow the window, which is useful for large
-datasets.</p>
-</div>
-<div class="section level2">
-<h2 id="common-normal-variables">Common normal variables<a class="anchor" aria-label="anchor" href="#common-normal-variables"></a>
-</h2>
-<table class="table">
-<thead><tr class="header">
-<th>Variable</th>
-<th>Description</th>
-<th>Unit</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><code>MLY-TAVG-NORMAL</code></td>
-<td>Monthly average temperature</td>
-<td>°F</td>
-</tr>
-<tr class="even">
-<td><code>MLY-TMAX-NORMAL</code></td>
-<td>Monthly average maximum temperature</td>
-<td>°F</td>
-</tr>
-<tr class="odd">
-<td><code>MLY-TMIN-NORMAL</code></td>
-<td>Monthly average minimum temperature</td>
-<td>°F</td>
-</tr>
-<tr class="even">
-<td><code>MLY-PRCP-NORMAL</code></td>
-<td>Monthly total precipitation</td>
-<td>inches</td>
-</tr>
-<tr class="odd">
-<td><code>MLY-SNOW-NORMAL</code></td>
-<td>Monthly total snowfall</td>
-<td>inches</td>
-</tr>
-<tr class="even">
-<td><code>DLY-TAVG-NORMAL</code></td>
-<td>Daily average temperature</td>
-<td>°F</td>
-</tr>
-<tr class="odd">
-<td><code>DLY-TMAX-NORMAL</code></td>
-<td>Daily average maximum temperature</td>
-<td>°F</td>
-</tr>
-<tr class="even">
-<td><code>DLY-TMIN-NORMAL</code></td>
-<td>Daily average minimum temperature</td>
-<td>°F</td>
-</tr>
-<tr class="odd">
-<td><code>ANN-TAVG-NORMAL</code></td>
-<td>Annual average temperature</td>
-<td>°F</td>
-</tr>
-</tbody>
-</table>
-<p>Use <code>list_datatypes("normals-monthly", station_id)</code> to see
-the full set available for a given station.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

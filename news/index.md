@@ -2,6 +2,38 @@
 
 ## readnoaa (development version)
 
+### Renamed functions
+
+- Four exports gain the `noaa_` prefix so that every function in the
+  package shares it and none clashes with functions in other packages:
+  [`cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-deprecated.md)
+  is now
+  [`noaa_cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_cache_info.md),
+  [`clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-deprecated.md)
+  is now
+  [`noaa_clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_clear_cache.md),
+  [`list_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-deprecated.md)
+  is now
+  [`noaa_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datasets.md),
+  and
+  [`list_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-deprecated.md)
+  is now
+  [`noaa_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datatypes.md).
+  The old names still work but give a deprecation warning, and will be
+  removed in a later release.
+
+- [`noaa_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_stations.md),
+  [`noaa_nearby()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_nearby.md)
+  and
+  [`noaa_coverage()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_coverage.md)
+  take `datatypes` instead of `element`, matching the data functions.
+  `element` still works but gives a deprecation warning.
+
+- Set `options(readnoaa.quiet = TRUE)` to silence progress and status
+  messages. Warnings and errors still show.
+
+### Other changes
+
 - Requests to NCEI now time out instead of hanging. httr2 sets no
   transfer timeout, so a server that accepted the connection and then
   stalled froze the R session indefinitely. Every request now gives up
@@ -141,7 +173,7 @@ is the rule obr was archived under on 2026-08-22.
   only its status code, discarding the explanation NCEI returns in the
   response body, such as `boundingBox: A bounding box is required.`
 
-- [`list_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/list_datasets.md)
+- [`list_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-deprecated.md)
   no longer advertises `noaa-global-surface-temperature`, which the data
   service rejects as an unsupported dataset. A `requires` column records
   the datasets that need a date window or a bounding box.
@@ -168,7 +200,7 @@ is the rule obr was archived under on 2026-08-22.
   accept `element` and `active_since` to return only stations that
   record a given variable, or that were still reporting in a given year.
 
-- [`cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/cache_info.md)
+- [`cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-deprecated.md)
   lists cached responses with their size and age.
 
 - All data functions accept `refresh` to bypass the cache for a single
@@ -194,7 +226,7 @@ is the rule obr was archived under on 2026-08-22.
   columns of which around 130 were entirely empty. Pass
   `drop_empty = FALSE` to keep them.
 
-- [`list_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/list_datatypes.md)
+- [`list_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-deprecated.md)
   reports what a station actually records, read from the element
   inventory, rather than the dataset’s full column schema. It previously
   reported 149 codes for a station recording about 20. It also accepts

@@ -57,7 +57,13 @@ its record is.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">noaa_coverage</span><span class="op">(</span><span class="va">station</span>, element <span class="op">=</span> <span class="cn">NULL</span>, cache <span class="op">=</span> <span class="cn">TRUE</span>, refresh <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">noaa_coverage</span><span class="op">(</span></span>
+<span>  <span class="va">station</span>,</span>
+<span>  datatypes <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  cache <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  refresh <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  element <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -68,9 +74,9 @@ its record is.</p>
 <dd><p>Character. One or more station IDs.</p></dd>
 
 
-<dt id="arg-element">element<a class="anchor" aria-label="anchor" href="#arg-element"></a></dt>
-<dd><p>Optional character vector of element codes (e.g.
-<code>c("TMAX", "PRCP")</code>) to restrict the result to.</p></dd>
+<dt id="arg-datatypes">datatypes<a class="anchor" aria-label="anchor" href="#arg-datatypes"></a></dt>
+<dd><p>Optional character vector of data type (element) codes,
+e.g. <code>c("TMAX", "PRCP")</code>, to restrict the result to.</p></dd>
 
 
 <dt id="arg-cache">cache<a class="anchor" aria-label="anchor" href="#arg-cache"></a></dt>
@@ -81,6 +87,10 @@ its record is.</p>
 <dt id="arg-refresh">refresh<a class="anchor" aria-label="anchor" href="#arg-refresh"></a></dt>
 <dd><p>Logical. Ignore any cached copy and refetch (default
 <code>FALSE</code>).</p></dd>
+
+
+<dt id="arg-element">element<a class="anchor" aria-label="anchor" href="#arg-element"></a></dt>
+<dd><p>Deprecated. Use <code>datatypes</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -125,8 +135,9 @@ cached locally thereafter.</p>
 <span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>readnoaa.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="co"># What does Central Park record, and through when?</span></span></span>
-<span class="r-in"><span>  <span class="fu">noaa_coverage</span><span class="op">(</span><span class="st">"USW00094728"</span>, element <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TMAX"</span>, <span class="st">"TMIN"</span>, <span class="st">"PRCP"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">noaa_coverage</span><span class="op">(</span><span class="st">"USW00094728"</span>, datatypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TMAX"</span>, <span class="st">"TMIN"</span>, <span class="st">"PRCP"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading the GHCN-Daily element inventory (~36 MB, cached after first use).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       station element first_year last_year years</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 USW00094728    PRCP       1869      2026   158</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 USW00094728    TMAX       1869      2026   158</span>

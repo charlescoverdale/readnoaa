@@ -10,12 +10,13 @@ cached locally.
 noaa_stations(
   bbox = NULL,
   text = NULL,
-  element = NULL,
+  datatypes = NULL,
   active_since = NULL,
   regex = FALSE,
   limit = 25L,
   cache = TRUE,
-  refresh = FALSE
+  refresh = FALSE,
+  element = NULL
 )
 ```
 
@@ -31,16 +32,16 @@ noaa_stations(
   Optional character string to search station names (case-insensitive).
   Matched literally unless `regex = TRUE`.
 
-- element:
+- datatypes:
 
-  Optional character vector of element codes (e.g. `"TMAX"`). Only
-  stations reporting all of them are returned.
+  Optional character vector of data type (element) codes, e.g. `"TMAX"`.
+  Only stations reporting all of them are returned.
 
 - active_since:
 
   Optional integer year. Only stations whose record extends to that year
-  or later are returned. When `element` is also given, the test applies
-  to those elements.
+  or later are returned. When `datatypes` is also given, the test
+  applies to those data types.
 
 - regex:
 
@@ -59,6 +60,10 @@ noaa_stations(
 - refresh:
 
   Logical. Ignore any cached copy and refetch (default `FALSE`).
+
+- element:
+
+  Deprecated. Use `datatypes` instead.
 
 ## Value
 
@@ -103,7 +108,7 @@ A data frame with columns:
 
 ## Details
 
-Set `element` or `active_since` to restrict results to stations that
+Set `datatypes` or `active_since` to restrict results to stations that
 actually report a given variable, or that were still reporting recently.
 Both draw on the GHCN-Daily element inventory, an additional file of
 around 36 MB that is downloaded on first use and cached thereafter.
@@ -130,10 +135,10 @@ try({
   noaa_stations(text = "Heathrow")
 })
 #> ℹ Searching for stations
-#> ✔ Searching for stations [180ms]
+#> ✔ Searching for stations [138ms]
 #> 
 #> ℹ Searching for stations
-#> ✔ Searching for stations [220ms]
+#> ✔ Searching for stations [169ms]
 #> 
 #>       station latitude longitude elevation state     name gsn_flag hcn_crn_flag
 #> 1 UKE00107650  51.4789    0.4489      25.0  <NA> HEATHROW     <NA>         <NA>

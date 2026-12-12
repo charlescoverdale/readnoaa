@@ -30,18 +30,18 @@ Generic data access and discovery
 
 - [`noaa_get()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_get.md)
   : Fetch any NCEI dataset
-- [`list_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/list_datasets.md)
+- [`noaa_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datasets.md)
   : List common NCEI datasets
-- [`list_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/list_datatypes.md)
+- [`noaa_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datatypes.md)
   : List available data types for a dataset
 
 ## Cache
 
 Inspect and clear the local cache
 
-- [`cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/cache_info.md)
+- [`noaa_cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_cache_info.md)
   : Inspect the readnoaa cache
-- [`clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/clear_cache.md)
+- [`noaa_clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_clear_cache.md)
   : Clear the readnoaa cache
 
 ## Package
@@ -49,3 +49,13 @@ Inspect and clear the local cache
 - [`readnoaa`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-package.md)
   [`readnoaa-package`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-package.md)
   : readnoaa: Access 'NOAA' Climate and Weather Data
+
+## Deprecated
+
+Old names kept for one release
+
+- [`cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-deprecated.md)
+  [`clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-deprecated.md)
+  [`list_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-deprecated.md)
+  [`list_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-deprecated.md)
+  : Deprecated functions in readnoaa

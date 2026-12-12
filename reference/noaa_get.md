@@ -1,7 +1,7 @@
 # Fetch any NCEI dataset
 
 A generic fetcher for direct access to any NCEI dataset. Use
-[`list_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/list_datasets.md)
+[`noaa_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datasets.md)
 to see common dataset identifiers and the arguments each one requires.
 
 ## Usage
@@ -93,10 +93,10 @@ hourly datasets, which publish ISO 8601 timestamps.
 ## See also
 
 Other data access:
-[`cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/cache_info.md),
-[`clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/clear_cache.md),
-[`list_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/list_datasets.md),
-[`list_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/list_datatypes.md)
+[`noaa_cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_cache_info.md),
+[`noaa_clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_clear_cache.md),
+[`noaa_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datasets.md),
+[`noaa_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datatypes.md)
 
 ## Examples
 
@@ -109,7 +109,7 @@ try({
   start_date = "2024-01-01", end_date = "2024-01-31")
 })
 #> ℹ Fetching daily-summaries data
-#> ✔ Fetching daily-summaries data [212ms]
+#> ✔ Fetching daily-summaries data [218ms]
 #> 
 #>        station                        name       date  adpt   aslp   astp awbt
 #> 1  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-01  -1.1 1016.6 1011.5  2.8

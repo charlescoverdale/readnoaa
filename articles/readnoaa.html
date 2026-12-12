@@ -76,8 +76,8 @@ materialised.</p>
 <p><strong>readnoaa</strong> fills this gap. It targets NOAA’s current
 <a href="https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation" class="external-link">NCEI
 Data Service API</a>, which is actively maintained, requires no API key,
-and covers the same daily, monthly, and annual data that rnoaa provided
-— plus 30-year climate normals.</p>
+and covers the same daily, monthly, and annual data that rnoaa provided,
+plus 30-year climate normals.</p>
 <p>If you’re migrating from rnoaa, the main differences are:</p>
 <table class="table">
 <thead><tr class="header">
@@ -129,150 +129,163 @@ station. Station IDs follow the GHCN-Daily format
 (e.g. <code>USW00094728</code> for Central Park, New York).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/readnoaa/">readnoaa</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">nyc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_daily.html">noaa_daily</a></span><span class="op">(</span><span class="st">"USW00094728"</span>, <span class="st">"2024-01-01"</span>, <span class="st">"2024-12-31"</span>,</span>
 <span>                  datatypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TMAX"</span>, <span class="st">"TMIN"</span>, <span class="st">"PRCP"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Fetching daily summaries</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching daily summaries <span style="color: #B2B2B2;">[376ms]</span></span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">nyc</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      station                        name       date tmax tmin  prcp</span></span>
-<span><span class="co">#&gt;  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-01  8.3  1.7   0.0</span></span>
-<span><span class="co">#&gt;  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-02  5.6 -1.6   0.0</span></span>
-<span><span class="co">#&gt;  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-03  6.1  1.1   4.8</span></span>
-<span><span class="co">#&gt;  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-04  7.2 -2.1   0.0</span></span>
-<span><span class="co">#&gt;  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-05  2.8 -4.4   0.0</span></span>
-<span><span class="co">#&gt;  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-06  0.6 -6.0   0.0</span></span></code></pre></div>
+<span><span class="co">#&gt;       station                        name       date prcp tmax tmin</span></span>
+<span><span class="co">#&gt; 1 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-01  0.8  8.3  1.7</span></span>
+<span><span class="co">#&gt; 2 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-02  0.0  5.6 -1.6</span></span>
+<span><span class="co">#&gt; 3 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-03  0.0  6.1  1.1</span></span>
+<span><span class="co">#&gt; 4 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-04  0.0  7.2 -2.1</span></span>
+<span><span class="co">#&gt; 5 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-05  0.0  2.8 -3.2</span></span>
+<span><span class="co">#&gt; 6 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-06 10.4  3.3 -0.5</span></span></code></pre></div>
 <p>Data is returned in metric units by default (°C, mm). Pass
 <code>units = "standard"</code> for Fahrenheit and inches.</p>
 </div>
 <div class="section level2">
-<h2 id="plotting-temperature">Plotting temperature<a class="anchor" aria-label="anchor" href="#plotting-temperature"></a>
+<h2 id="visualising-a-year-of-weather">Visualising a year of weather<a class="anchor" aria-label="anchor" href="#visualising-a-year-of-weather"></a>
 </h2>
-<p>The returned data frame works directly with base R or ggplot2:</p>
+<p>A temperature ribbon chart with daily highs and lows is one of the
+most informative ways to show a year of weather:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">nyc</span><span class="op">$</span><span class="va">tavg</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">nyc</span><span class="op">$</span><span class="va">tmax</span> <span class="op">+</span> <span class="va">nyc</span><span class="op">$</span><span class="va">tmin</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">nyc</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">date</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_ribbon</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">tmin</span>, ymax <span class="op">=</span> <span class="va">tmax</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"steelblue"</span>, alpha <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="op">(</span><span class="va">tmax</span> <span class="op">+</span> <span class="va">tmin</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"steelblue"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"New York City daily temperature, 2024"</span>,</span>
-<span>       subtitle <span class="op">=</span> <span class="st">"Central Park (USW00094728)"</span>,</span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_ribbon</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">tmin</span>, ymax <span class="op">=</span> <span class="va">tmax</span><span class="op">)</span>,</span>
+<span>              fill <span class="op">=</span> <span class="st">"#4A90D9"</span>, alpha <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">tavg</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"#2C5F8A"</span>, linewidth <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey50"</span>,</span>
+<span>             linewidth <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_date.html" class="external-link">scale_x_date</a></span><span class="op">(</span>date_breaks <span class="op">=</span> <span class="st">"2 months"</span>, date_labels <span class="op">=</span> <span class="st">"%b"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"New York City daily temperatures, 2024"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="st">"Central Park (USW00094728). Shading: daily min/max range"</span>,</span>
 <span>       x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Temperature (°C)"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
+<span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="readnoaa_files/figure-html/temperature-ribbon-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>
+<p>And daily precipitation as a bar chart beneath it:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">nyc</span><span class="op">[</span><span class="va">nyc</span><span class="op">$</span><span class="va">prcp</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="op">]</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">date</span>, y <span class="op">=</span> <span class="va">prcp</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#4A90D9"</span>, alpha <span class="op">=</span> <span class="fl">0.7</span>, width <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_date.html" class="external-link">scale_x_date</a></span><span class="op">(</span>date_breaks <span class="op">=</span> <span class="st">"2 months"</span>, date_labels <span class="op">=</span> <span class="st">"%b"</span>,</span>
+<span>               limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">nyc</span><span class="op">$</span><span class="va">date</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"New York City daily precipitation, 2024"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="st">"Central Park (USW00094728)"</span>,</span>
+<span>       x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Precipitation (mm)"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
+<span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: Removed 2 rows containing missing values or values outside the scale range</span></span>
+<span><span class="co">#&gt; (`geom_col()`).</span></span></code></pre></div>
+<p><img src="readnoaa_files/figure-html/precipitation-bars-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
-<h2 id="multiple-stations">Multiple stations<a class="anchor" aria-label="anchor" href="#multiple-stations"></a>
+<h2 id="comparing-multiple-cities">Comparing multiple cities<a class="anchor" aria-label="anchor" href="#comparing-multiple-cities"></a>
 </h2>
 <p>Pass a vector of station IDs to compare locations in a single
 call:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cities</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_monthly.html">noaa_monthly</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"USW00094728"</span>, <span class="st">"USW00023174"</span>, <span class="st">"USW00094846"</span><span class="op">)</span>,</span>
 <span>  <span class="st">"2024-01"</span>, <span class="st">"2024-12"</span>,</span>
 <span>  datatypes <span class="op">=</span> <span class="st">"TAVG"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cities</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      station                                     name       date tavg</span></span>
-<span><span class="co">#&gt;  USW00023174 LOS ANGELES INTERNATIONAL AIRPORT, CA US 2024-01-01 14.2</span></span>
-<span><span class="co">#&gt;  USW00023174 LOS ANGELES INTERNATIONAL AIRPORT, CA US 2024-02-01 14.4</span></span>
-<span><span class="co">#&gt;  USW00023174 LOS ANGELES INTERNATIONAL AIRPORT, CA US 2024-03-01 14.9</span></span>
-<span><span class="co">#&gt;  USW00094728              NY CITY CENTRAL PARK, NY US 2024-01-01  2.1</span></span>
-<span><span class="co">#&gt;  USW00094728              NY CITY CENTRAL PARK, NY US 2024-02-01  5.3</span></span>
-<span><span class="co">#&gt;  USW00094728              NY CITY CENTRAL PARK, NY US 2024-03-01  8.4</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Fetching monthly summaries</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching monthly summaries <span style="color: #B2B2B2;">[91ms]</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span></span>
+<span><span class="va">city_labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"USW00094728"</span> <span class="op">=</span> <span class="st">"New York"</span>,</span>
+<span>  <span class="st">"USW00023174"</span> <span class="op">=</span> <span class="st">"Los Angeles"</span>,</span>
+<span>  <span class="st">"USW00094846"</span> <span class="op">=</span> <span class="st">"Chicago"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">cities</span><span class="op">$</span><span class="va">city</span> <span class="op">&lt;-</span> <span class="va">city_labels</span><span class="op">[</span><span class="va">cities</span><span class="op">$</span><span class="va">station</span><span class="op">]</span></span>
+<span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">cities</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">date</span>, y <span class="op">=</span> <span class="va">tavg</span>, colour <span class="op">=</span> <span class="va">city</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"New York"</span> <span class="op">=</span> <span class="st">"#2C5F8A"</span>,</span>
+<span>                                 <span class="st">"Los Angeles"</span> <span class="op">=</span> <span class="st">"#D4833B"</span>,</span>
+<span>                                 <span class="st">"Chicago"</span> <span class="op">=</span> <span class="st">"#5A8A6E"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_date.html" class="external-link">scale_x_date</a></span><span class="op">(</span>date_breaks <span class="op">=</span> <span class="st">"2 months"</span>, date_labels <span class="op">=</span> <span class="st">"%b"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Monthly average temperatures, 2024"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="st">"Three US cities compared"</span>,</span>
+<span>       x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Temperature (°C)"</span>, colour <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
+<span>        legend.position <span class="op">=</span> <span class="st">"bottom"</span>,</span>
+<span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="readnoaa_files/figure-html/multi-city-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="finding-stations">Finding stations<a class="anchor" aria-label="anchor" href="#finding-stations"></a>
 </h2>
 <p>If you don’t know the station ID, find stations near a location:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">london</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_nearby.html">noaa_nearby</a></span><span class="op">(</span><span class="fl">51.5</span>, <span class="op">-</span><span class="fl">0.1</span>, radius_km <span class="op">=</span> <span class="fl">50</span>,</span>
-<span>                      element <span class="op">=</span> <span class="st">"TMAX"</span>, active_since <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
+<span>                      datatypes <span class="op">=</span> <span class="st">"TMAX"</span>, active_since <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Searching for nearby stations</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Searching for nearby stations <span style="color: #B2B2B2;">[2s]</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading the GHCN-Daily element inventory (~36 MB, cached after first use).</span></span>
 <span><span class="va">london</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"name"</span>, <span class="st">"distance_km"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;      station     name distance_km</span></span>
-<span><span class="co">#&gt;  UKM00003772 HEATHROW    25.11402</span></span></code></pre></div>
+<span><span class="co">#&gt;       station       name distance_km</span></span>
+<span><span class="co">#&gt; 1 UKM00003772   HEATHROW    25.11402</span></span>
+<span><span class="co">#&gt; 2 UKE00107650   HEATHROW    38.07617</span></span>
+<span><span class="co">#&gt; 3 UKE00105901    WRITTLE    44.79834</span></span>
+<span><span class="co">#&gt; 4 UKE00156884     WISLEY    45.08199</span></span>
+<span><span class="co">#&gt; 5 UKE00105900 ROTHAMSTED    46.49501</span></span></code></pre></div>
 <p>The <code>element</code> and <code>active_since</code> arguments
 filter to stations that actually record the variable you need and are
-still reporting. Without them you’ll get stations that stopped reporting
-years ago.</p>
-<p>Or search by name:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/noaa_stations.html">noaa_stations</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">"Heathrow"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"name"</span>, <span class="st">"wmo_id"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;      station     name wmo_id</span></span>
-<span><span class="co">#&gt;  UKE00107650 HEATHROW   &lt;NA&gt;</span></span>
-<span><span class="co">#&gt;  UKM00003772 HEATHROW  03772</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="checking-station-coverage">Checking station coverage<a class="anchor" aria-label="anchor" href="#checking-station-coverage"></a>
-</h2>
-<p>Before building an analysis around a station, check what it records
-and how current its data is:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/noaa_coverage.html">noaa_coverage</a></span><span class="op">(</span><span class="st">"USW00094728"</span>, element <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TMAX"</span>, <span class="st">"TMIN"</span>, <span class="st">"PRCP"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      station element first_year last_year years</span></span>
-<span><span class="co">#&gt;  USW00094728    PRCP       1869      2026   158</span></span>
-<span><span class="co">#&gt;  USW00094728    TMAX       1869      2026   158</span></span>
-<span><span class="co">#&gt;  USW00094728    TMIN       1869      2026   158</span></span></code></pre></div>
-<p>Central Park has 158 years of continuous data. Not every station is
-this good — many international stations have gaps or have stopped
-reporting.</p>
-</div>
-<div class="section level2">
-<h2 id="monthly-and-annual-summaries">Monthly and annual summaries<a class="anchor" aria-label="anchor" href="#monthly-and-annual-summaries"></a>
-</h2>
-<p>For longer-term analysis, use pre-aggregated summaries instead of
-aggregating daily data yourself:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">annual</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_annual.html">noaa_annual</a></span><span class="op">(</span><span class="st">"USW00094728"</span>, <span class="st">"2000-01-01"</span>, <span class="st">"2024-01-01"</span>,</span>
-<span>                      datatypes <span class="op">=</span> <span class="st">"TAVG"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">annual</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      station                        name       date tavg</span></span>
-<span><span class="co">#&gt;  USW00094728 NY CITY CENTRAL PARK, NY US 2000-01-01 13.0</span></span>
-<span><span class="co">#&gt;  USW00094728 NY CITY CENTRAL PARK, NY US 2001-01-01 13.5</span></span>
-<span><span class="co">#&gt;  USW00094728 NY CITY CENTRAL PARK, NY US 2002-01-01 13.2</span></span></code></pre></div>
+still reporting.</p>
+<p>See <code><a href="../articles/finding-stations.html">vignette("finding-stations")</a></code> for a complete guide to
+station discovery.</p>
 </div>
 <div class="section level2">
 <h2 id="climate-normals">Climate normals<a class="anchor" aria-label="anchor" href="#climate-normals"></a>
 </h2>
-<p>Climate normals are 30-year averages (1991–2020) that represent
-typical conditions. They are the baseline for comparing current weather
-to “normal”:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<p>Climate normals are 30-year averages (1991–2020). They are the
+standard baseline for comparing current weather to “normal”:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nrm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_normals.html">noaa_normals</a></span><span class="op">(</span><span class="st">"USW00094728"</span>, <span class="st">"monthly"</span>,</span>
 <span>                    datatypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MLY-TAVG-NORMAL"</span>, <span class="st">"MLY-PRCP-NORMAL"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Fetching monthly climate normals</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching monthly climate normals <span style="color: #B2B2B2;">[174ms]</span></span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="va">nrm</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"month"</span>, <span class="st">"mly_tavg_normal"</span>, <span class="st">"mly_prcp_normal"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;      station month mly_tavg_normal mly_prcp_normal</span></span>
-<span><span class="co">#&gt;  USW00094728     1            33.7            3.64</span></span>
-<span><span class="co">#&gt;  USW00094728     2            35.9            3.19</span></span>
-<span><span class="co">#&gt;  USW00094728     3            42.8            4.29</span></span>
-<span><span class="co">#&gt;  ...</span></span></code></pre></div>
-<p>Note: normals are published in US customary units (°F, inches)
-because the API’s metric conversion is inconsistent for this
-dataset.</p>
-<p>See <code><a href="../articles/climate-normals.html">vignette("climate-normals")</a></code> for a worked example
+<span><span class="co">#&gt;        station month mly_tavg_normal mly_prcp_normal</span></span>
+<span><span class="co">#&gt; 1  USW00094728     1            33.7            3.64</span></span>
+<span><span class="co">#&gt; 2  USW00094728     2            35.9            3.19</span></span>
+<span><span class="co">#&gt; 3  USW00094728     3            42.8            4.29</span></span>
+<span><span class="co">#&gt; 4  USW00094728     4            53.7            4.09</span></span>
+<span><span class="co">#&gt; 5  USW00094728     5            63.2            3.96</span></span>
+<span><span class="co">#&gt; 6  USW00094728     6            72.0            4.54</span></span>
+<span><span class="co">#&gt; 7  USW00094728     7            77.5            4.60</span></span>
+<span><span class="co">#&gt; 8  USW00094728     8            76.1            4.56</span></span>
+<span><span class="co">#&gt; 9  USW00094728     9            69.2            4.31</span></span>
+<span><span class="co">#&gt; 10 USW00094728    10            57.9            4.38</span></span>
+<span><span class="co">#&gt; 11 USW00094728    11            48.0            3.58</span></span>
+<span><span class="co">#&gt; 12 USW00094728    12            39.1            4.38</span></span></code></pre></div>
+<p>See <code><a href="../articles/climate-normals.html">vignette("climate-normals")</a></code> for worked examples
 comparing observed temperatures to normals.</p>
 </div>
 <div class="section level2">
 <h2 id="caching">Caching<a class="anchor" aria-label="anchor" href="#caching"></a>
 </h2>
-<p>Data is cached locally after the first download. Requests for recent
-data (last 5 weeks) expire after 1 day; older data expires after 30
-days. Use <code><a href="../reference/cache_info.html">cache_info()</a></code> to see what’s stored,
-<code><a href="../reference/clear_cache.html">clear_cache()</a></code> to reset, or pass <code>refresh = TRUE</code>
-to any function to force a fresh download.</p>
+<p>Data is cached locally after the first download. Use
+<code><a href="../reference/noaa_cache_info.html">noaa_cache_info()</a></code> to see what’s stored,
+<code><a href="../reference/noaa_clear_cache.html">noaa_clear_cache()</a></code> to reset, or pass
+<code>refresh = TRUE</code> to force a fresh download.</p>
 </div>
 <div class="section level2">
 <h2 id="migrating-from-rnoaa">Migrating from rnoaa<a class="anchor" aria-label="anchor" href="#migrating-from-rnoaa"></a>
 </h2>
-<p>If you have existing rnoaa code, the migration is
-straightforward:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># rnoaa (no longer works)</span></span>
-<span><span class="co"># library(rnoaa)</span></span>
-<span><span class="co"># ghcnd_search("USW00094728", var = "TMAX",</span></span>
-<span><span class="co">#              date_min = "2024-01-01", date_max = "2024-12-31")</span></span>
-<span></span>
-<span><span class="co"># readnoaa equivalent</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/readnoaa/">readnoaa</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/noaa_daily.html">noaa_daily</a></span><span class="op">(</span><span class="st">"USW00094728"</span>, <span class="st">"2024-01-01"</span>, <span class="st">"2024-12-31"</span>,</span>
-<span>           datatypes <span class="op">=</span> <span class="st">"TMAX"</span><span class="op">)</span></span></code></pre></div>
 <p>The main mapping:</p>
 <table class="table">
 <thead><tr class="header">
@@ -301,10 +314,6 @@ straightforward:</p>
 <td><code><a href="../reference/noaa_stations.html">noaa_stations()</a></code></td>
 </tr>
 <tr class="odd">
-<td><code>ghcnd_stations()</code></td>
-<td><code><a href="../reference/noaa_stations.html">noaa_stations()</a></code></td>
-</tr>
-<tr class="even">
 <td><code>meteo_nearby_stations()</code></td>
 <td><code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code></td>
 </tr>

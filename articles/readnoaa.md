@@ -10,7 +10,7 @@ API. The planned replacement never materialised.
 Service
 API](https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation),
 which is actively maintained, requires no API key, and covers the same
-daily, monthly, and annual data that rnoaa provided — plus 30-year
+daily, monthly, and annual data that rnoaa provided, plus 30-year
 climate normals.
 
 If you’re migrating from rnoaa, the main differences are:
@@ -41,40 +41,73 @@ for Central Park, New York).
 ``` r
 
 library(readnoaa)
+library(ggplot2)
 
 nyc <- noaa_daily("USW00094728", "2024-01-01", "2024-12-31",
                   datatypes = c("TMAX", "TMIN", "PRCP"))
+#> ℹ Fetching daily summaries
+#> ✔ Fetching daily summaries [376ms]
+#> 
 head(nyc)
-#>      station                        name       date tmax tmin  prcp
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-01  8.3  1.7   0.0
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-02  5.6 -1.6   0.0
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-03  6.1  1.1   4.8
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-04  7.2 -2.1   0.0
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-05  2.8 -4.4   0.0
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-06  0.6 -6.0   0.0
+#>       station                        name       date prcp tmax tmin
+#> 1 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-01  0.8  8.3  1.7
+#> 2 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-02  0.0  5.6 -1.6
+#> 3 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-03  0.0  6.1  1.1
+#> 4 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-04  0.0  7.2 -2.1
+#> 5 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-05  0.0  2.8 -3.2
+#> 6 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-06 10.4  3.3 -0.5
 ```
 
 Data is returned in metric units by default (°C, mm). Pass
 `units = "standard"` for Fahrenheit and inches.
 
-## Plotting temperature
+## Visualising a year of weather
 
-The returned data frame works directly with base R or ggplot2:
+A temperature ribbon chart with daily highs and lows is one of the most
+informative ways to show a year of weather:
 
 ``` r
 
-library(ggplot2)
+nyc$tavg <- (nyc$tmax + nyc$tmin) / 2
 
 ggplot(nyc, aes(x = date)) +
-  geom_ribbon(aes(ymin = tmin, ymax = tmax), fill = "steelblue", alpha = 0.3) +
-  geom_line(aes(y = (tmax + tmin) / 2), colour = "steelblue") +
-  labs(title = "New York City daily temperature, 2024",
-       subtitle = "Central Park (USW00094728)",
+  geom_ribbon(aes(ymin = tmin, ymax = tmax),
+              fill = "#4A90D9", alpha = 0.25) +
+  geom_line(aes(y = tavg), colour = "#2C5F8A", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50",
+             linewidth = 0.3) +
+  scale_x_date(date_breaks = "2 months", date_labels = "%b") +
+  labs(title = "New York City daily temperatures, 2024",
+       subtitle = "Central Park (USW00094728). Shading: daily min/max range",
        x = NULL, y = "Temperature (°C)") +
-  theme_minimal()
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank())
 ```
 
-## Multiple stations
+![](readnoaa_files/figure-html/temperature-ribbon-1.png)
+
+And daily precipitation as a bar chart beneath it:
+
+``` r
+
+ggplot(nyc[nyc$prcp > 0, ], aes(x = date, y = prcp)) +
+  geom_col(fill = "#4A90D9", alpha = 0.7, width = 1) +
+  scale_x_date(date_breaks = "2 months", date_labels = "%b",
+               limits = range(nyc$date)) +
+  labs(title = "New York City daily precipitation, 2024",
+       subtitle = "Central Park (USW00094728)",
+       x = NULL, y = "Precipitation (mm)") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank())
+#> Warning: Removed 2 rows containing missing values or values outside the scale range
+#> (`geom_col()`).
+```
+
+![](readnoaa_files/figure-html/precipitation-bars-1.png)
+
+## Comparing multiple cities
 
 Pass a vector of station IDs to compare locations in a single call:
 
@@ -85,15 +118,34 @@ cities <- noaa_monthly(
   "2024-01", "2024-12",
   datatypes = "TAVG"
 )
-head(cities)
-#>      station                                     name       date tavg
-#>  USW00023174 LOS ANGELES INTERNATIONAL AIRPORT, CA US 2024-01-01 14.2
-#>  USW00023174 LOS ANGELES INTERNATIONAL AIRPORT, CA US 2024-02-01 14.4
-#>  USW00023174 LOS ANGELES INTERNATIONAL AIRPORT, CA US 2024-03-01 14.9
-#>  USW00094728              NY CITY CENTRAL PARK, NY US 2024-01-01  2.1
-#>  USW00094728              NY CITY CENTRAL PARK, NY US 2024-02-01  5.3
-#>  USW00094728              NY CITY CENTRAL PARK, NY US 2024-03-01  8.4
+#> ℹ Fetching monthly summaries
+#> ✔ Fetching monthly summaries [91ms]
+#> 
+
+city_labels <- c(
+  "USW00094728" = "New York",
+  "USW00023174" = "Los Angeles",
+  "USW00094846" = "Chicago"
+)
+cities$city <- city_labels[cities$station]
+
+ggplot(cities, aes(x = date, y = tavg, colour = city)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  scale_colour_manual(values = c("New York" = "#2C5F8A",
+                                 "Los Angeles" = "#D4833B",
+                                 "Chicago" = "#5A8A6E")) +
+  scale_x_date(date_breaks = "2 months", date_labels = "%b") +
+  labs(title = "Monthly average temperatures, 2024",
+       subtitle = "Three US cities compared",
+       x = NULL, y = "Temperature (°C)", colour = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        legend.position = "bottom",
+        panel.grid.minor = element_blank())
 ```
+
+![](readnoaa_files/figure-html/multi-city-1.png)
 
 ## Finding stations
 
@@ -102,111 +154,68 @@ If you don’t know the station ID, find stations near a location:
 ``` r
 
 london <- noaa_nearby(51.5, -0.1, radius_km = 50,
-                      element = "TMAX", active_since = 2025)
+                      datatypes = "TMAX", active_since = 2025)
+#> ℹ Searching for nearby stations
+#> ✔ Searching for nearby stations [2s]
+#> 
+#> ℹ Downloading the GHCN-Daily element inventory (~36 MB, cached after first use).
 london[, c("station", "name", "distance_km")]
-#>      station     name distance_km
-#>  UKM00003772 HEATHROW    25.11402
+#>       station       name distance_km
+#> 1 UKM00003772   HEATHROW    25.11402
+#> 2 UKE00107650   HEATHROW    38.07617
+#> 3 UKE00105901    WRITTLE    44.79834
+#> 4 UKE00156884     WISLEY    45.08199
+#> 5 UKE00105900 ROTHAMSTED    46.49501
 ```
 
 The `element` and `active_since` arguments filter to stations that
-actually record the variable you need and are still reporting. Without
-them you’ll get stations that stopped reporting years ago.
+actually record the variable you need and are still reporting.
 
-Or search by name:
-
-``` r
-
-noaa_stations(text = "Heathrow")[, c("station", "name", "wmo_id")]
-#>      station     name wmo_id
-#>  UKE00107650 HEATHROW   <NA>
-#>  UKM00003772 HEATHROW  03772
-```
-
-## Checking station coverage
-
-Before building an analysis around a station, check what it records and
-how current its data is:
-
-``` r
-
-noaa_coverage("USW00094728", element = c("TMAX", "TMIN", "PRCP"))
-#>      station element first_year last_year years
-#>  USW00094728    PRCP       1869      2026   158
-#>  USW00094728    TMAX       1869      2026   158
-#>  USW00094728    TMIN       1869      2026   158
-```
-
-Central Park has 158 years of continuous data. Not every station is this
-good — many international stations have gaps or have stopped reporting.
-
-## Monthly and annual summaries
-
-For longer-term analysis, use pre-aggregated summaries instead of
-aggregating daily data yourself:
-
-``` r
-
-annual <- noaa_annual("USW00094728", "2000-01-01", "2024-01-01",
-                      datatypes = "TAVG")
-head(annual)
-#>      station                        name       date tavg
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2000-01-01 13.0
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2001-01-01 13.5
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2002-01-01 13.2
-```
+See
+[`vignette("finding-stations")`](https://charlescoverdale.github.io/readnoaa/articles/finding-stations.md)
+for a complete guide to station discovery.
 
 ## Climate normals
 
-Climate normals are 30-year averages (1991–2020) that represent typical
-conditions. They are the baseline for comparing current weather to
-“normal”:
+Climate normals are 30-year averages (1991–2020). They are the standard
+baseline for comparing current weather to “normal”:
 
 ``` r
 
 nrm <- noaa_normals("USW00094728", "monthly",
                     datatypes = c("MLY-TAVG-NORMAL", "MLY-PRCP-NORMAL"))
+#> ℹ Fetching monthly climate normals
+#> ✔ Fetching monthly climate normals [174ms]
+#> 
 nrm[, c("station", "month", "mly_tavg_normal", "mly_prcp_normal")]
-#>      station month mly_tavg_normal mly_prcp_normal
-#>  USW00094728     1            33.7            3.64
-#>  USW00094728     2            35.9            3.19
-#>  USW00094728     3            42.8            4.29
-#>  ...
+#>        station month mly_tavg_normal mly_prcp_normal
+#> 1  USW00094728     1            33.7            3.64
+#> 2  USW00094728     2            35.9            3.19
+#> 3  USW00094728     3            42.8            4.29
+#> 4  USW00094728     4            53.7            4.09
+#> 5  USW00094728     5            63.2            3.96
+#> 6  USW00094728     6            72.0            4.54
+#> 7  USW00094728     7            77.5            4.60
+#> 8  USW00094728     8            76.1            4.56
+#> 9  USW00094728     9            69.2            4.31
+#> 10 USW00094728    10            57.9            4.38
+#> 11 USW00094728    11            48.0            3.58
+#> 12 USW00094728    12            39.1            4.38
 ```
-
-Note: normals are published in US customary units (°F, inches) because
-the API’s metric conversion is inconsistent for this dataset.
 
 See
 [`vignette("climate-normals")`](https://charlescoverdale.github.io/readnoaa/articles/climate-normals.md)
-for a worked example comparing observed temperatures to normals.
+for worked examples comparing observed temperatures to normals.
 
 ## Caching
 
-Data is cached locally after the first download. Requests for recent
-data (last 5 weeks) expire after 1 day; older data expires after 30
-days. Use
-[`cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/cache_info.md)
+Data is cached locally after the first download. Use
+[`noaa_cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_cache_info.md)
 to see what’s stored,
-[`clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/clear_cache.md)
-to reset, or pass `refresh = TRUE` to any function to force a fresh
-download.
+[`noaa_clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_clear_cache.md)
+to reset, or pass `refresh = TRUE` to force a fresh download.
 
 ## Migrating from rnoaa
-
-If you have existing rnoaa code, the migration is straightforward:
-
-``` r
-
-# rnoaa (no longer works)
-# library(rnoaa)
-# ghcnd_search("USW00094728", var = "TMAX",
-#              date_min = "2024-01-01", date_max = "2024-12-31")
-
-# readnoaa equivalent
-library(readnoaa)
-noaa_daily("USW00094728", "2024-01-01", "2024-12-31",
-           datatypes = "TMAX")
-```
 
 The main mapping:
 
@@ -216,7 +225,6 @@ The main mapping:
 | `ncdc()` with `datasetid = "GSOM"` | [`noaa_monthly()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_monthly.md) |
 | `ncdc()` with `datasetid = "GSOY"` | [`noaa_annual()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_annual.md) |
 | `ncdc_stations()` | [`noaa_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_stations.md) |
-| `ghcnd_stations()` | [`noaa_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_stations.md) |
 | `meteo_nearby_stations()` | [`noaa_nearby()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_nearby.md) |
 
 Station IDs and data type codes (TMAX, TMIN, PRCP, etc.) are identical

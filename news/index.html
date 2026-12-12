@@ -40,8 +40,17 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="readnoaa-development-version">readnoaa (development version)<a class="anchor" aria-label="anchor" href="#readnoaa-development-version"></a></h2>
+<div class="section level3">
+<h3 id="renamed-functions-development-version">Renamed functions<a class="anchor" aria-label="anchor" href="#renamed-functions-development-version"></a></h3>
+<ul><li><p>Four exports gain the <code>noaa_</code> prefix so that every function in the package shares it and none clashes with functions in other packages: <code><a href="../reference/readnoaa-deprecated.html">cache_info()</a></code> is now <code><a href="../reference/noaa_cache_info.html">noaa_cache_info()</a></code>, <code><a href="../reference/readnoaa-deprecated.html">clear_cache()</a></code> is now <code><a href="../reference/noaa_clear_cache.html">noaa_clear_cache()</a></code>, <code><a href="../reference/readnoaa-deprecated.html">list_datasets()</a></code> is now <code><a href="../reference/noaa_datasets.html">noaa_datasets()</a></code>, and <code><a href="../reference/readnoaa-deprecated.html">list_datatypes()</a></code> is now <code><a href="../reference/noaa_datatypes.html">noaa_datatypes()</a></code>. The old names still work but give a deprecation warning, and will be removed in a later release.</p></li>
+<li><p><code><a href="../reference/noaa_stations.html">noaa_stations()</a></code>, <code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> and <code><a href="../reference/noaa_coverage.html">noaa_coverage()</a></code> take <code>datatypes</code> instead of <code>element</code>, matching the data functions. <code>element</code> still works but gives a deprecation warning.</p></li>
+<li><p>Set <code>options(readnoaa.quiet = TRUE)</code> to silence progress and status messages. Warnings and errors still show.</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="other-changes-development-version">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-development-version"></a></h3>
 <ul><li>Requests to NCEI now time out instead of hanging. httr2 sets no transfer timeout, so a server that accepted the connection and then stalled froze the R session indefinitely. Every request now gives up if the connection takes more than 20 seconds to open or the transfer stalls for 60 seconds, and reports the usual “Failed to connect” error. Slow but progressing downloads, such as the ~36 MB GHCN-Daily element inventory, still finish. Set <code>options(readnoaa.timeout = &lt;seconds&gt;)</code> for a hard cap on the whole request. This affected every data function, <code><a href="../reference/noaa_stations.html">noaa_stations()</a></code>, <code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> and <code><a href="../reference/noaa_coverage.html">noaa_coverage()</a></code>.</li>
 </ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.2" id="readnoaa-022">readnoaa 0.2.2<a class="anchor" aria-label="anchor" href="#readnoaa-022"></a></h2><p class="text-muted">CRAN release: 2026-11-01</p>
 <div class="section level3">
@@ -78,7 +87,7 @@
 <li><p>Missing elevations are <code>NA</code> rather than <code>-999.9</code>. The GHCN-Daily sentinel value was returned as though it were a real measurement for 4,619 stations.</p></li>
 <li><p><code>noaa_stations(text = )</code> matches literally. The search string was passed straight to <code><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl()</a></code> as a regular expression, so a name containing punctuation such as <code>"ST. LOUIS ("</code> raised an invalid-regex error, and metacharacters silently matched more than intended. Pass <code>regex = TRUE</code> for the old behaviour.</p></li>
 <li><p>API errors report what actually went wrong. A failed request reported only its status code, discarding the explanation NCEI returns in the response body, such as <code>boundingBox: A bounding box is required.</code></p></li>
-<li><p><code><a href="../reference/list_datasets.html">list_datasets()</a></code> no longer advertises <code>noaa-global-surface-temperature</code>, which the data service rejects as an unsupported dataset. A <code>requires</code> column records the datasets that need a date window or a bounding box.</p></li>
+<li><p><code><a href="../reference/readnoaa-deprecated.html">list_datasets()</a></code> no longer advertises <code>noaa-global-surface-temperature</code>, which the data service rejects as an unsupported dataset. A <code>requires</code> column records the datasets that need a date window or a bounding box.</p></li>
 <li><p>Column names containing hyphens now use underscores rather than dots, so a normals column matches the code that was requested: <code>MLY-TAVG-NORMAL</code> returns as <code>mly_tavg_normal</code>.</p></li>
 <li><p>Retries now cover HTTP 500, 502, and 504 alongside 429 and 503.</p></li>
 </ul></div>
@@ -86,7 +95,7 @@
 <h3 id="new-features-0-2-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-2-0"></a></h3>
 <ul><li><p><code><a href="../reference/noaa_coverage.html">noaa_coverage()</a></code> reports the first and last year of data for every element a station records, from the GHCN-Daily element inventory. This answers how current a station is before you request data from it, which matters because coverage varies from a few days for US stations to over a year for some international ones, and some listed stations stopped reporting years ago.</p></li>
 <li><p><code><a href="../reference/noaa_stations.html">noaa_stations()</a></code> and <code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> accept <code>element</code> and <code>active_since</code> to return only stations that record a given variable, or that were still reporting in a given year.</p></li>
-<li><p><code><a href="../reference/cache_info.html">cache_info()</a></code> lists cached responses with their size and age.</p></li>
+<li><p><code><a href="../reference/readnoaa-deprecated.html">cache_info()</a></code> lists cached responses with their size and age.</p></li>
 <li><p>All data functions accept <code>refresh</code> to bypass the cache for a single call.</p></li>
 </ul></div>
 <div class="section level3">
@@ -97,7 +106,7 @@
 <div class="section level3">
 <h3 id="other-changes-0-2-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-0-2-0"></a></h3>
 <ul><li><p>Requests that do not name <code>datatypes</code> now drop columns containing no data at all. An unfiltered <code>daily-summaries</code> request returned 152 columns of which around 130 were entirely empty. Pass <code>drop_empty = FALSE</code> to keep them.</p></li>
-<li><p><code><a href="../reference/list_datatypes.html">list_datatypes()</a></code> reports what a station actually records, read from the element inventory, rather than the dataset’s full column schema. It previously reported 149 codes for a station recording about 20. It also accepts <code>start_date</code> and <code>end_date</code> to show only elements recorded during a window, and no longer probes a hard-coded week in 2024.</p></li>
+<li><p><code><a href="../reference/readnoaa-deprecated.html">list_datatypes()</a></code> reports what a station actually records, read from the element inventory, rather than the dataset’s full column schema. It previously reported 149 codes for a station recording about 20. It also accepts <code>start_date</code> and <code>end_date</code> to show only elements recorded during a window, and no longer probes a hard-coded week in 2024.</p></li>
 <li><p><code><a href="../reference/noaa_stations.html">noaa_stations()</a></code> and <code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> return the station metadata that was previously discarded when parsing: <code>state</code>, <code>gsn_flag</code>, <code>hcn_crn_flag</code>, and <code>wmo_id</code>.</p></li>
 <li><p>Multi-year daily requests union their column sets across chunks rather than assuming every year returns the same elements.</p></li>
 <li><p><code><a href="../reference/noaa_normals.html">noaa_normals()</a></code> documents that the NCEI normals datasets are published in US customary units and ignore the <code>units</code> parameter.</p></li>

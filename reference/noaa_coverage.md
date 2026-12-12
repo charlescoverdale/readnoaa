@@ -9,7 +9,13 @@ current its record is.
 ## Usage
 
 ``` r
-noaa_coverage(station, element = NULL, cache = TRUE, refresh = FALSE)
+noaa_coverage(
+  station,
+  datatypes = NULL,
+  cache = TRUE,
+  refresh = FALSE,
+  element = NULL
+)
 ```
 
 ## Arguments
@@ -18,10 +24,10 @@ noaa_coverage(station, element = NULL, cache = TRUE, refresh = FALSE)
 
   Character. One or more station IDs.
 
-- element:
+- datatypes:
 
-  Optional character vector of element codes (e.g. `c("TMAX", "PRCP")`)
-  to restrict the result to.
+  Optional character vector of data type (element) codes, e.g.
+  `c("TMAX", "PRCP")`, to restrict the result to.
 
 - cache:
 
@@ -30,6 +36,10 @@ noaa_coverage(station, element = NULL, cache = TRUE, refresh = FALSE)
 - refresh:
 
   Logical. Ignore any cached copy and refetch (default `FALSE`).
+
+- element:
+
+  Deprecated. Use `datatypes` instead.
 
 ## Value
 
@@ -79,8 +89,9 @@ Other station discovery:
 op <- options(readnoaa.cache_dir = tempdir())
 try({
   # What does Central Park record, and through when?
-  noaa_coverage("USW00094728", element = c("TMAX", "TMIN", "PRCP"))
+  noaa_coverage("USW00094728", datatypes = c("TMAX", "TMIN", "PRCP"))
 })
+#> ℹ Downloading the GHCN-Daily element inventory (~36 MB, cached after first use).
 #>       station element first_year last_year years
 #> 1 USW00094728    PRCP       1869      2026   158
 #> 2 USW00094728    TMAX       1869      2026   158

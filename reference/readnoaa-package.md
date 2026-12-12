@@ -13,6 +13,27 @@ datasets. Station discovery functions help users find stations by
 location or name. Data is downloaded on first use and cached locally for
 subsequent calls. This package is not endorsed or certified by 'NOAA'.
 
+## Package options
+
+readnoaa reads these options, set with
+[`options()`](https://rdrr.io/r/base/options.html):
+
+- `readnoaa.quiet`: `TRUE` suppresses progress and status messages.
+  Warnings and errors are still shown. Defaults to `FALSE`.
+
+- `readnoaa.cache_dir`: the directory used for the local cache. Defaults
+  to `tools::R_user_dir("readnoaa", "cache")`.
+
+- `readnoaa.cache_days`: how many days a cached response is reused
+  (default 30).
+
+- `readnoaa.cache_days_recent`: the same for requests ending within the
+  last 35 days, which NCEI may still be filling in (default 1).
+
+- `readnoaa.timeout`: a hard limit, in seconds, on each request. By
+  default a request is abandoned only if the connection takes over 20
+  seconds to open or the transfer stalls for 60 seconds.
+
 ## See also
 
 Useful links:
@@ -26,8 +47,9 @@ Useful links:
 ## Author
 
 **Maintainer**: Charles Coverdale <charlesfcoverdale@gmail.com>
-\[copyright holder\]
+([ORCID](https://orcid.org/0009-0005-0405-6153)) \[copyright holder\]
 
 Authors:
 
-- Charles Coverdale <charlesfcoverdale@gmail.com> \[copyright holder\]
+- Charles Coverdale <charlesfcoverdale@gmail.com>
+  ([ORCID](https://orcid.org/0009-0005-0405-6153)) \[copyright holder\]

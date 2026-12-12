@@ -56,7 +56,7 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="readnoaa">readnoaa<a class="anchor" aria-label="anchor" href="#readnoaa"></a>
 </h1></div>
-<p><a href="https://CRAN.R-project.org/package=readnoaa" class="external-link"><img src="https://www.r-pkg.org/badges/version/readnoaa" alt="CRAN status"></a> <a href="https://CRAN.R-project.org/package=readnoaa" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/readnoaa" alt="CRAN downloads"></a> <a href="https://CRAN.R-project.org/package=readnoaa" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/readnoaa" alt="Total Downloads"></a> <a href="https://lifecycle.r-lib.org/articles/stages.html#stable" class="external-link"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></p>
+<p><a href="https://github.com/charlescoverdale/readnoaa/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/charlescoverdale/readnoaa/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://github.com/charlescoverdale/readnoaa/actions/workflows/test-coverage.yaml" class="external-link"><img src="https://github.com/charlescoverdale/readnoaa/actions/workflows/test-coverage.yaml/badge.svg" alt="test-coverage"></a> <a href="https://CRAN.R-project.org/package=readnoaa" class="external-link"><img src="https://www.r-pkg.org/badges/version/readnoaa" alt="CRAN status"></a> <a href="https://CRAN.R-project.org/package=readnoaa" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/readnoaa" alt="CRAN downloads"></a> <a href="https://CRAN.R-project.org/package=readnoaa" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/readnoaa" alt="Total Downloads"></a> <a href="https://www.repostatus.org/#active" class="external-link"><img src="https://www.repostatus.org/badges/latest/active.svg" alt="Project Status: Active"></a> <a href="https://lifecycle.r-lib.org/articles/stages.html#stable" class="external-link"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></p>
 <p><strong>readnoaa</strong> provides clean, tidy access to climate and weather data from <a href="https://www.noaa.gov/" class="external-link">NOAA</a> (the National Oceanic and Atmospheric Administration) directly from R. No API key required.</p>
 <div class="section level2">
 <h2 id="what-is-noaa">What is NOAA?<a class="anchor" aria-label="anchor" href="#what-is-noaa"></a>
@@ -73,8 +73,43 @@
 <div class="section level2">
 <h2 id="why-readnoaa">Why readnoaa?<a class="anchor" aria-label="anchor" href="#why-readnoaa"></a>
 </h2>
-<p>The flagship R package for NOAA data, <a href="https://github.com/ropensci/rnoaa" class="external-link">rnoaa</a> (~3,300 downloads/month at its peak), was archived from CRAN in February 2024 when NOAA deprecated its CDO v2 API. The planned rOpenSci replacement never materialised. The only remaining CRAN package (<a href="https://cran.r-project.org/package=noaa" class="external-link">noaa</a>, 3 functions, ~180 downloads/month) still targets the broken old API.</p>
-<p><strong>readnoaa</strong> fills this gap by targeting NOAA’s current NCEI Data Service v1 API. It provides dedicated functions for the most common datasets (daily observations, monthly and annual summaries, climate normals) plus a generic fetcher for the full archive. Station discovery functions help you find stations by location or name, and check what they actually record.</p>
+<p>readnoaa targets NOAA’s current <a href="https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation" class="external-link">NCEI Data Service API</a>, which needs no API key, together with the GHCN-Daily station and element inventories. It focuses on station-based daily, monthly and annual summaries and the 1991-2020 climate normals, and on finding stations by location, name and the variables they actually record.</p>
+<p>Related packages cover neighbouring ground:</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr>
+<th>Package</th>
+<th>Source</th>
+<th>Main focus</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/ropensci/rnoaa" class="external-link">rnoaa</a></td>
+<td>Several NOAA APIs, including Climate Data Online v2</td>
+<td>Archived on CRAN in February 2024; readnoaa covers its GHCN-Daily and normals use cases</td>
+</tr>
+<tr>
+<td><a href="https://docs.ropensci.org/GSODR/" class="external-link">GSODR</a></td>
+<td>Global Surface Summary of the Day</td>
+<td>Cleaned GSOD daily data; NCEI retired GSOD in August 2025</td>
+</tr>
+<tr>
+<td><a href="https://openair-project.github.io/worldmet/" class="external-link">worldmet</a></td>
+<td>Integrated Surface Database and GHCN</td>
+<td>Hourly surface meteorology, designed to pair with openair</td>
+</tr>
+<tr>
+<td><a href="https://cran.r-project.org/package=noaa" class="external-link">noaa</a></td>
+<td>Climate Data Online v2 (token required)</td>
+<td>Several CDO endpoints through one interface</td>
+</tr>
+</tbody>
+</table>
+<p>Choose readnoaa when you want GHCN-Daily summaries or climate normals without an API key, with station discovery and a local cache built in.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -117,7 +152,7 @@
 <p>Not every station in the list is still reporting. Add <code>element</code> and <code>active_since</code> to keep only those that currently record the variable you need:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">near</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/noaa_nearby.html">noaa_nearby</a></span><span class="op">(</span><span class="fl">51.5</span>, <span class="op">-</span><span class="fl">0.1</span>, radius_km <span class="op">=</span> <span class="fl">40</span>,</span>
-<span>                    element <span class="op">=</span> <span class="st">"TMAX"</span>, active_since <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
+<span>                    datatypes <span class="op">=</span> <span class="st">"TMAX"</span>, active_since <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
 <span><span class="va">near</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"name"</span>, <span class="st">"latitude"</span>, <span class="st">"longitude"</span>, <span class="st">"distance_km"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;      station     name latitude longitude distance_km</span></span>
 <span><span class="co">#&gt;  UKM00003772 HEATHROW  51.4780   -0.4610    25.11402</span></span>
@@ -197,7 +232,7 @@
 <p><strong>1. Search by location</strong> using <code><a href="reference/noaa_nearby.html">noaa_nearby()</a></code>:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">syd</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/noaa_nearby.html">noaa_nearby</a></span><span class="op">(</span><span class="op">-</span><span class="fl">33.87</span>, <span class="fl">151.21</span>, radius_km <span class="op">=</span> <span class="fl">30</span>,</span>
-<span>                   element <span class="op">=</span> <span class="st">"TMAX"</span>, active_since <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
+<span>                   datatypes <span class="op">=</span> <span class="st">"TMAX"</span>, active_since <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
 <span><span class="va">syd</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"name"</span>, <span class="st">"wmo_id"</span>, <span class="st">"distance_km"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;      station                           name wmo_id distance_km</span></span>
 <span><span class="co">#&gt;  ASN00066196 SYDNEY HARBOUR (WEDDING CAKE W  95766    5.859814</span></span>
@@ -218,7 +253,7 @@
 <p>Text is matched literally, so punctuation in a station name is safe. Pass <code>regex = TRUE</code> if you want a regular expression instead.</p>
 <p><strong>3. Check what a station records</strong> using <code><a href="reference/noaa_coverage.html">noaa_coverage()</a></code>:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/noaa_coverage.html">noaa_coverage</a></span><span class="op">(</span><span class="st">"USW00094728"</span>, element <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TMAX"</span>, <span class="st">"TMIN"</span>, <span class="st">"PRCP"</span>, <span class="st">"SNOW"</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/noaa_coverage.html">noaa_coverage</a></span><span class="op">(</span><span class="st">"USW00094728"</span>, datatypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TMAX"</span>, <span class="st">"TMIN"</span>, <span class="st">"PRCP"</span>, <span class="st">"SNOW"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      station element first_year last_year years</span></span>
 <span><span class="co">#&gt;  USW00094728    PRCP       1869      2026   158</span></span>
 <span><span class="co">#&gt;  USW00094728    SNOW       1869      2026   158</span></span>
@@ -356,9 +391,9 @@
 </tr>
 </tbody>
 </table>
-<p><code><a href="reference/list_datatypes.html">list_datatypes()</a></code> reports what a particular station records, drawn from NOAA’s element inventory rather than the dataset schema. Supply a date window to see only what it still records:</p>
+<p><code><a href="reference/noaa_datatypes.html">noaa_datatypes()</a></code> reports what a particular station records, drawn from NOAA’s element inventory rather than the dataset schema. Supply a date window to see only what it still records:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/list_datatypes.html">list_datatypes</a></span><span class="op">(</span><span class="st">"daily-summaries"</span>, <span class="st">"USW00094728"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/noaa_datatypes.html">noaa_datatypes</a></span><span class="op">(</span><span class="st">"daily-summaries"</span>, <span class="st">"USW00094728"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  [1] "ACMH" "ACSH" "ADPT" "ASLP" "ASTP" "AWBT" "AWND" "DAEV" "DASF" "DAWM"</span></span>
 <span><span class="co">#&gt; [11] "EVAP" "FMTM" "MDEV" "MDSF" "MDWM" "PGTM" "PRCP" "PSUN" "RHAV" "RHMN"</span></span>
 <span><span class="co">#&gt; [21] "RHMX" "SNOW" "SNWD" "TAVG" "TMAX" "TMIN" "TOBS" "TSUN" "WDF1" "WDF2"</span></span>
@@ -366,7 +401,7 @@
 <span><span class="co">#&gt; [41] "WT01" "WT02" "WT03" "WT04" "WT05" "WT06" "WT07" "WT08" "WT09" "WT11"</span></span>
 <span><span class="co">#&gt; [51] "WT13" "WT14" "WT15" "WT16" "WT17" "WT18" "WT19" "WT21" "WT22"</span></span>
 <span></span>
-<span><span class="fu"><a href="reference/list_datatypes.html">list_datatypes</a></span><span class="op">(</span><span class="st">"daily-summaries"</span>, <span class="st">"USW00094728"</span>, start_date <span class="op">=</span> <span class="st">"2025-01-01"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/noaa_datatypes.html">noaa_datatypes</a></span><span class="op">(</span><span class="st">"daily-summaries"</span>, <span class="st">"USW00094728"</span>, start_date <span class="op">=</span> <span class="st">"2025-01-01"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  [1] "AWND" "PGTM" "PRCP" "SNOW" "SNWD" "TMAX" "TMIN" "WDF2" "WDF5" "WSF2"</span></span>
 <span><span class="co">#&gt; [11] "WSF5" "WT01" "WT02" "WT03" "WT04" "WT06" "WT08" "WT09"</span></span></code></pre></div>
 <p>By default, a request that does not name <code>datatypes</code> drops columns that hold no data at all, because an unfiltered <code>daily-summaries</code> request returns the whole GHCN-Daily element set as columns and few stations report more than a handful. Pass <code>drop_empty = FALSE</code> to keep them.</p>
@@ -433,19 +468,19 @@
 <td>Which elements a station records, and for which years</td>
 </tr>
 <tr>
-<td><code><a href="reference/list_datasets.html">list_datasets()</a></code></td>
+<td><code><a href="reference/noaa_datasets.html">noaa_datasets()</a></code></td>
 <td>Curated table of common datasets</td>
 </tr>
 <tr>
-<td><code><a href="reference/list_datatypes.html">list_datatypes()</a></code></td>
+<td><code><a href="reference/noaa_datatypes.html">noaa_datatypes()</a></code></td>
 <td>Data types a station records</td>
 </tr>
 <tr>
-<td><code><a href="reference/cache_info.html">cache_info()</a></code></td>
+<td><code><a href="reference/noaa_cache_info.html">noaa_cache_info()</a></code></td>
 <td>Inspect the local cache</td>
 </tr>
 <tr>
-<td><code><a href="reference/clear_cache.html">clear_cache()</a></code></td>
+<td><code><a href="reference/noaa_clear_cache.html">noaa_clear_cache()</a></code></td>
 <td>Clear the local cache</td>
 </tr>
 </tbody>
@@ -455,8 +490,9 @@
 <h2 id="caching">Caching<a class="anchor" aria-label="anchor" href="#caching"></a>
 </h2>
 <p>Data is cached locally in <code>tools::R_user_dir("readnoaa", "cache")</code> on first download, and the location can be changed with <code>options(readnoaa.cache_dir = ...)</code>.</p>
+<p>Progress messages can be silenced with <code>options(readnoaa.quiet = TRUE)</code>. Warnings and errors still show.</p>
 <p>Cached responses expire, which matters because NCEI publishes recent observations with a lag and continues to revise them. A request whose window reaches into the last five weeks is treated as provisional and expires after a day; older windows are treated as settled and expire after 30 days. Both thresholds are configurable through <code>readnoaa.cache_days_recent</code> and <code>readnoaa.cache_days</code>.</p>
-<p>Any single call can bypass the cache with <code>refresh = TRUE</code>, or skip it entirely with <code>cache = FALSE</code>. <code><a href="reference/cache_info.html">cache_info()</a></code> lists what is currently stored along with its age, and <code><a href="reference/clear_cache.html">clear_cache()</a></code> empties it.</p>
+<p>Any single call can bypass the cache with <code>refresh = TRUE</code>, or skip it entirely with <code>cache = FALSE</code>. <code><a href="reference/noaa_cache_info.html">noaa_cache_info()</a></code> lists what is currently stored along with its age, and <code><a href="reference/noaa_clear_cache.html">noaa_clear_cache()</a></code> empties it.</p>
 <p>Responses that contain no observations are never cached, so a request made while NCEI is still publishing a window will not freeze that gap in place.</p>
 </div>
 <div class="section level2">
@@ -529,6 +565,12 @@
 </ul>
 </div>
 
+<div class="community">
+<h2 data-toc-skip>Community</h2>
+<ul class="list-unstyled">
+<li><a href="CONTRIBUTING.html">Contributing guide</a></li>
+</ul>
+</div>
 
 <div class="citation">
 <h2 data-toc-skip>Citation</h2>
@@ -540,7 +582,7 @@
 <div class="developers">
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
-<li>Charles Coverdale <br><small class="roles"> Author, maintainer, copyright holder </small>   </li>
+<li>Charles Coverdale <br><small class="roles"> Author, maintainer, copyright holder </small> <a href="https://orcid.org/0009-0005-0405-6153" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
 </ul>
 </div>
 
