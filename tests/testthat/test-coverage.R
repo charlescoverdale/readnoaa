@@ -14,7 +14,7 @@ test_that("noaa_coverage reports element spans", {
   expect_named(cov, c("station", "element", "first_year", "last_year", "years"))
   expect_setequal(cov$element, c("TMAX", "PRCP"))
   expect_true(all(cov$last_year >= cov$first_year))
-  expect_equal(cov$years, cov$last_year - cov$first_year + 1L)
+  expect_identical(cov$years, cov$last_year - cov$first_year + 1L)
 })
 
 test_that("noaa_coverage distinguishes current from lapsed stations", {

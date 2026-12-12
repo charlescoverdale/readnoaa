@@ -367,10 +367,9 @@ ncei_check_response <- function(resp, dataset) {
     cli::cli_abort(c(
       "NCEI API returned HTTP {status} for dataset {.val {dataset}}.",
       detail,
-      "i" = paste(
+      "i" = paste0(
         "See {.url https://www.ncei.noaa.gov/support/",
-        "access-data-service-api-user-documentation}.",
-        sep = ""
+        "access-data-service-api-user-documentation}."
       )
     ))
   }

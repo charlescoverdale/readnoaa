@@ -112,24 +112,8 @@ noaa_datatypes <- function(dataset, station, start_date = NULL,
   # cheaper than guessing from a sample request.
   if (dataset %in% c("daily-summaries", "global-summary-of-the-month",
                      "global-summary-of-the-year")) {
-    cov <- fetch_inventory(cache = cache)
-    cov <- cov[cov$station %in% station, , drop = FALSE]
-
-    # A station's element list covers its whole history, so restrict to the
-    # elements whose record actually overlaps the window of interest.
-    if (nrow(cov) > 0L && (!is.null(start_date) || !is.null(end_date))) {
-      year_of <- function(x, arg) {
-        as.integer(format(as.Date(validate_date(x, arg)), "%Y"))
-      }
-      from <- if (is.null(start_date)) -Inf else
-        year_of(start_date, "start_date")
-      to   <- if (is.null(end_date)) Inf else year_of(end_date, "end_date")
-      cov  <- cov[cov$last_year >= from & cov$first_year <= to, , drop = FALSE]
-    }
-
-    if (nrow(cov) > 0L) {
-      return(sort(unique(cov$element)))
-    }
+    found <- inventory_datatypes(station, start_date, end_date, cache)
+    if (length(found)) return(found)
     cli::cli_warn(c(
       "No inventory entry for station {.val {station}}.",
       "i" = "Falling back to a sample request."
@@ -176,4 +160,28 @@ noaa_datatypes <- function(dataset, station, start_date = NULL,
   types <- setdiff(names(df), exclude)
   types <- types[!grepl("_attributes$", types)]
   sort(toupper(types))
+}
+
+
+#' Data types a station reports in the GHCN-Daily inventory
+#'
+#' Restricted to elements whose record overlaps the requested window.
+#' @return Sorted character vector; empty if the station is not listed.
+#' @noRd
+inventory_datatypes <- function(station, start_date, end_date, cache) {
+  cov <- fetch_inventory(cache = cache)
+  cov <- cov[cov$station %in% station, , drop = FALSE]
+
+  # A station's element list covers its whole history, so restrict to the
+  # elements whose record actually overlaps the window of interest.
+  if (nrow(cov) > 0L && (!is.null(start_date) || !is.null(end_date))) {
+    year_of <- function(x, arg) {
+      as.integer(format(as.Date(validate_date(x, arg)), "%Y"))
+    }
+    from <- if (is.null(start_date)) -Inf else
+      year_of(start_date, "start_date")
+    to   <- if (is.null(end_date)) Inf else year_of(end_date, "end_date")
+    cov  <- cov[cov$last_year >= from & cov$first_year <= to, , drop = FALSE]
+  }
+  sort(unique(cov$element))
 }

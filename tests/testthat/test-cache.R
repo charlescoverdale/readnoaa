@@ -52,9 +52,9 @@ test_that("recent windows expire sooner than settled ones", {
   on.exit(options(op))
 
   recent <- as.character(Sys.Date() - 3)
-  expect_equal(cache_max_age(recent), 1)
-  expect_equal(cache_max_age("2015-06-30"), 30)
-  expect_equal(cache_max_age(NULL), 30)
+  expect_identical(cache_max_age(recent), 1)
+  expect_identical(cache_max_age("2015-06-30"), 30)
+  expect_identical(cache_max_age(NULL), 30)
 })
 
 test_that("cache_is_fresh respects the age threshold", {

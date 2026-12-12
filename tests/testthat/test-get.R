@@ -20,7 +20,7 @@ test_that("ncei_error_detail extracts field and message pairs", {
     "boundingBox: A bounding box is required."
   )
 
-  expect_equal(
+  expect_identical(
     ncei_error_detail('{"errorCode":400,"errorMessage":"Bad Request"}'),
     "Bad Request"
   )

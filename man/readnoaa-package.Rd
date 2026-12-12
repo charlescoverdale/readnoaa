@@ -16,6 +16,10 @@ readnoaa reads these options, set with \code{\link[=options]{options()}}:
 Warnings and errors are still shown. Defaults to \code{FALSE}.
 \item \code{readnoaa.cache_dir}: the directory used for the local cache. Defaults
 to \code{tools::R_user_dir("readnoaa", "cache")}.
+\item \code{readnoaa.cache_days}: how many days a cached response is reused
+(default 30).
+\item \code{readnoaa.cache_days_recent}: the same for requests ending within the
+last 35 days, which NCEI may still be filling in (default 1).
 \item \code{readnoaa.timeout}: a hard limit, in seconds, on each request. By
 default a request is abandoned only if the connection takes over 20
 seconds to open or the transfer stalls for 60 seconds.

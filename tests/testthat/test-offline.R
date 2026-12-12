@@ -146,7 +146,7 @@ test_that("noaa_cache_info lists the cache and noaa_clear_cache empties it", {
   suppressMessages(noaa_daily("USW00094728", "2024-01-01", "2024-01-07"))
 
   info <- noaa_cache_info()
-  expect_identical(names(info), c("file", "size_kb", "age_days"))
+  expect_named(info, c("file", "size_kb", "age_days"))
   expect_gte(nrow(info), 1L)
 
   suppressMessages(noaa_clear_cache())

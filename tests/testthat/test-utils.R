@@ -99,7 +99,10 @@ test_that("parse_noaa_csv does not blank out text columns", {
 
 test_that("daily, monthly and annual dates become Date", {
   expect_s3_class(parse_noaa_csv('"DATE"\n"2024-01-31"')$date, "Date")
-  expect_identical(parse_noaa_csv('"DATE"\n"2024-03"')$date, as.Date("2024-03-01"))
+  expect_identical(
+    parse_noaa_csv('"DATE"\n"2024-03"')$date,
+    as.Date("2024-03-01")
+  )
   expect_identical(parse_noaa_csv('"DATE"\n"2024"')$date, as.Date("2024-01-01"))
 })
 

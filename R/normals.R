@@ -82,37 +82,9 @@ noaa_normals <- function(station, period = "monthly", datatypes = NULL,
     annual  = "normals-annualseasonal-1991-2020"
   )
 
-  needs_window <- period %in% c("daily", "hourly")
-
-  if (needs_window) {
-    # 2020 is a leap year, so the default window includes 29 February.
-    start_date <- if (is.null(start_date)) {
-      "2020-01-01"
-    } else {
-      validate_date(start_date, "start_date")
-    }
-    end_date <- if (is.null(end_date)) {
-      "2020-12-31"
-    } else {
-      validate_date(end_date, "end_date")
-    }
-    validate_date_range(start_date, end_date)
-  } else {
-    if (!is.null(start_date) || !is.null(end_date)) {
-      cli::cli_warn(c(
-        paste(
-          "{.arg start_date} and {.arg end_date} are ignored for",
-          "{.val {period}} normals."
-        ),
-        "i" = paste(
-          "The {.val {period}} dataset covers the full year in one",
-          "response."
-        )
-      ))
-    }
-    start_date <- NULL
-    end_date   <- NULL
-  }
+  window <- normals_window(period, start_date, end_date)
+  start_date <- window$start_date
+  end_date <- window$end_date
 
   noaa_step("Fetching {period} climate normals")
   # Standard units: a metric request converts some normals and not others
@@ -139,4 +111,43 @@ noaa_normals <- function(station, period = "monthly", datatypes = NULL,
     rownames(df) <- NULL
   }
   df
+}
+
+
+#' Date window for a normals request
+#'
+#' Daily and hourly normals need a window and default to the whole of
+#' 2020 (a leap year, so 29 February is included). Monthly and annual
+#' normals take none, so any window given is dropped with a warning.
+#' @return A list with `start_date` and `end_date`.
+#' @noRd
+normals_window <- function(period, start_date, end_date) {
+  if (!period %in% c("daily", "hourly")) {
+    if (!is.null(start_date) || !is.null(end_date)) {
+      cli::cli_warn(c(
+        paste(
+          "{.arg start_date} and {.arg end_date} are ignored for",
+          "{.val {period}} normals."
+        ),
+        "i" = paste(
+          "The {.val {period}} dataset covers the full year in one",
+          "response."
+        )
+      ))
+    }
+    return(list(start_date = NULL, end_date = NULL))
+  }
+
+  start_date <- if (is.null(start_date)) {
+    "2020-01-01"
+  } else {
+    validate_date(start_date, "start_date")
+  }
+  end_date <- if (is.null(end_date)) {
+    "2020-12-31"
+  } else {
+    validate_date(end_date, "end_date")
+  }
+  validate_date_range(start_date, end_date)
+  list(start_date = start_date, end_date = end_date)
 }
