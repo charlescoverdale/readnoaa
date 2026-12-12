@@ -36,4 +36,8 @@ be removed in a future release.
 \item \code{list_datatypes()} is now \code{\link[=noaa_datatypes]{noaa_datatypes()}}.
 }
 }
+\examples{
+# Use the new names instead:
+noaa_datasets()
+}
 \keyword{internal}

@@ -12,6 +12,9 @@
 #'
 #' @param ... Arguments passed to the replacement function.
 #' @return The value of the replacement function.
+#' @examples
+#' # Use the new names instead:
+#' noaa_datasets()
 #' @name readnoaa-deprecated
 #' @keywords internal
 NULL
