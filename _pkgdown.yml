@@ -5,13 +5,23 @@ template:
 
 navbar:
   structure:
-    left:  [intro, reference, news]
+    left:  [intro, reference, articles, news]
     right: [search, github]
   components:
     github:
       icon: fa-github
       href: https://github.com/charlescoverdale/readnoaa
       aria-label: GitHub
+
+articles:
+  - title: "Get started"
+    navbar: ~
+    contents:
+      - readnoaa
+  - title: "Guides"
+    contents:
+      - finding-stations
+      - climate-normals
 
 reference:
   - title: "Weather Data"
