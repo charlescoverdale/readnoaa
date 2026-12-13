@@ -4,13 +4,13 @@ Lists NOAA CO-OPS stations, which are separate from the GHCN-Daily
 weather stations returned by
 [`noaa_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_stations.md)
 and use seven-digit IDs such as `"9414290"` (San Francisco). There are
-two kinds:
+three lists:
 
 ## Usage
 
 ``` r
 noaa_tide_stations(
-  type = c("waterlevels", "tidepredictions"),
+  type = c("waterlevels", "tidepredictions", "watertemp"),
   text = NULL,
   state = NULL,
   bbox = NULL,
@@ -27,7 +27,8 @@ noaa_tide_stations(
 
 - type:
 
-  Character. `"waterlevels"` (default) or `"tidepredictions"`.
+  Character. `"waterlevels"` (default), `"tidepredictions"` or
+  `"watertemp"`.
 
 - text:
 
@@ -92,8 +93,8 @@ A data frame with columns:
 
 - tidal:
 
-  Logical. (`"waterlevels"` only.) `FALSE` for Great Lakes gauges, which
-  have no astronomical tide.
+  Logical. (`"waterlevels"` and `"watertemp"` only.) `FALSE` for Great
+  Lakes gauges, which have no astronomical tide.
 
 - prediction_type:
 
@@ -122,13 +123,19 @@ A data frame with columns:
   stations derive theirs from a reference station by time and height
   offsets.
 
+- `"watertemp"`: around 240 stations with a water temperature sensor,
+  for
+  [`noaa_water_temperature()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_temperature.md).
+  Most are also tide gauges.
+
 The station list is downloaded once and cached for 30 days.
 
 ## See also
 
 Other tides:
 [`noaa_tides()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tides.md),
-[`noaa_water_level()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_level.md)
+[`noaa_water_level()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_level.md),
+[`noaa_water_temperature()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_temperature.md)
 
 ## Examples
 
@@ -142,57 +149,73 @@ try({
   # Prediction stations within 20 km of Sapelo Island, Georgia
   noaa_tide_stations("tidepredictions", lat = 31.42, lon = -81.29,
                      radius_km = 20)
+
+  # Water temperature sensors in Alaska
+  noaa_tide_stations("watertemp", state = "AK")
 })
 #> ℹ Fetching CO-OPS station list
-#> ✔ Fetching CO-OPS station list [440ms]
+#> ✔ Fetching CO-OPS station list [264ms]
 #> 
 #> ℹ Fetching CO-OPS station list
-#> ✔ Fetching CO-OPS station list [278ms]
+#> ✔ Fetching CO-OPS station list [193ms]
 #> 
-#>    station                                       name state latitude longitude
-#> 1  8675365         Old Tea Kettle Creek (Daymark 173)    GA 31.43170 -81.30670
-#> 2  8675622                   Old Tower, Sapelo Island    GA 31.39000 -81.28830
-#> 3  8675245                      Hudson Creek entrance    GA 31.44670 -81.34330
-#> 4  8675761            Rockdedundy River (Daymark 185)    GA 31.37386 -81.33394
-#> 5  8674975            Daymark #156, Head of Mud River    GA 31.48670 -81.32000
-#> 6  8674875 Creighton Narrows Entrance, Crescent River    GA 31.49830 -81.32500
-#> 7  TEC3491                     Wolf Island, south end  <NA> 31.33333 -81.31667
-#> 8  8674801                     Eagle Creek, Mud River    GA 31.51000 -81.27830
-#> 9  8674962        Blackbeard Creek, Blackbeard Island    GA 31.48830 -81.21000
-#> 10 8675843       Threemile Cut entrance, Darien River    GA 31.35670 -81.37670
-#> 11 8674623                  Dog Hammock, Sapelo River    GA 31.53170 -81.27000
-#> 12 TEC3497        Jones Creek entrance, Hampton River  <NA> 31.30000 -81.33333
-#> 13 8674638              Bellville Point, Sapelo River    GA 31.53170 -81.36000
-#> 14 8675779                       Darien, Darien River    GA 31.36830 -81.43500
-#> 15 TEC3463                          Blackbeard Island  <NA> 31.53333 -81.20000
-#> 16 8674512                  Pine Harbor, Sapelo River    GA 31.54830 -81.37170
-#> 17 8676329      Mackay River (ICWW), Buttermilk Sound    GA 31.28500 -81.38500
-#> 18 8674251       Barbour Island, Barbour Island River    GA 31.57830 -81.24000
-#> 19 TEC3457              Dallas Bluff, Julienton River  <NA> 31.58333 -81.31667
-#> 20 8676012      Champney Island, South Altamaha River    GA 31.33170 -81.46000
-#> 21 8674301          South Newport River (Daymark 135)    GA 31.57500 -81.19000
-#>    utc_offset prediction_type reference_station distance_km
-#> 1          -5     subordinate           8670870        2.05
-#> 2          -5     subordinate           8670870        3.34
-#> 3          -5     subordinate           8670870        5.86
-#> 4          -5        harmonic              <NA>        6.61
-#> 5          -5        harmonic              <NA>        7.94
-#> 6          -5     subordinate           8670870        9.32
-#> 7          -5     subordinate           8670870        9.96
-#> 8          -5     subordinate           8670870       10.07
-#> 9          -5     subordinate           8670870       10.74
-#> 10         -5     subordinate           8670870       10.83
-#> 11         -5     subordinate           8670870       12.56
-#> 12         -5     subordinate           8670870       13.96
-#> 13         -5     subordinate           8670870       14.08
-#> 14         -5     subordinate           8670870       14.92
-#> 15         -5     subordinate           8670870       15.22
-#> 16         -5     subordinate           8670870       16.23
-#> 17         -5     subordinate           8670870       17.51
-#> 18         -5     subordinate           8670870       18.23
-#> 19         -5     subordinate           8670870       18.34
-#> 20         -5     subordinate           8670870       18.89
-#> 21         -5        harmonic              <NA>       19.67
+#> ℹ Fetching CO-OPS station list
+#> ✔ Fetching CO-OPS station list [50ms]
+#> 
+#>    station                         name state latitude longitude utc_offset
+#> 1  9450460                    Ketchikan    AK 55.33194 -131.6261         -9
+#> 2  9451054               Port Alexander    AK 56.24670 -134.6470         -9
+#> 3  9451600                        Sitka    AK 57.05106 -135.3441         -9
+#> 4  9452210                       Juneau    AK 58.29880 -134.4106         -9
+#> 5  9452400         Skagway, Taiya Inlet    AK 59.45080 -135.3280         -9
+#> 6  9452534   BARTLETT COVE, GLACIER BAY    AK 58.45670 -135.8830         -9
+#> 7  9452634                   Elfin Cove    AK 58.19472 -136.3469         -9
+#> 8  9453220         Yakutat, Yakutat Bay    AK 59.54850 -139.7334         -9
+#> 9  9454050                      Cordova    AK 60.55830 -145.7530         -9
+#> 10 9454240                       Valdez    AK 61.12500 -146.3620         -9
+#> 11 9455500                     Seldovia    AK 59.44050 -151.7199         -9
+#> 12 9455760                      Nikiski    AK 60.68330 -151.3980         -9
+#> 13 9455920                    Anchorage    AK 61.23750 -149.8904         -9
+#> 14 9457292                Kodiak Island    AK 57.73170 -152.5120         -9
+#> 15 9457804                       Alitak    AK 56.89739 -154.2480         -9
+#> 16 9459450                   Sand Point    AK 55.33172 -160.5043         -9
+#> 17 9459881                    King Cove    AK 55.05989 -162.3261         -9
+#> 18 9461380                  Adak Island    AK 51.86064 -176.6376        -10
+#> 19 9461710                         Atka    AK 52.23195 -174.1725        -10
+#> 20 9462620                     Unalaska    AK 53.87920 -166.5403         -9
+#> 21 9463502                  Port Moller    AK 55.98583 -160.5736         -9
+#> 22 9464212 Village Cove, St Paul Island    AK 57.12530 -170.2852         -9
+#> 23 9468333                   Unalakleet    AK 63.87500 -160.7880         -9
+#> 24 9468756           Nome, Norton Sound    AK 64.49461 -165.4396         -9
+#> 25 9491094                 Red Dog Dock    AK 67.57581 -164.0644         -9
+#> 26 9497645                  Prudhoe Bay    AK 70.41139 -148.5317         -9
+#>    tidal
+#> 1   TRUE
+#> 2   TRUE
+#> 3   TRUE
+#> 4   TRUE
+#> 5   TRUE
+#> 6   TRUE
+#> 7   TRUE
+#> 8   TRUE
+#> 9   TRUE
+#> 10  TRUE
+#> 11  TRUE
+#> 12  TRUE
+#> 13  TRUE
+#> 14  TRUE
+#> 15  TRUE
+#> 16  TRUE
+#> 17  TRUE
+#> 18  TRUE
+#> 19  TRUE
+#> 20  TRUE
+#> 21  TRUE
+#> 22  TRUE
+#> 23  TRUE
+#> 24  TRUE
+#> 25  TRUE
+#> 26  TRUE
 options(op)
 # }
 ```

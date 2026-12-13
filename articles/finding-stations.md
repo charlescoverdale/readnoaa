@@ -34,7 +34,7 @@ To filter to only active stations, add `element` and `active_since`:
 syd_active <- noaa_nearby(-33.87, 151.21, radius_km = 30,
                           datatypes = "TMAX", active_since = 2025)
 #> ℹ Searching for nearby stations
-#> ✔ Searching for nearby stations [280ms]
+#> ✔ Searching for nearby stations [327ms]
 #> 
 #> ℹ Downloading the GHCN-Daily element inventory (~36 MB, cached after first use).
 syd_active[1:5, c("station", "name", "distance_km")]
@@ -52,7 +52,7 @@ syd_active[1:5, c("station", "name", "distance_km")]
 
 noaa_stations(text = "Tokyo")[, c("station", "name", "latitude", "longitude")]
 #> ℹ Searching for stations
-#> ✔ Searching for stations [176ms]
+#> ✔ Searching for stations [259ms]
 #> 
 #>       station  name latitude longitude
 #> 1 JA000047662 TOKYO   35.683  139.7670
@@ -128,7 +128,7 @@ fetch and plot it:
 berlin <- noaa_nearby(52.52, 13.40, radius_km = 30,
                       datatypes = "TMAX", active_since = 2024)
 #> ℹ Searching for nearby stations
-#> ✔ Searching for nearby stations [138ms]
+#> ✔ Searching for nearby stations [171ms]
 #> 
 station_id <- berlin$station[1]
 station_id
@@ -148,7 +148,7 @@ noaa_coverage(station_id, datatypes = c("TMAX", "TMIN"))
 temps <- noaa_daily(station_id, "2024-01-01", "2024-12-31",
                     datatypes = c("TMAX", "TMIN"))
 #> ℹ Fetching daily summaries
-#> ✔ Fetching daily summaries [412ms]
+#> ✔ Fetching daily summaries [157ms]
 #> 
 temps$tavg <- (temps$tmax + temps$tmin) / 2
 

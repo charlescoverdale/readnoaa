@@ -46,7 +46,7 @@ library(ggplot2)
 nyc <- noaa_daily("USW00094728", "2024-01-01", "2024-12-31",
                   datatypes = c("TMAX", "TMIN", "PRCP"))
 #> ℹ Fetching daily summaries
-#> ✔ Fetching daily summaries [535ms]
+#> ✔ Fetching daily summaries [294ms]
 #> 
 head(nyc)
 #>       station                        name       date prcp tmax tmin
@@ -119,7 +119,7 @@ cities <- noaa_monthly(
   datatypes = "TAVG"
 )
 #> ℹ Fetching monthly summaries
-#> ✔ Fetching monthly summaries [123ms]
+#> ✔ Fetching monthly summaries [64ms]
 #> 
 
 city_labels <- c(
@@ -185,7 +185,7 @@ baseline for comparing current weather to “normal”:
 nrm <- noaa_normals("USW00094728", "monthly",
                     datatypes = c("MLY-TAVG-NORMAL", "MLY-PRCP-NORMAL"))
 #> ℹ Fetching monthly climate normals
-#> ✔ Fetching monthly climate normals [278ms]
+#> ✔ Fetching monthly climate normals [93ms]
 #> 
 nrm[, c("station", "month", "mly_tavg_normal", "mly_prcp_normal")]
 #>        station month mly_tavg_normal mly_prcp_normal

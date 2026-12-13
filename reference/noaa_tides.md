@@ -106,7 +106,8 @@ is safe across daylight saving changes.
 
 Other tides:
 [`noaa_tide_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.md),
-[`noaa_water_level()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_level.md)
+[`noaa_water_level()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_level.md),
+[`noaa_water_temperature()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_temperature.md)
 
 ## Examples
 
@@ -122,10 +123,10 @@ try({
              tz = "America/Los_Angeles")
 })
 #> ℹ Fetching tide predictions for station 9414290
-#> ✔ Fetching tide predictions for station 9414290 [119ms]
+#> ✔ Fetching tide predictions for station 9414290 [32ms]
 #> 
 #> ℹ Fetching tide predictions for station 9414290
-#> ✔ Fetching tide predictions for station 9414290 [94ms]
+#> ✔ Fetching tide predictions for station 9414290 [52ms]
 #> 
 #>    station            datetime prediction
 #> 1  9414290 2025-12-31 16:00:00     -0.227

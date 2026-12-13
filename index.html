@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Access NOAA Climate and Weather Data">
-<meta name="description" content="Provides clean, tidy access to climate and weather data from the National Oceanic and Atmospheric Administration (NOAA) via the National Centers for Environmental Information (NCEI) Data Service API &lt;https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation&gt;. Covers daily weather observations, monthly and annual summaries, and 30-year climate normals from over 100,000 stations across 180 countries, plus tide predictions and observed water levels from the NOAA CO-OPS API &lt;https://api.tidesandcurrents.noaa.gov/api/prod/&gt;. No API key is required. Dedicated functions handle the most common datasets, while a generic fetcher provides access to all NCEI datasets. Station discovery functions help users find stations by location or name. Data is downloaded on first use and cached locally for subsequent calls. This package is not endorsed or certified by NOAA.">
-<meta property="og:description" content="Provides clean, tidy access to climate and weather data from the National Oceanic and Atmospheric Administration (NOAA) via the National Centers for Environmental Information (NCEI) Data Service API &lt;https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation&gt;. Covers daily weather observations, monthly and annual summaries, and 30-year climate normals from over 100,000 stations across 180 countries, plus tide predictions and observed water levels from the NOAA CO-OPS API &lt;https://api.tidesandcurrents.noaa.gov/api/prod/&gt;. No API key is required. Dedicated functions handle the most common datasets, while a generic fetcher provides access to all NCEI datasets. Station discovery functions help users find stations by location or name. Data is downloaded on first use and cached locally for subsequent calls. This package is not endorsed or certified by NOAA.">
+<meta name="description" content="Provides clean, tidy access to climate and weather data from the National Oceanic and Atmospheric Administration (NOAA) via the National Centers for Environmental Information (NCEI) Data Service API &lt;https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation&gt;. Covers daily weather observations, monthly and annual summaries, and 30-year climate normals from over 100,000 stations across 180 countries, plus tide predictions, observed water levels and water temperature from the NOAA CO-OPS API &lt;https://api.tidesandcurrents.noaa.gov/api/prod/&gt;. No API key is required. Dedicated functions handle the most common datasets, while a generic fetcher provides access to all NCEI datasets. Station discovery functions help users find stations by location or name. Data is downloaded on first use and cached locally for subsequent calls. This package is not endorsed or certified by NOAA.">
+<meta property="og:description" content="Provides clean, tidy access to climate and weather data from the National Oceanic and Atmospheric Administration (NOAA) via the National Centers for Environmental Information (NCEI) Data Service API &lt;https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation&gt;. Covers daily weather observations, monthly and annual summaries, and 30-year climate normals from over 100,000 stations across 180 countries, plus tide predictions, observed water levels and water temperature from the NOAA CO-OPS API &lt;https://api.tidesandcurrents.noaa.gov/api/prod/&gt;. No API key is required. Dedicated functions handle the most common datasets, while a generic fetcher provides access to all NCEI datasets. Station discovery functions help users find stations by location or name. Data is downloaded on first use and cached locally for subsequent calls. This package is not endorsed or certified by NOAA.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -224,8 +224,15 @@
 <span><span class="co">#&gt; ...</span></span>
 <span></span>
 <span><span class="co"># Hourly observed water level at San Francisco</span></span>
-<span><span class="fu"><a href="reference/noaa_water_level.html">noaa_water_level</a></span><span class="op">(</span><span class="st">"9414290"</span>, <span class="st">"2025-01-01"</span>, <span class="st">"2025-01-31"</span><span class="op">)</span></span></code></pre></div>
-<p>Tide stations use their own seven-digit IDs: find them with <code><a href="reference/noaa_tide_stations.html">noaa_tide_stations()</a></code>. See the “Tides and water levels” vignette.</p>
+<span><span class="fu"><a href="reference/noaa_water_level.html">noaa_water_level</a></span><span class="op">(</span><span class="st">"9414290"</span>, <span class="st">"2025-01-01"</span>, <span class="st">"2025-01-31"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Hourly water temperature at Valdez, Alaska</span></span>
+<span><span class="fu"><a href="reference/noaa_water_temperature.html">noaa_water_temperature</a></span><span class="op">(</span><span class="st">"9454240"</span>, <span class="st">"2025-08-01"</span>, <span class="st">"2025-08-31"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   station            datetime water_temperature x n r</span></span>
+<span><span class="co">#&gt; 1 9454240 2025-08-01 00:00:00              13.4 0 0 0</span></span>
+<span><span class="co">#&gt; 2 9454240 2025-08-01 01:00:00              13.4 0 0 0</span></span>
+<span><span class="co">#&gt; ...</span></span></code></pre></div>
+<p>Tide stations use their own seven-digit IDs: find them with <code><a href="reference/noaa_tide_stations.html">noaa_tide_stations()</a></code> (water temperature sensors with <code>type = "watertemp"</code>). See the “Tides and water levels” vignette.</p>
 </div>
 <div class="section level3">
 <h3 id="hourly-data-with-the-generic-fetcher">Hourly data with the generic fetcher<a class="anchor" aria-label="anchor" href="#hourly-data-with-the-generic-fetcher"></a>
@@ -499,6 +506,10 @@
 <tr>
 <td><code><a href="reference/noaa_water_level.html">noaa_water_level()</a></code></td>
 <td>Observed water level from tide gauges</td>
+</tr>
+<tr>
+<td><code><a href="reference/noaa_water_temperature.html">noaa_water_temperature()</a></code></td>
+<td>Water temperature from coastal sensors</td>
 </tr>
 <tr>
 <td><code><a href="reference/noaa_tide_stations.html">noaa_tide_stations()</a></code></td>

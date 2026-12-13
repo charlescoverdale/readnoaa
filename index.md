@@ -218,11 +218,19 @@ noaa_tides("8670870", "2027-01-01", "2027-01-02", tz = "America/New_York")
 
 # Hourly observed water level at San Francisco
 noaa_water_level("9414290", "2025-01-01", "2025-01-31")
+
+# Hourly water temperature at Valdez, Alaska
+noaa_water_temperature("9454240", "2025-08-01", "2025-08-31")
+#>   station            datetime water_temperature x n r
+#> 1 9454240 2025-08-01 00:00:00              13.4 0 0 0
+#> 2 9454240 2025-08-01 01:00:00              13.4 0 0 0
+#> ...
 ```
 
 Tide stations use their own seven-digit IDs: find them with
-[`noaa_tide_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.md).
-See the “Tides and water levels” vignette.
+[`noaa_tide_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.md)
+(water temperature sensors with `type = "watertemp"`). See the “Tides
+and water levels” vignette.
 
 ### Hourly data with the generic fetcher
 
@@ -404,6 +412,7 @@ each observation, use `include_location = TRUE`.
 | [`noaa_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datatypes.md) | Data types a station records |
 | [`noaa_tides()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tides.md) | Tide predictions: high/low, hourly or six-minute |
 | [`noaa_water_level()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_level.md) | Observed water level from tide gauges |
+| [`noaa_water_temperature()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_temperature.md) | Water temperature from coastal sensors |
 | [`noaa_tide_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.md) | Find tide and water-level stations |
 | [`noaa_cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_cache_info.md) | Inspect the local cache |
 | [`noaa_clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_clear_cache.md) | Clear the local cache |

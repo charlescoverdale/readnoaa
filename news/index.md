@@ -20,6 +20,13 @@
   cached. A new vignette, “Tides and water levels”, walks through spring
   tides, storm surge and sea-level trends.
 
+- [`noaa_water_temperature()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_temperature.md)
+  returns hourly or six-minute water temperature from the CO-OPS
+  sensors, most of them on tide gauges, with NOAA’s quality flags and
+  gaps as `NA`. Find the roughly 240 sensors with
+  `noaa_tide_stations(type = "watertemp")`. Until now readnoaa had no
+  water temperature at all: GHCN-Daily records air temperature on land.
+
 ### Renamed functions
 
 - Four exports gain the `noaa_` prefix so that every function in the

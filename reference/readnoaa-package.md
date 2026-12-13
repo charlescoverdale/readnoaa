@@ -7,8 +7,9 @@ API
 <https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation>.
 Covers daily weather observations, monthly and annual summaries, and
 30-year climate normals from over 100,000 stations across 180 countries,
-plus tide predictions and observed water levels from the 'NOAA' 'CO-OPS'
-API <https://api.tidesandcurrents.noaa.gov/api/prod/>. No API key is
+plus tide predictions, observed water levels and water temperature from
+the 'NOAA' 'CO-OPS' API
+<https://api.tidesandcurrents.noaa.gov/api/prod/>. No API key is
 required. Dedicated functions handle the most common datasets, while a
 generic fetcher provides access to all 'NCEI' datasets. Station
 discovery functions help users find stations by location or name. Data

@@ -15,12 +15,15 @@ Fetch weather and climate observations
 
 ## Tides and Water Levels
 
-Tide predictions and gauge observations from NOAA CO-OPS
+Tide predictions, gauge observations and water temperature from NOAA
+CO-OPS
 
 - [`noaa_tides()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tides.md)
   : Tide predictions
 - [`noaa_water_level()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_level.md)
   : Observed water levels
+- [`noaa_water_temperature()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_temperature.md)
+  : Water temperature
 - [`noaa_tide_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.md)
   : Tide and water-level stations
 
