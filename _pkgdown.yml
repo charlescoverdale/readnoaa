@@ -34,10 +34,11 @@ reference:
       - noaa_normals
 
   - title: "Tides and Water Levels"
-    desc: "Tide predictions and gauge observations from NOAA CO-OPS"
+    desc: "Tide predictions, gauge observations and water temperature from NOAA CO-OPS"
     contents:
       - noaa_tides
       - noaa_water_level
+      - noaa_water_temperature
       - noaa_tide_stations
 
   - title: "Station Discovery"

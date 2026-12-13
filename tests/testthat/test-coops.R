@@ -13,7 +13,8 @@ coops_router <- function(req) {
     predictions   = "coops_hilo.csv",
     water_level   = "coops_water_level.csv",
     hourly_height = "coops_hourly.csv",
-    monthly_mean  = "coops_monthly.csv"
+    monthly_mean  = "coops_monthly.csv",
+    water_temperature = "coops_water_temperature.csv"
   )
   mock_response(fixture_text(file))
 }
@@ -119,6 +120,48 @@ test_that("noaa_water_level parses 6-minute, hourly and monthly products", {
   expect_identical(attr(mo, "datum"), "MSL")
 })
 
+test_that("noaa_water_temperature parses readings, gaps and flags", {
+  seen <- new.env()
+  local_coops_mock(function(req) {
+    seen$query <- httr2::url_parse(req$url)$query
+    coops_router(req)
+  })
+  df <- noaa_water_temperature("9454240", "2025-11-12", "2025-11-12")
+
+  expect_named(df, c("station", "datetime", "water_temperature", "x", "n",
+                     "r"))
+  expect_identical(df$datetime[1], as.POSIXct("2025-11-12 00:00", tz = "UTC"))
+  expect_identical(df$water_temperature, c(5.4, 5.3, NA, 5.1))
+  expect_identical(df$x, c(0, 0, 1, 0))
+  expect_identical(attr(df, "units"), "metric")
+  expect_null(attr(df, "datum"))
+
+  # No datum is sent; hourly asks for interval = h, six-minute for none.
+  expect_null(seen$query$datum)
+  expect_identical(seen$query$product, "water_temperature")
+  expect_identical(seen$query$interval, "h")
+  noaa_water_temperature("9454240", "2025-11-12", "2025-11-12",
+                         interval = "6", units = "standard")
+  expect_null(seen$query$interval)
+  expect_identical(seen$query$units, "english")
+})
+
+test_that("water temperature is chunked to 31 days at six minutes", {
+  n <- new.env()
+  n$calls <- 0L
+  local_coops_mock(function(req) {
+    n$calls <- n$calls + 1L
+    coops_router(req)
+  })
+  noaa_water_temperature("9454240", "2025-01-01", "2025-03-15",
+                         interval = "6", cache = FALSE)
+  expect_identical(n$calls, 3L)
+  n$calls <- 0L
+  noaa_water_temperature("9454240", "2024-01-01", "2024-12-31",
+                         cache = FALSE)
+  expect_identical(n$calls, 2L)
+})
+
 test_that("standard units are sent to CO-OPS as english", {
   seen <- new.env()
   local_coops_mock(function(req) {
@@ -209,6 +252,14 @@ test_that("noaa_tide_stations reads and filters the station list", {
   expect_identical(tp$reference_station, c("8670870", NA))
 })
 
+test_that("noaa_tide_stations lists water temperature sensors", {
+  local_coops_mock()
+  wt <- noaa_tide_stations("watertemp", state = "AK")
+  expect_identical(wt$station, c("9454050", "9454240"))
+  expect_identical(wt$name, c("Cordova", "Valdez"))
+  expect_true(all(wt$tidal))
+})
+
 test_that("predictions are cached and served without a second request", {
   counter <- new.env()
   counter$n <- 0L
@@ -270,6 +321,18 @@ test_that("live: San Francisco 6-minute water level spans chunks", {
                          interval = "6")
   expect_identical(nrow(df), 37L * 240L)
   expect_false(anyDuplicated(df$datetime) > 0)
+})
+
+test_that("live: Valdez hourly water temperature spans a year boundary", {
+  skip_on_cran()
+  skip_if_offline()
+  withr::local_options(readnoaa.cache_dir = tempfile(), readnoaa.quiet = TRUE)
+
+  df <- noaa_water_temperature("9454240", "2024-12-20", "2025-01-10")
+  expect_identical(nrow(df), 22L * 24L)
+  expect_false(anyDuplicated(df$datetime) > 0)
+  expect_true(all(df$water_temperature > -3 & df$water_temperature < 20,
+                  na.rm = TRUE))
 })
 
 test_that("live: Charleston gauge is in the station list", {

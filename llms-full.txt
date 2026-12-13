@@ -600,13 +600,13 @@ options(op)
 
 **Tide and water-level stations**
 
-Lists NOAA CO-OPS stations, which are separate from the GHCN-Daily weather stations returned by `noaa_stations()` and use seven-digit IDs such as `"9414290"` (San Francisco). There are two kinds:
+Lists NOAA CO-OPS stations, which are separate from the GHCN-Daily weather stations returned by `noaa_stations()` and use seven-digit IDs such as `"9414290"` (San Francisco). There are three lists:
 
 **Usage**
 
 ```r
 noaa_tide_stations(
-  type = c("waterlevels", "tidepredictions"),
+  type = c("waterlevels", "tidepredictions", "watertemp"),
   text = NULL,
   state = NULL,
   bbox = NULL,
@@ -621,7 +621,7 @@ noaa_tide_stations(
 
 **Arguments**
 
-- `type`: Character. `"waterlevels"` (default) or `"tidepredictions"`.
+- `type`: Character. `"waterlevels"` (default), `"tidepredictions"` or `"watertemp"`.
 - `text`: Optional character string to search station names (case-insensitive, matched literally).
 - `state`: Optional character vector of two-letter state or territory codes, e.g. `c("CA", "OR")`.
 - `bbox`: Optional numeric vector of length 4 defining a bounding box: `c(south_lat, west_lon, north_lat, east_lon)`.
@@ -640,7 +640,7 @@ A data frame with columns:
 - `state`: Character. State or territory code, where given.
 - `latitude, longitude`: Numeric. Decimal degrees.
 - `utc_offset`: Numeric. Offset of local standard time from UTC, in hours.
-- `tidal`: Logical. (`"waterlevels"` only.) `FALSE` for Great Lakes gauges, which have no astronomical tide.
+- `tidal`: Logical. (`"waterlevels"` and `"watertemp"` only.) `FALSE` for Great Lakes gauges, which have no astronomical tide.
 - `prediction_type`: Character. (`"tidepredictions"` only.) `"harmonic"` or `"subordinate"`.
 - `reference_station`: Character. (`"tidepredictions"` only.) The harmonic station a subordinate station is derived from.
 - `distance_km`: Numeric. Only when `lat` and `lon` are given.
@@ -656,6 +656,9 @@ try({
   # Prediction stations within 20 km of Sapelo Island, Georgia
   noaa_tide_stations("tidepredictions", lat = 31.42, lon = -81.29,
                      radius_km = 20)
+
+  # Water temperature sensors in Alaska
+  noaa_tide_stations("watertemp", state = "AK")
 })
 options(op)
 ```
@@ -779,6 +782,66 @@ try({
   # Monthly mean sea level since 2000
   noaa_water_level("9414290", "2000-01-01", "2024-12-31",
                    interval = "monthly", datum = "MSL")
+})
+options(op)
+```
+
+---
+
+## `noaa_water_temperature()`
+
+**Water temperature**
+
+Returns water temperature measured at a NOAA CO-OPS station. Most sensors sit on tide gauges, near the surface at a pier or dock, so the readings describe nearshore water rather than the open ocean. Find stations with `noaa_tide_stations()` and `type = "watertemp"`.
+
+**Usage**
+
+```r
+noaa_water_temperature(
+  station,
+  start_date,
+  end_date,
+  interval = c("h", "6"),
+  units = "metric",
+  tz = "UTC",
+  cache = TRUE,
+  refresh = FALSE
+)
+```
+
+**Arguments**
+
+- `station`: Character. A seven-digit CO-OPS station ID (see `noaa_tide_stations()` with `type = "watertemp"`).
+- `start_date, end_date`: Character. Start and end dates in `"YYYY-MM-DD"` format, inclusive.
+- `interval`: Character. `"h"` (default) for hourly values or `"6"` for every six minutes.
+- `units`: Character. `"metric"` (default, degrees Celsius) or `"standard"` (degrees Fahrenheit).
+- `tz`: Character. Time zone for the `datetime` column, as an Olson name such as `"America/New_York"`. Default `"UTC"`.
+- `cache`: Logical. Cache results locally (default `TRUE`). Cached copies expire after 30 days (option `readnoaa.cache_days`).
+- `refresh`: Logical. Ignore any cached copy and refetch (default `FALSE`).
+
+**Returns**
+
+A data frame with columns:
+
+- `station`: Character. Station identifier.
+- `datetime`: POSIXct. Time of the observation.
+- `water_temperature`: Numeric. Water temperature.
+- `x, n, r`: Numeric. NOAA's data flags: 1 if the value exceeded the sensor's maximum (`x`) or minimum (`n`) limit, or its rate-of-change tolerance (`r`), otherwise 0.
+
+The `units` are stored as an attribute.
+
+**Example**
+
+```r
+op <- options(readnoaa.cache_dir = tempdir())
+try({
+  # Hourly water temperature at Valdez, Alaska, for January 2025
+  noaa_water_temperature("9454240", "2025-01-01", "2025-01-31")
+
+  # Six-minute readings in Fahrenheit, shown in local time
+  noaa_water_temperature("9413450", "2025-07-01", "2025-07-02",
+                         interval = "6", units = "standard",
+                         tz = "America/Los_Angeles")
 })
 options(op)
 ```

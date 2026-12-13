@@ -5,7 +5,7 @@
 \title{Tide and water-level stations}
 \usage{
 noaa_tide_stations(
-  type = c("waterlevels", "tidepredictions"),
+  type = c("waterlevels", "tidepredictions", "watertemp"),
   text = NULL,
   state = NULL,
   bbox = NULL,
@@ -18,7 +18,8 @@ noaa_tide_stations(
 )
 }
 \arguments{
-\item{type}{Character. \code{"waterlevels"} (default) or \code{"tidepredictions"}.}
+\item{type}{Character. \code{"waterlevels"} (default), \code{"tidepredictions"}
+or \code{"watertemp"}.}
 
 \item{text}{Optional character string to search station names
 (case-insensitive, matched literally).}
@@ -53,8 +54,8 @@ A data frame with columns:
 \item{latitude, longitude}{Numeric. Decimal degrees.}
 \item{utc_offset}{Numeric. Offset of local standard time from UTC,
 in hours.}
-\item{tidal}{Logical. (\code{"waterlevels"} only.) \code{FALSE} for Great Lakes
-gauges, which have no astronomical tide.}
+\item{tidal}{Logical. (\code{"waterlevels"} and \code{"watertemp"} only.)
+\code{FALSE} for Great Lakes gauges, which have no astronomical tide.}
 \item{prediction_type}{Character. (\code{"tidepredictions"} only.)
 \code{"harmonic"} or \code{"subordinate"}.}
 \item{reference_station}{Character. (\code{"tidepredictions"} only.) The
@@ -65,7 +66,7 @@ harmonic station a subordinate station is derived from.}
 \description{
 Lists NOAA CO-OPS stations, which are separate from the GHCN-Daily
 weather stations returned by \code{\link[=noaa_stations]{noaa_stations()}} and use seven-digit IDs
-such as \code{"9414290"} (San Francisco). There are two kinds:
+such as \code{"9414290"} (San Francisco). There are three lists:
 }
 \details{
 \itemize{
@@ -75,6 +76,8 @@ water levels from \code{\link[=noaa_water_level]{noaa_water_level()}}.
 predictions from \code{\link[=noaa_tides]{noaa_tides()}}. Harmonic (reference) stations have
 their own predictions; subordinate stations derive theirs from a
 reference station by time and height offsets.
+\item \code{"watertemp"}: around 240 stations with a water temperature sensor,
+for \code{\link[=noaa_water_temperature]{noaa_water_temperature()}}. Most are also tide gauges.
 }
 
 The station list is downloaded once and cached for 30 days.
@@ -89,6 +92,9 @@ try({
   # Prediction stations within 20 km of Sapelo Island, Georgia
   noaa_tide_stations("tidepredictions", lat = 31.42, lon = -81.29,
                      radius_km = 20)
+
+  # Water temperature sensors in Alaska
+  noaa_tide_stations("watertemp", state = "AK")
 })
 options(op)
 }
@@ -96,6 +102,7 @@ options(op)
 \seealso{
 Other tides:
 \code{\link[=noaa_tides]{noaa_tides()}},
-\code{\link[=noaa_water_level]{noaa_water_level()}}
+\code{\link[=noaa_water_level]{noaa_water_level()}},
+\code{\link[=noaa_water_temperature]{noaa_water_temperature()}}
 }
 \concept{tides}

@@ -99,6 +99,7 @@ options(op)
 \seealso{
 Other tides:
 \code{\link[=noaa_tide_stations]{noaa_tide_stations()}},
-\code{\link[=noaa_tides]{noaa_tides()}}
+\code{\link[=noaa_tides]{noaa_tides()}},
+\code{\link[=noaa_water_temperature]{noaa_water_temperature()}}
 }
 \concept{tides}

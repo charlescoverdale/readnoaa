@@ -13,7 +13,7 @@ coops_meta_url <- "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi"
 #'
 #' Lists NOAA CO-OPS stations, which are separate from the GHCN-Daily
 #' weather stations returned by [noaa_stations()] and use seven-digit IDs
-#' such as `"9414290"` (San Francisco). There are two kinds:
+#' such as `"9414290"` (San Francisco). There are three lists:
 #'
 #' * `"waterlevels"`: around 300 stations with a tide gauge, for observed
 #'   water levels from [noaa_water_level()].
@@ -21,10 +21,13 @@ coops_meta_url <- "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi"
 #'   predictions from [noaa_tides()]. Harmonic (reference) stations have
 #'   their own predictions; subordinate stations derive theirs from a
 #'   reference station by time and height offsets.
+#' * `"watertemp"`: around 240 stations with a water temperature sensor,
+#'   for [noaa_water_temperature()]. Most are also tide gauges.
 #'
 #' The station list is downloaded once and cached for 30 days.
 #'
-#' @param type Character. `"waterlevels"` (default) or `"tidepredictions"`.
+#' @param type Character. `"waterlevels"` (default), `"tidepredictions"`
+#'   or `"watertemp"`.
 #' @param text Optional character string to search station names
 #'   (case-insensitive, matched literally).
 #' @param state Optional character vector of two-letter state or territory
@@ -45,8 +48,8 @@ coops_meta_url <- "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi"
 #'   \item{latitude, longitude}{Numeric. Decimal degrees.}
 #'   \item{utc_offset}{Numeric. Offset of local standard time from UTC,
 #'     in hours.}
-#'   \item{tidal}{Logical. (`"waterlevels"` only.) `FALSE` for Great Lakes
-#'     gauges, which have no astronomical tide.}
+#'   \item{tidal}{Logical. (`"waterlevels"` and `"watertemp"` only.)
+#'     `FALSE` for Great Lakes gauges, which have no astronomical tide.}
 #'   \item{prediction_type}{Character. (`"tidepredictions"` only.)
 #'     `"harmonic"` or `"subordinate"`.}
 #'   \item{reference_station}{Character. (`"tidepredictions"` only.) The
@@ -66,10 +69,14 @@ coops_meta_url <- "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi"
 #'   # Prediction stations within 20 km of Sapelo Island, Georgia
 #'   noaa_tide_stations("tidepredictions", lat = 31.42, lon = -81.29,
 #'                      radius_km = 20)
+#'
+#'   # Water temperature sensors in Alaska
+#'   noaa_tide_stations("watertemp", state = "AK")
 #' })
 #' options(op)
 #' }
-noaa_tide_stations <- function(type = c("waterlevels", "tidepredictions"),
+noaa_tide_stations <- function(type = c("waterlevels", "tidepredictions",
+                                        "watertemp"),
                                text = NULL, state = NULL, bbox = NULL,
                                lat = NULL, lon = NULL, radius_km = 50,
                                limit = Inf, cache = TRUE, refresh = FALSE) {
@@ -274,6 +281,75 @@ noaa_water_level <- function(station, start_date, end_date,
 }
 
 
+#' Water temperature
+#'
+#' Returns water temperature measured at a NOAA CO-OPS station. Most
+#' sensors sit on tide gauges, near the surface at a pier or dock, so the
+#' readings describe nearshore water rather than the open ocean. Find
+#' stations with [noaa_tide_stations()] and `type = "watertemp"`.
+#'
+#' These are the only water temperature data in readnoaa: the GHCN-Daily
+#' network behind [noaa_daily()] records air temperature on land.
+#'
+#' Requests longer than NOAA's per-request limit (31 days for 6-minute
+#' data, one year for hourly) are split automatically. The data are not
+#' quality-controlled to the standard of verified water levels, so check
+#' the flag columns. Missing readings are returned as `NA`. Responses whose
+#' window ends in the last 60 days are never cached.
+#'
+#' @inheritParams noaa_water_level
+#' @param station Character. A seven-digit CO-OPS station ID (see
+#'   [noaa_tide_stations()] with `type = "watertemp"`).
+#' @param interval Character. `"h"` (default) for hourly values or `"6"`
+#'   for every six minutes.
+#' @param units Character. `"metric"` (default, degrees Celsius) or
+#'   `"standard"` (degrees Fahrenheit).
+#'
+#' @return A data frame with columns:
+#' \describe{
+#'   \item{station}{Character. Station identifier.}
+#'   \item{datetime}{POSIXct. Time of the observation.}
+#'   \item{water_temperature}{Numeric. Water temperature.}
+#'   \item{x, n, r}{Numeric. NOAA's data flags: 1 if the value exceeded the
+#'     sensor's maximum (`x`) or minimum (`n`) limit, or its rate-of-change
+#'     tolerance (`r`), otherwise 0.}
+#' }
+#' The `units` are stored as an attribute.
+#'
+#' @family tides
+#' @export
+#' @examples
+#' \donttest{
+#' op <- options(readnoaa.cache_dir = tempdir())
+#' try({
+#'   # Hourly water temperature at Valdez, Alaska, for January 2025
+#'   noaa_water_temperature("9454240", "2025-01-01", "2025-01-31")
+#'
+#'   # Six-minute readings in Fahrenheit, shown in local time
+#'   noaa_water_temperature("9413450", "2025-07-01", "2025-07-02",
+#'                          interval = "6", units = "standard",
+#'                          tz = "America/Los_Angeles")
+#' })
+#' options(op)
+#' }
+noaa_water_temperature <- function(station, start_date, end_date,
+                                   interval = c("h", "6"),
+                                   units = "metric", tz = "UTC",
+                                   cache = TRUE, refresh = FALSE) {
+  interval <- match.arg(interval)
+  params <- list(product = "water_temperature")
+  if (interval == "h") params$interval <- "h"
+
+  df <- coops_fetch_range(
+    station, start_date, end_date, params, units,
+    max_days = if (interval == "h") 365L else 31L, settled = FALSE,
+    label = "water temperature", cache = cache, refresh = refresh
+  )
+
+  coops_finish(df, tz, datum = NULL, units = units)
+}
+
+
 # ---- internals ---------------------------------------------------------------
 
 #' Validate a CO-OPS station ID
@@ -324,11 +400,15 @@ coops_fetch_range <- function(station, start_date, end_date, params, units,
   start_date <- validate_date(start_date, "start_date")
   end_date   <- validate_date(end_date, "end_date")
   validate_date_range(start_date, end_date)
-  if (!is.character(params$datum) || length(params$datum) != 1L ||
-      !nzchar(params$datum)) {
-    cli::cli_abort("{.arg datum} must be a single string, such as {.val MLLW}.")
+  if ("datum" %in% names(params)) {
+    if (!is.character(params$datum) || length(params$datum) != 1L ||
+        !nzchar(params$datum)) {
+      cli::cli_abort(
+        "{.arg datum} must be a single string, such as {.val MLLW}."
+      )
+    }
+    params$datum <- toupper(params$datum)
   }
-  params$datum <- toupper(params$datum)
   units_api <- coops_units(units)
 
   chunks <- coops_chunks(as.Date(start_date), as.Date(end_date), max_days)
@@ -591,6 +671,7 @@ parse_coops_csv <- function(csv_text, station) {
 
 
 #' Order, set the display time zone, and attach datum and units
+#' @param datum Character, or `NULL` for products with no vertical datum.
 #' @noRd
 coops_finish <- function(df, tz, datum, units) {
   time_col <- if ("datetime" %in% names(df)) "datetime" else "date"
@@ -609,7 +690,7 @@ coops_finish <- function(df, tz, datum, units) {
     attr(df$datetime, "tzone") <- tz
   }
 
-  attr(df, "datum") <- toupper(datum)
+  if (!is.null(datum)) attr(df, "datum") <- toupper(datum)
   attr(df, "units") <- units
   df
 }
@@ -690,7 +771,7 @@ parse_coops_stations <- function(body, type) {
   )
   df$state[!is.na(df$state) & !nzchar(df$state)] <- NA_character_
 
-  if (type == "waterlevels") {
+  if (type %in% c("waterlevels", "watertemp")) {
     df$tidal <- get("tidal") == "true"
   } else {
     kind <- get("type")
