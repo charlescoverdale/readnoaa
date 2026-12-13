@@ -144,10 +144,10 @@ try({
                      radius_km = 20)
 })
 #> ℹ Fetching CO-OPS station list
-#> ✔ Fetching CO-OPS station list [340ms]
+#> ✔ Fetching CO-OPS station list [440ms]
 #> 
 #> ℹ Fetching CO-OPS station list
-#> ✔ Fetching CO-OPS station list [206ms]
+#> ✔ Fetching CO-OPS station list [278ms]
 #> 
 #>    station                                       name state latitude longitude
 #> 1  8675365         Old Tea Kettle Creek (Daymark 173)    GA 31.43170 -81.30670
