@@ -203,6 +203,27 @@ head(df, 3)
 #>  USW00094728 NY CITY CENTRAL PARK, NY US 2022-01-01 13.5
 ```
 
+### Tides and water levels
+
+``` r
+
+# High and low tides at Fort Pulaski, Georgia, in local time
+noaa_tides("8670870", "2027-01-01", "2027-01-02", tz = "America/New_York")
+#>   station            datetime prediction type
+#> 1 8670870 2026-12-31 20:27:00      0.051    L
+#> 2 8670870 2027-01-01 02:53:00      2.052    H
+#> 3 8670870 2027-01-01 09:16:00      0.185    L
+#> 4 8670870 2027-01-01 15:00:00      1.835    H
+#> ...
+
+# Hourly observed water level at San Francisco
+noaa_water_level("9414290", "2025-01-01", "2025-01-31")
+```
+
+Tide stations use their own seven-digit IDs: find them with
+[`noaa_tide_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.md).
+See the “Tides and water levels” vignette.
+
 ### Hourly data with the generic fetcher
 
 [`noaa_get()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_get.md)
@@ -381,6 +402,9 @@ each observation, use `include_location = TRUE`.
 | [`noaa_coverage()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_coverage.md) | Which elements a station records, and for which years |
 | [`noaa_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datasets.md) | Curated table of common datasets |
 | [`noaa_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datatypes.md) | Data types a station records |
+| [`noaa_tides()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tides.md) | Tide predictions: high/low, hourly or six-minute |
+| [`noaa_water_level()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_level.md) | Observed water level from tide gauges |
+| [`noaa_tide_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.md) | Find tide and water-level stations |
 | [`noaa_cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_cache_info.md) | Inspect the local cache |
 | [`noaa_clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_clear_cache.md) | Clear the local cache |
 
@@ -479,6 +503,17 @@ Fetch weather and climate observations
 - [`noaa_normals()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_normals.md)
   : Climate normals (1991-2020)
 
+## Tides and Water Levels
+
+Tide predictions and gauge observations from NOAA CO-OPS
+
+- [`noaa_tides()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tides.md)
+  : Tide predictions
+- [`noaa_water_level()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_level.md)
+  : Observed water levels
+- [`noaa_tide_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.md)
+  : Tide and water-level stations
+
 ## Station Discovery
 
 Find weather stations, and check what they record
@@ -539,3 +574,5 @@ Old names kept for one release
   stations](https://charlescoverdale.github.io/readnoaa/articles/finding-stations.md):
 - [Climate normals and historical
   comparisons](https://charlescoverdale.github.io/readnoaa/articles/climate-normals.md):
+- [Tides and water
+  levels](https://charlescoverdale.github.io/readnoaa/articles/tides.md):

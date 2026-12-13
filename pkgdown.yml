@@ -5,7 +5,8 @@ articles:
   climate-normals: climate-normals.html
   finding-stations: finding-stations.html
   readnoaa: readnoaa.html
-last_built: 2026-12-12T19:12Z
+  tides: tides.html
+last_built: 2026-12-13T12:17Z
 urls:
   reference: https://charlescoverdale.github.io/readnoaa/reference
   article: https://charlescoverdale.github.io/readnoaa/articles

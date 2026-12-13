@@ -80,7 +80,7 @@ latitude/longitude point:</p>
 <span></span>
 <span><span class="va">syd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_nearby.html">noaa_nearby</a></span><span class="op">(</span><span class="op">-</span><span class="fl">33.87</span>, <span class="fl">151.21</span>, radius_km <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Searching for nearby stations</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Searching for nearby stations <span style="color: #B2B2B2;">[1.9s]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Searching for nearby stations <span style="color: #B2B2B2;">[1.8s]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="va">syd</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"name"</span>, <span class="st">"distance_km"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;       station                          name distance_km</span></span>
@@ -95,7 +95,7 @@ latitude/longitude point:</p>
 <code class="sourceCode R"><span><span class="va">syd_active</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_nearby.html">noaa_nearby</a></span><span class="op">(</span><span class="op">-</span><span class="fl">33.87</span>, <span class="fl">151.21</span>, radius_km <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>                          datatypes <span class="op">=</span> <span class="st">"TMAX"</span>, active_since <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Searching for nearby stations</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Searching for nearby stations <span style="color: #B2B2B2;">[296ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Searching for nearby stations <span style="color: #B2B2B2;">[276ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading the GHCN-Daily element inventory (~36 MB, cached after first use).</span></span>
 <span><span class="va">syd_active</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"name"</span>, <span class="st">"distance_km"</span><span class="op">)</span><span class="op">]</span></span>
@@ -112,7 +112,7 @@ latitude/longitude point:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/noaa_stations.html">noaa_stations</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">"Tokyo"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"name"</span>, <span class="st">"latitude"</span>, <span class="st">"longitude"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Searching for stations</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Searching for stations <span style="color: #B2B2B2;">[197ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Searching for stations <span style="color: #B2B2B2;">[173ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;       station  name latitude longitude</span></span>
 <span><span class="co">#&gt; 1 JA000047662 TOKYO   35.683  139.7670</span></span>
@@ -179,7 +179,7 @@ then fetch and plot it:</p>
 <code class="sourceCode R"><span><span class="va">berlin</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_nearby.html">noaa_nearby</a></span><span class="op">(</span><span class="fl">52.52</span>, <span class="fl">13.40</span>, radius_km <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>                      datatypes <span class="op">=</span> <span class="st">"TMAX"</span>, active_since <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Searching for nearby stations</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Searching for nearby stations <span style="color: #B2B2B2;">[126ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Searching for nearby stations <span style="color: #B2B2B2;">[143ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="va">station_id</span> <span class="op">&lt;-</span> <span class="va">berlin</span><span class="op">$</span><span class="va">station</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span><span class="va">station_id</span></span>
@@ -193,7 +193,7 @@ then fetch and plot it:</p>
 <code class="sourceCode R"><span><span class="va">temps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_daily.html">noaa_daily</a></span><span class="op">(</span><span class="va">station_id</span>, <span class="st">"2024-01-01"</span>, <span class="st">"2024-12-31"</span>,</span>
 <span>                    datatypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TMAX"</span>, <span class="st">"TMIN"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Fetching daily summaries</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching daily summaries <span style="color: #B2B2B2;">[264ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching daily summaries <span style="color: #B2B2B2;">[259ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="va">temps</span><span class="op">$</span><span class="va">tavg</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">temps</span><span class="op">$</span><span class="va">tmax</span> <span class="op">+</span> <span class="va">temps</span><span class="op">$</span><span class="va">tmin</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span>
 <span></span>

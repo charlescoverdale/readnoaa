@@ -13,6 +13,17 @@ Fetch weather and climate observations
 - [`noaa_normals()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_normals.md)
   : Climate normals (1991-2020)
 
+## Tides and Water Levels
+
+Tide predictions and gauge observations from NOAA CO-OPS
+
+- [`noaa_tides()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tides.md)
+  : Tide predictions
+- [`noaa_water_level()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_level.md)
+  : Observed water levels
+- [`noaa_tide_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.md)
+  : Tide and water-level stations
+
 ## Station Discovery
 
 Find weather stations, and check what they record

@@ -14,7 +14,7 @@ library(ggplot2)
 nrm <- noaa_normals("USW00094728", "monthly",
                     datatypes = c("MLY-TAVG-NORMAL", "MLY-PRCP-NORMAL"))
 #> ℹ Fetching monthly climate normals
-#> ✔ Fetching monthly climate normals [212ms]
+#> ✔ Fetching monthly climate normals [204ms]
 #> 
 nrm[, c("station", "month", "mly_tavg_normal", "mly_prcp_normal")]
 #>        station month mly_tavg_normal mly_prcp_normal
@@ -73,7 +73,7 @@ How did 2024 temperatures compare to the 30-year average?
 obs <- noaa_monthly("USW00094728", "2024-01", "2024-12",
                     datatypes = "TAVG")
 #> ℹ Fetching monthly summaries
-#> ✔ Fetching monthly summaries [91ms]
+#> ✔ Fetching monthly summaries [102ms]
 #> 
 obs$month <- as.integer(format(obs$date, "%m"))
 
@@ -118,13 +118,13 @@ normals_list <- lapply(seq_along(stations), function(i) {
   n
 })
 #> ℹ Fetching monthly climate normals
-#> ✔ Fetching monthly climate normals [80ms]
+#> ✔ Fetching monthly climate normals [73ms]
 #> 
 #> ℹ Fetching monthly climate normals
-#> ✔ Fetching monthly climate normals [79ms]
+#> ✔ Fetching monthly climate normals [76ms]
 #> 
 #> ℹ Fetching monthly climate normals
-#> ✔ Fetching monthly climate normals [78ms]
+#> ✔ Fetching monthly climate normals [75ms]
 #> 
 all_normals <- do.call(rbind, normals_list)
 all_normals$month_name <- factor(month.abb[all_normals$month],
@@ -163,7 +163,7 @@ daily_nrm <- noaa_normals("USW00094728", "daily",
                                         "DLY-TMAX-NORMAL",
                                         "DLY-TMIN-NORMAL"))
 #> ℹ Fetching daily climate normals
-#> ✔ Fetching daily climate normals [142ms]
+#> ✔ Fetching daily climate normals [136ms]
 #> 
 daily_nrm$tavg_c <- (as.numeric(daily_nrm$dly_tavg_normal) - 32) * 5 / 9
 daily_nrm$tmax_c <- (as.numeric(daily_nrm$dly_tmax_normal) - 32) * 5 / 9

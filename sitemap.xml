@@ -6,6 +6,7 @@
 <url><loc>https://charlescoverdale.github.io/readnoaa/articles/finding-stations.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/readnoaa/articles/index.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/readnoaa/articles/readnoaa.html</loc></url>
+<url><loc>https://charlescoverdale.github.io/readnoaa/articles/tides.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/readnoaa/authors.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/readnoaa/index.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/readnoaa/news/index.html</loc></url>
@@ -22,6 +23,9 @@
 <url><loc>https://charlescoverdale.github.io/readnoaa/reference/noaa_nearby.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/readnoaa/reference/noaa_normals.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/readnoaa/reference/noaa_stations.html</loc></url>
+<url><loc>https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.html</loc></url>
+<url><loc>https://charlescoverdale.github.io/readnoaa/reference/noaa_tides.html</loc></url>
+<url><loc>https://charlescoverdale.github.io/readnoaa/reference/noaa_water_level.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/readnoaa/reference/readnoaa-deprecated.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/readnoaa/reference/readnoaa-package.html</loc></url>
 </urlset>
