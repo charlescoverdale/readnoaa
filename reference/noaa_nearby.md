@@ -94,7 +94,7 @@ try({
 #> ✔ Searching for nearby stations [1.3s]
 #> 
 #> ℹ Searching for nearby stations
-#> ✔ Searching for nearby stations [164ms]
+#> ✔ Searching for nearby stations [140ms]
 #> 
 #>  [1] station      latitude     longitude    elevation    state       
 #>  [6] name         gsn_flag     hcn_crn_flag wmo_id       distance_km 
