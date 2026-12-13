@@ -51,7 +51,12 @@ noaa_annual(
 
 **Returns**
 
-A data frame with columns including: stationCharacter. Station identifier. dateDate. First day of the year. nameCharacter. Station name. ...Numeric. Data columns vary by station and request.
+A data frame with columns including:
+
+- `station`: Character. Station identifier.
+- `date`: Date. First day of the year.
+- `name`: Character. Station name.
+- `...`: Numeric. Data columns vary by station and request.
 
 **Example**
 
@@ -145,7 +150,13 @@ noaa_coverage(
 
 **Returns**
 
-A data frame with columns: stationCharacter. Station identifier. elementCharacter. Element code, e.g. `"TMAX"`. first_yearInteger. First year with data. last_yearInteger. Most recent year with data. yearsInteger. Length of the record in years.
+A data frame with columns:
+
+- `station`: Character. Station identifier.
+- `element`: Character. Element code, e.g. `"TMAX"`.
+- `first_year`: Integer. First year with data.
+- `last_year`: Integer. Most recent year with data.
+- `years`: Integer. Length of the record in years.
 
 **Example**
 
@@ -198,7 +209,12 @@ noaa_daily(
 
 **Returns**
 
-A data frame with columns including: stationCharacter. Station identifier. dateDate. Observation date. nameCharacter. Station name. ...Numeric. Data columns vary by station and request (e.g. `tmax`, `tmin`, `prcp`).
+A data frame with columns including:
+
+- `station`: Character. Station identifier.
+- `date`: Date. Observation date.
+- `name`: Character. Station name.
+- `...`: Numeric. Data columns vary by station and request (e.g. `tmax`, `tmin`, `prcp`).
 
 **Example**
 
@@ -228,7 +244,12 @@ noaa_datasets()
 
 **Returns**
 
-A data frame with columns: datasetCharacter. Dataset identifier for use with `noaa_get()`. descriptionCharacter. Brief description. frequencyCharacter. Temporal resolution. requiresCharacter. Arguments the API requires, or `""`.
+A data frame with columns:
+
+- `dataset`: Character. Dataset identifier for use with `noaa_get()`.
+- `description`: Character. Brief description.
+- `frequency`: Character. Temporal resolution.
+- `requires`: Character. Arguments the API requires, or `""`.
 
 **Example**
 
@@ -379,7 +400,12 @@ noaa_monthly(
 
 **Returns**
 
-A data frame with columns including: stationCharacter. Station identifier. dateDate. First day of the month. nameCharacter. Station name. ...Numeric. Data columns vary by station and request.
+A data frame with columns including:
+
+- `station`: Character. Station identifier.
+- `date`: Date. First day of the month.
+- `name`: Character. Station name.
+- `...`: Numeric. Data columns vary by station and request.
 
 **Example**
 
@@ -429,7 +455,9 @@ noaa_nearby(
 
 **Returns**
 
-A data frame with the same columns as `noaa_stations()` plus: distance_kmNumeric. Distance from the target point in kilometres.
+A data frame with the same columns as `noaa_stations()` plus:
+
+- `distance_km`: Numeric. Distance from the target point in kilometres.
 
 **Example**
 
@@ -540,7 +568,17 @@ noaa_stations(
 
 **Returns**
 
-A data frame with columns: stationCharacter. Station identifier. nameCharacter. Station name. latitudeNumeric. Latitude in decimal degrees. longitudeNumeric. Longitude in decimal degrees. elevationNumeric. Elevation in metres, or `NA` where GHCN-Daily records none. stateCharacter. US state or Canadian province, where applicable. gsn_flagCharacter. `"GSN"` for GCOS Surface Network stations. hcn_crn_flagCharacter. `"HCN"` or `"CRN"` for US Historical Climatology Network and Climate Reference Network stations. wmo_idCharacter. Five-digit WMO identifier, where assigned.
+A data frame with columns:
+
+- `station`: Character. Station identifier.
+- `name`: Character. Station name.
+- `latitude`: Numeric. Latitude in decimal degrees.
+- `longitude`: Numeric. Longitude in decimal degrees.
+- `elevation`: Numeric. Elevation in metres, or `NA` where GHCN-Daily records none.
+- `state`: Character. US state or Canadian province, where applicable.
+- `gsn_flag`: Character. `"GSN"` for GCOS Surface Network stations.
+- `hcn_crn_flag`: Character. `"HCN"` or `"CRN"` for US Historical Climatology Network and Climate Reference Network stations.
+- `wmo_id`: Character. Five-digit WMO identifier, where assigned.
 
 **Example**
 
@@ -595,7 +633,17 @@ noaa_tide_stations(
 
 **Returns**
 
-A data frame with columns: stationCharacter. Seven-digit CO-OPS station identifier. nameCharacter. Station name. stateCharacter. State or territory code, where given. latitude, longitudeNumeric. Decimal degrees. utc_offsetNumeric. Offset of local standard time from UTC, in hours. tidalLogical. (`"waterlevels"` only.) `FALSE` for Great Lakes gauges, which have no astronomical tide. prediction_typeCharacter. (`"tidepredictions"` only.) `"harmonic"` or `"subordinate"`. reference_stationCharacter. (`"tidepredictions"` only.) The harmonic station a subordinate station is derived from. distance_kmNumeric. Only when `lat` and `lon` are given.
+A data frame with columns:
+
+- `station`: Character. Seven-digit CO-OPS station identifier.
+- `name`: Character. Station name.
+- `state`: Character. State or territory code, where given.
+- `latitude, longitude`: Numeric. Decimal degrees.
+- `utc_offset`: Numeric. Offset of local standard time from UTC, in hours.
+- `tidal`: Logical. (`"waterlevels"` only.) `FALSE` for Great Lakes gauges, which have no astronomical tide.
+- `prediction_type`: Character. (`"tidepredictions"` only.) `"harmonic"` or `"subordinate"`.
+- `reference_station`: Character. (`"tidepredictions"` only.) The harmonic station a subordinate station is derived from.
+- `distance_km`: Numeric. Only when `lat` and `lon` are given.
 
 **Example**
 
@@ -649,7 +697,14 @@ noaa_tides(
 
 **Returns**
 
-A data frame with columns: stationCharacter. Station identifier. datetimePOSIXct. Time of the prediction. predictionNumeric. Predicted height above `datum`. typeCharacter. `"H"` or `"L"`, for high or low tide (`interval = "hilo"` only). The `datum` and `units` are stored as attributes.
+A data frame with columns:
+
+- `station`: Character. Station identifier.
+- `datetime`: POSIXct. Time of the prediction.
+- `prediction`: Numeric. Predicted height above `datum`.
+- `type`: Character. `"H"` or `"L"`, for high or low tide (`interval = "hilo"` only).
+
+The `datum` and `units` are stored as attributes.
 
 **Example**
 
@@ -703,7 +758,15 @@ noaa_water_level(
 
 **Returns**
 
-For `interval = "6"` or `"h"`, a data frame with columns: stationCharacter. Station identifier. datetimePOSIXct. Time of the observation. water_levelNumeric. Observed height above `datum`. sigmaNumeric. Standard deviation of the 1-second samples used to compute the value. ...NOAA's data flags: `o_or_i` (count of outliers, or inferred value), `f` (flat tolerance exceeded), `r` (rate of change exceeded), `l` (limits exceeded), and for 6-minute data `quality` (`"v"` verified, `"p"` preliminary). For `interval = "monthly"`, one row per month with `station`, `date` (first of the month), and the monthly extremes and tidal datums (`highest`, `mhhw`, `mhw`, `msl`, `mtl`, `mlw`, `mllw`, `lowest`, and others) measured from `datum`. The `datum` and `units` are stored as attributes.
+For `interval = "6"` or `"h"`, a data frame with columns:
+
+- `station`: Character. Station identifier.
+- `datetime`: POSIXct. Time of the observation.
+- `water_level`: Numeric. Observed height above `datum`.
+- `sigma`: Numeric. Standard deviation of the 1-second samples used to compute the value.
+- `...`: NOAA's data flags: `o_or_i` (count of outliers, or inferred value), `f` (flat tolerance exceeded), `r` (rate of change exceeded), `l` (limits exceeded), and for 6-minute data `quality` (`"v"` verified, `"p"` preliminary).
+
+For `interval = "monthly"`, one row per month with `station`, `date` (first of the month), and the monthly extremes and tidal datums (`highest`, `mhhw`, `mhw`, `msl`, `mtl`, `mlw`, `mllw`, `lowest`, and others) measured from `datum`. The `datum` and `units` are stored as attributes.
 
 **Example**
 
