@@ -12,3 +12,4 @@
 ^vignettes/precompute\.R$
 ^\.[^/]+$
 ^codemeta\.json$
+^dev$

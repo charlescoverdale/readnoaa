@@ -1,0 +1,127 @@
+---
+title: "Tides and water levels"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tides and water levels}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 8,
+  fig.height = 4.5,
+  fig.align = "center",
+  fig.path = "figures/tides-",
+  dpi = 120,
+  warning = FALSE,
+  message = FALSE
+)
+options(readnoaa.quiet = TRUE)
+```
+
+NOAA's Center for Operational Oceanographic Products and Services (CO-OPS)
+runs about 300 tide gauges and publishes tide predictions for about 3,500
+locations around the United States coast, the Great Lakes and Pacific
+territories. readnoaa wraps it with three functions:
+
+* `noaa_tide_stations()` finds stations.
+* `noaa_tides()` returns astronomical tide predictions, past or future.
+* `noaa_water_level()` returns what the gauge actually measured.
+
+CO-OPS stations are separate from the weather stations used by
+`noaa_daily()` and friends, and have seven-digit IDs.
+
+## Finding a station
+
+Search by name, state, bounding box or distance from a point. There are
+two lists: `"waterlevels"` for gauges with observations, and
+`"tidepredictions"` for every location with published predictions.
+
+```{r stations}
+library(readnoaa)
+
+noaa_tide_stations("tidepredictions", lat = 31.42, lon = -81.29,
+                   radius_km = 10)[, c("station", "name", "prediction_type",
+                                       "reference_station", "distance_km")]
+```
+
+Harmonic stations have their own predictions at any interval. Subordinate
+stations are derived from a reference station by time and height offsets,
+and NOAA publishes only their high and low tides.
+
+## Spotting spring tides
+
+The default `interval = "hilo"` gives the time and height of every high
+and low tide. Here are the highest high tides at Fort Pulaski, Georgia, in
+the first quarter of 2027, shown in local time:
+
+```{r spring}
+hilo <- noaa_tides("8670870", "2027-01-01", "2027-03-31",
+                   tz = "America/New_York")
+
+highs <- hilo[hilo$type == "H", ]
+head(highs[order(-highs$prediction), c("datetime", "prediction")], 6)
+```
+
+Heights are in metres above mean lower low water (MLLW) by default. Pass
+`datum = "MSL"` or `"NAVD"` to measure from another reference, and
+`units = "standard"` for feet. Both are recorded as attributes on the
+result:
+
+```{r attrs}
+attr(hilo, "datum")
+attr(hilo, "units")
+```
+
+Dates are interpreted in UTC. `tz` changes only how times are displayed,
+so it is safe across daylight saving changes.
+
+## Observed water level and storm surge
+
+`noaa_water_level()` returns the gauge record: hourly by default, every six
+minutes with `interval = "6"`, or monthly means with `interval =
+"monthly"`. Subtracting the prediction from the observation leaves the
+non-tidal residual, mostly weather. Here is San Francisco through the
+atmospheric rivers of January 2023:
+
+```{r surge, fig.height = 4}
+obs  <- noaa_water_level("9414290", "2022-12-25", "2023-01-20")
+pred <- noaa_tides("9414290", "2022-12-25", "2023-01-20", interval = "h")
+
+sf <- merge(obs[, c("datetime", "water_level")],
+            pred[, c("datetime", "prediction")], by = "datetime")
+sf$residual <- sf$water_level - sf$prediction
+
+library(ggplot2)
+ggplot(sf, aes(datetime, residual)) +
+  geom_hline(yintercept = 0, colour = "grey60") +
+  geom_line(colour = "#1f4e79") +
+  labs(x = NULL, y = "Observed minus predicted (m)",
+       title = "San Francisco water level residual, winter 2022-23") +
+  theme_minimal()
+```
+
+Requests longer than NOAA's per-call limit (31 days of six-minute data,
+one year of hourly) are split automatically, so long records need no
+extra code. Recent six-minute data are preliminary (`quality = "p"`) until
+NOAA verifies them; readnoaa never caches a window that ends in the last
+60 days.
+
+## Sea-level trends
+
+Monthly means go back more than a century at the oldest gauges.
+
+```{r monthly, fig.height = 4}
+msl <- noaa_water_level("9414290", "1900-01-01", "2025-12-31",
+                        interval = "monthly", datum = "MSL")
+
+ggplot(msl, aes(date, msl)) +
+  geom_line(colour = "grey60") +
+  geom_smooth(method = "lm", colour = "#1f4e79", se = FALSE) +
+  labs(x = NULL, y = "Monthly mean sea level (m, relative to MSL datum)",
+       title = "San Francisco monthly mean sea level") +
+  theme_minimal()
+```

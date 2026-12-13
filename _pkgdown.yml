@@ -22,6 +22,7 @@ articles:
     contents:
       - finding-stations
       - climate-normals
+      - tides
 
 reference:
   - title: "Weather Data"
@@ -31,6 +32,13 @@ reference:
       - noaa_monthly
       - noaa_annual
       - noaa_normals
+
+  - title: "Tides and Water Levels"
+    desc: "Tide predictions and gauge observations from NOAA CO-OPS"
+    contents:
+      - noaa_tides
+      - noaa_water_level
+      - noaa_tide_stations
 
   - title: "Station Discovery"
     desc: "Find weather stations, and check what they record"

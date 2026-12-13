@@ -22,4 +22,6 @@
 #' @concept climate normals
 #' @concept weather stations
 #' @concept NCEI
+#' @concept tides
+#' @concept sea level
 "_PACKAGE"

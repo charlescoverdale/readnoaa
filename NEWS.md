@@ -1,5 +1,19 @@
 # readnoaa (development version)
 
+## Tides and water levels
+
+* Three new functions cover NOAA's CO-OPS tides and currents service, which
+  no maintained CRAN package wrapped since rnoaa was archived:
+  `noaa_tides()` returns tide predictions (high/low, hourly or six-minute,
+  past or future), `noaa_water_level()` returns observed water levels from
+  tide gauges (six-minute, hourly or monthly means), and
+  `noaa_tide_stations()` finds stations by name, state, bounding box or
+  distance from a point. Long requests are split to fit NOAA's per-call
+  limits, times are returned in UTC with an optional display time zone,
+  and predictions are cached permanently while recent preliminary
+  observations are never cached. A new vignette, "Tides and water levels",
+  walks through spring tides, storm surge and sea-level trends.
+
 ## Renamed functions
 
 * Four exports gain the `noaa_` prefix so that every function in the package

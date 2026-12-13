@@ -135,6 +135,25 @@ head(df, 3)
 #>  USW00094728 NY CITY CENTRAL PARK, NY US 2022-01-01 13.5
 ```
 
+### Tides and water levels
+
+```r
+# High and low tides at Fort Pulaski, Georgia, in local time
+noaa_tides("8670870", "2027-01-01", "2027-01-02", tz = "America/New_York")
+#>   station            datetime prediction type
+#> 1 8670870 2026-12-31 20:27:00      0.051    L
+#> 2 8670870 2027-01-01 02:53:00      2.052    H
+#> 3 8670870 2027-01-01 09:16:00      0.185    L
+#> 4 8670870 2027-01-01 15:00:00      1.835    H
+#> ...
+
+# Hourly observed water level at San Francisco
+noaa_water_level("9414290", "2025-01-01", "2025-01-31")
+```
+
+Tide stations use their own seven-digit IDs: find them with
+`noaa_tide_stations()`. See the "Tides and water levels" vignette.
+
 ### Hourly data with the generic fetcher
 
 `noaa_get()` reaches any NCEI dataset, including those without a dedicated function. Note that the hourly datasets use ISD station identifiers rather than the GHCN-Daily identifiers used elsewhere, and their `date` column is a `POSIXct` timestamp in UTC.
@@ -279,6 +298,9 @@ To include station coordinates (latitude, longitude, elevation) with each observ
 | `noaa_coverage()` | Which elements a station records, and for which years |
 | `noaa_datasets()` | Curated table of common datasets |
 | `noaa_datatypes()` | Data types a station records |
+| `noaa_tides()` | Tide predictions: high/low, hourly or six-minute |
+| `noaa_water_level()` | Observed water level from tide gauges |
+| `noaa_tide_stations()` | Find tide and water-level stations |
 | `noaa_cache_info()` | Inspect the local cache |
 | `noaa_clear_cache()` | Clear the local cache |
 

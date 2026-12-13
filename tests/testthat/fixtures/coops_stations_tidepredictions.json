@@ -1,0 +1,72 @@
+{
+  "count": 3,
+  "units": null,
+  "stations": [
+    {
+      "state": "GA",
+      "tidepredoffsets": {
+        "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8670870/tidepredoffsets.json"
+      },
+      "type": "R",
+      "timemeridian": 0,
+      "reference_id": "",
+      "timezonecorr": -5,
+      "id": "8670870",
+      "name": "Fort Pulaski, Savannah River Entrance",
+      "lat": 32.03469444444445,
+      "lng": -80.90302777777778,
+      "affiliations": "",
+      "portscode": "",
+      "products": null,
+      "disclaimers": null,
+      "notices": null,
+      "self": null,
+      "expand": null,
+      "tideType": ""
+    },
+    {
+      "state": "GA",
+      "tidepredoffsets": {
+        "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8674638/tidepredoffsets.json"
+      },
+      "type": "S",
+      "timemeridian": -75,
+      "reference_id": "8670870",
+      "timezonecorr": -5,
+      "id": "8674638",
+      "name": "Bellville Point, Sapelo River",
+      "lat": 31.5317,
+      "lng": -81.36,
+      "affiliations": "",
+      "portscode": "",
+      "products": null,
+      "disclaimers": null,
+      "notices": null,
+      "self": null,
+      "expand": null,
+      "tideType": ""
+    },
+    {
+      "state": "CA",
+      "tidepredoffsets": {
+        "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9414290/tidepredoffsets.json"
+      },
+      "type": "R",
+      "timemeridian": 0,
+      "reference_id": "",
+      "timezonecorr": -8,
+      "id": "9414290",
+      "name": "SAN FRANCISCO (Golden Gate)",
+      "lat": 37.80630555555555,
+      "lng": -122.4658888888889,
+      "affiliations": "",
+      "portscode": "",
+      "products": null,
+      "disclaimers": null,
+      "notices": null,
+      "self": null,
+      "expand": null,
+      "tideType": ""
+    }
+  ]
+}
