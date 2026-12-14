@@ -69,7 +69,8 @@
 <p>NOAA’s Center for Operational Oceanographic Products and Services
 (CO-OPS) runs about 300 tide gauges and publishes tide predictions for
 about 3,500 locations around the United States coast, the Great Lakes
-and Pacific territories. readnoaa wraps it with three functions:</p>
+and Pacific territories. Many of the gauges also carry a water
+temperature sensor. readnoaa wraps the service with four functions:</p>
 <ul>
 <li>
 <code><a href="../reference/noaa_tide_stations.html">noaa_tide_stations()</a></code> finds stations.</li>
@@ -79,6 +80,9 @@ past or future.</li>
 <li>
 <code><a href="../reference/noaa_water_level.html">noaa_water_level()</a></code> returns what the gauge actually
 measured.</li>
+<li>
+<code><a href="../reference/noaa_water_temperature.html">noaa_water_temperature()</a></code> returns the water temperature
+at the gauge.</li>
 </ul>
 <p>CO-OPS stations are separate from the weather stations used by
 <code><a href="../reference/noaa_daily.html">noaa_daily()</a></code> and friends, and have seven-digit IDs.</p>
@@ -86,9 +90,10 @@ measured.</li>
 <h2 id="finding-a-station">Finding a station<a class="anchor" aria-label="anchor" href="#finding-a-station"></a>
 </h2>
 <p>Search by name, state, bounding box or distance from a point. There
-are two lists: <code>"waterlevels"</code> for gauges with observations,
-and <code>"tidepredictions"</code> for every location with published
-predictions.</p>
+are three lists: <code>"waterlevels"</code> for gauges with
+observations, <code>"tidepredictions"</code> for every location with
+published predictions, and <code>"watertemp"</code> for stations with a
+water temperature sensor.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/readnoaa/">readnoaa</a></span><span class="op">)</span></span>
 <span></span>
@@ -199,6 +204,59 @@ caches a window that ends in the last 60 days.</p>
 plot of chunk monthly
 </p>
 </div>
+</div>
+<div class="section level2">
+<h2 id="water-temperature">Water temperature<a class="anchor" aria-label="anchor" href="#water-temperature"></a>
+</h2>
+<p>About 240 CO-OPS stations measure water temperature, usually on the
+same pier as the tide gauge.
+<code>noaa_tide_stations("watertemp")</code> lists them. Alaska has
+26:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ak</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_tide_stations.html">noaa_tide_stations</a></span><span class="op">(</span><span class="st">"watertemp"</span>, state <span class="op">=</span> <span class="st">"AK"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">ak</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"name"</span>, <span class="st">"latitude"</span>, <span class="st">"longitude"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   station                       name latitude longitude</span></span>
+<span><span class="co">#&gt; 1 9450460                  Ketchikan 55.33194 -131.6261</span></span>
+<span><span class="co">#&gt; 2 9451054             Port Alexander 56.24670 -134.6470</span></span>
+<span><span class="co">#&gt; 3 9451600                      Sitka 57.05106 -135.3441</span></span>
+<span><span class="co">#&gt; 4 9452210                     Juneau 58.29880 -134.4106</span></span>
+<span><span class="co">#&gt; 5 9452400       Skagway, Taiya Inlet 59.45080 -135.3280</span></span>
+<span><span class="co">#&gt; 6 9452534 BARTLETT COVE, GLACIER BAY 58.45670 -135.8830</span></span></code></pre></div>
+<p><code><a href="../reference/noaa_water_temperature.html">noaa_water_temperature()</a></code> returns hourly readings by
+default, or every six minutes with <code>interval = "6"</code>, in
+degrees Celsius (<code>units = "standard"</code> for Fahrenheit). Long
+requests are split into one-year chunks for hourly data and 31-day
+chunks for six-minute data. Here is the seasonal cycle at Valdez,
+Alaska, as daily means. About a fifth of the hourly readings are
+missing:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">wt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_water_temperature.html">noaa_water_temperature</a></span><span class="op">(</span><span class="st">"9454240"</span>, <span class="st">"2020-01-01"</span>, <span class="st">"2025-12-31"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">wt</span><span class="op">$</span><span class="va">water_temperature</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.21</span></span>
+<span></span>
+<span><span class="va">wt</span><span class="op">$</span><span class="va">date</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="va">wt</span><span class="op">$</span><span class="va">datetime</span><span class="op">)</span></span>
+<span><span class="va">daily</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">water_temperature</span> <span class="op">~</span> <span class="va">date</span>, data <span class="op">=</span> <span class="va">wt</span>, FUN <span class="op">=</span> <span class="va">mean</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">daily</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">date</span>, <span class="va">water_temperature</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#1f4e79"</span>, size <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Daily mean water temperature (°C)"</span>,</span>
+<span>       title <span class="op">=</span> <span class="st">"Valdez, Alaska, water temperature"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<div class="figure" style="text-align: center">
+<img src="figures/tides-watertemp-1.png" alt="plot of chunk watertemp"><p class="caption">
+plot of chunk watertemp
+</p>
+</div>
+<p>Sensors fail and are pulled for maintenance, so expect gaps,
+sometimes long ones: Valdez reported nothing from early 2021 to late
+2022. Missing readings come back as <code>NA</code> rather than being
+dropped, and the <code>x</code>, <code>n</code> and <code>r</code>
+columns carry NOAA’s quality flags (maximum, minimum and rate-of-change
+checks). The sensors sit in shallow nearshore water, so they track the
+harbour, not the open sea. For air temperature on land, use
+<code><a href="../reference/noaa_daily.html">noaa_daily()</a></code> with a nearby GHCN-Daily station from
+<code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
