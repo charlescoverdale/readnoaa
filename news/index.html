@@ -55,6 +55,11 @@
 <h3 id="other-changes-development-version">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-development-version"></a></h3>
 <ul><li>Requests to NCEI now time out instead of hanging. httr2 sets no transfer timeout, so a server that accepted the connection and then stalled froze the R session indefinitely. Every request now gives up if the connection takes more than 20 seconds to open or the transfer stalls for 60 seconds, and reports the usual “Failed to connect” error. Slow but progressing downloads, such as the ~36 MB GHCN-Daily element inventory, still finish. Set <code>options(readnoaa.timeout = &lt;seconds&gt;)</code> for a hard cap on the whole request. This affected every data function, <code><a href="../reference/noaa_stations.html">noaa_stations()</a></code>, <code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> and <code><a href="../reference/noaa_coverage.html">noaa_coverage()</a></code>.</li>
 </ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/noaa_stations.html">noaa_stations()</a></code> and <code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> now accept <code>active_since</code> as a date (<code>"2024-06-01"</code>, <code>"2024-06"</code> or a <code>Date</code>) as well as a year. A date string used to coerce to <code>NA</code> and silently return no stations; anything unparseable is now an error.</li>
+</ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.2" id="readnoaa-022">readnoaa 0.2.2<a class="anchor" aria-label="anchor" href="#readnoaa-022"></a></h2><p class="text-muted">CRAN release: 2026-11-01</p>

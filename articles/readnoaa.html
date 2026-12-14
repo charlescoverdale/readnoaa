@@ -134,7 +134,7 @@ station. Station IDs follow the GHCN-Daily format
 <span><span class="va">nyc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_daily.html">noaa_daily</a></span><span class="op">(</span><span class="st">"USW00094728"</span>, <span class="st">"2024-01-01"</span>, <span class="st">"2024-12-31"</span>,</span>
 <span>                  datatypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TMAX"</span>, <span class="st">"TMIN"</span>, <span class="st">"PRCP"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Fetching daily summaries</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching daily summaries <span style="color: #B2B2B2;">[294ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching daily summaries <span style="color: #B2B2B2;">[456ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">nyc</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       station                        name       date prcp tmax tmin</span></span>
@@ -197,7 +197,7 @@ call:</p>
 <span>  datatypes <span class="op">=</span> <span class="st">"TAVG"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Fetching monthly summaries</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching monthly summaries <span style="color: #B2B2B2;">[64ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching monthly summaries <span style="color: #B2B2B2;">[95ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span></span>
 <span><span class="va">city_labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -231,7 +231,7 @@ call:</p>
 <code class="sourceCode R"><span><span class="va">london</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_nearby.html">noaa_nearby</a></span><span class="op">(</span><span class="fl">51.5</span>, <span class="op">-</span><span class="fl">0.1</span>, radius_km <span class="op">=</span> <span class="fl">50</span>,</span>
 <span>                      datatypes <span class="op">=</span> <span class="st">"TMAX"</span>, active_since <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Searching for nearby stations</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Searching for nearby stations <span style="color: #B2B2B2;">[2.4s]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Searching for nearby stations <span style="color: #B2B2B2;">[2s]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading the GHCN-Daily element inventory (~36 MB, cached after first use).</span></span>
 <span><span class="va">london</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"name"</span>, <span class="st">"distance_km"</span><span class="op">)</span><span class="op">]</span></span>
@@ -256,7 +256,7 @@ standard baseline for comparing current weather to “normal”:</p>
 <code class="sourceCode R"><span><span class="va">nrm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_normals.html">noaa_normals</a></span><span class="op">(</span><span class="st">"USW00094728"</span>, <span class="st">"monthly"</span>,</span>
 <span>                    datatypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MLY-TAVG-NORMAL"</span>, <span class="st">"MLY-PRCP-NORMAL"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Fetching monthly climate normals</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching monthly climate normals <span style="color: #B2B2B2;">[93ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching monthly climate normals <span style="color: #B2B2B2;">[192ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="va">nrm</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"month"</span>, <span class="st">"mly_tavg_normal"</span>, <span class="st">"mly_prcp_normal"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;        station month mly_tavg_normal mly_prcp_normal</span></span>

@@ -73,6 +73,15 @@
   and
   [`noaa_coverage()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_coverage.md).
 
+### Bug fixes
+
+- [`noaa_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_stations.md)
+  and
+  [`noaa_nearby()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_nearby.md)
+  now accept `active_since` as a date (`"2024-06-01"`, `"2024-06"` or a
+  `Date`) as well as a year. A date string used to coerce to `NA` and
+  silently return no stations; anything unparseable is now an error.
+
 ## readnoaa 0.2.2
 
 CRAN release: 2026-11-01

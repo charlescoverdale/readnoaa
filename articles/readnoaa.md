@@ -46,7 +46,7 @@ library(ggplot2)
 nyc <- noaa_daily("USW00094728", "2024-01-01", "2024-12-31",
                   datatypes = c("TMAX", "TMIN", "PRCP"))
 #> ℹ Fetching daily summaries
-#> ✔ Fetching daily summaries [294ms]
+#> ✔ Fetching daily summaries [456ms]
 #> 
 head(nyc)
 #>       station                        name       date prcp tmax tmin
@@ -119,7 +119,7 @@ cities <- noaa_monthly(
   datatypes = "TAVG"
 )
 #> ℹ Fetching monthly summaries
-#> ✔ Fetching monthly summaries [64ms]
+#> ✔ Fetching monthly summaries [95ms]
 #> 
 
 city_labels <- c(
@@ -156,7 +156,7 @@ If you don’t know the station ID, find stations near a location:
 london <- noaa_nearby(51.5, -0.1, radius_km = 50,
                       datatypes = "TMAX", active_since = 2025)
 #> ℹ Searching for nearby stations
-#> ✔ Searching for nearby stations [2.4s]
+#> ✔ Searching for nearby stations [2s]
 #> 
 #> ℹ Downloading the GHCN-Daily element inventory (~36 MB, cached after first use).
 london[, c("station", "name", "distance_km")]
@@ -185,7 +185,7 @@ baseline for comparing current weather to “normal”:
 nrm <- noaa_normals("USW00094728", "monthly",
                     datatypes = c("MLY-TAVG-NORMAL", "MLY-PRCP-NORMAL"))
 #> ℹ Fetching monthly climate normals
-#> ✔ Fetching monthly climate normals [93ms]
+#> ✔ Fetching monthly climate normals [192ms]
 #> 
 nrm[, c("station", "month", "mly_tavg_normal", "mly_prcp_normal")]
 #>        station month mly_tavg_normal mly_prcp_normal

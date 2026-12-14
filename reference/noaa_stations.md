@@ -39,9 +39,11 @@ noaa_stations(
 
 - active_since:
 
-  Optional integer year. Only stations whose record extends to that year
-  or later are returned. When `datatypes` is also given, the test
-  applies to those data types.
+  Optional year (e.g. `2024`), or a date given as a `Date` or a
+  `"YYYY-MM-DD"` / `"YYYY-MM"` string. Only stations whose record
+  extends to that year or later are returned. NOAA's inventory records
+  years only, so a date is reduced to its year. When `datatypes` is also
+  given, the test applies to those data types.
 
 - regex:
 
@@ -135,10 +137,10 @@ try({
   noaa_stations(text = "Heathrow")
 })
 #> ℹ Searching for stations
-#> ✔ Searching for stations [171ms]
+#> ✔ Searching for stations [135ms]
 #> 
 #> ℹ Searching for stations
-#> ✔ Searching for stations [211ms]
+#> ✔ Searching for stations [171ms]
 #> 
 #>       station latitude longitude elevation state     name gsn_flag hcn_crn_flag
 #> 1 UKE00107650  51.4789    0.4489      25.0  <NA> HEATHROW     <NA>         <NA>

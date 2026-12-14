@@ -40,9 +40,11 @@ noaa_nearby(
 
 - active_since:
 
-  Optional integer year. Only stations whose record extends to that year
-  or later are returned. When `datatypes` is also given, the test
-  applies to those data types.
+  Optional year (e.g. `2024`), or a date given as a `Date` or a
+  `"YYYY-MM-DD"` / `"YYYY-MM"` string. Only stations whose record
+  extends to that year or later are returned. NOAA's inventory records
+  years only, so a date is reduced to its year. When `datatypes` is also
+  given, the test applies to those data types.
 
 - limit:
 
@@ -91,10 +93,10 @@ try({
   datatypes = "TMAX", active_since = 2024)
 })
 #> ℹ Searching for nearby stations
-#> ✔ Searching for nearby stations [1.9s]
+#> ✔ Searching for nearby stations [1.3s]
 #> 
 #> ℹ Searching for nearby stations
-#> ✔ Searching for nearby stations [177ms]
+#> ✔ Searching for nearby stations [145ms]
 #> 
 #>  [1] station      latitude     longitude    elevation    state       
 #>  [6] name         gsn_flag     hcn_crn_flag wmo_id       distance_km 
