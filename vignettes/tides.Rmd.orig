@@ -25,11 +25,13 @@ options(readnoaa.quiet = TRUE)
 NOAA's Center for Operational Oceanographic Products and Services (CO-OPS)
 runs about 300 tide gauges and publishes tide predictions for about 3,500
 locations around the United States coast, the Great Lakes and Pacific
-territories. readnoaa wraps it with three functions:
+territories. Many of the gauges also carry a water temperature sensor.
+readnoaa wraps the service with four functions:
 
 * `noaa_tide_stations()` finds stations.
 * `noaa_tides()` returns astronomical tide predictions, past or future.
 * `noaa_water_level()` returns what the gauge actually measured.
+* `noaa_water_temperature()` returns the water temperature at the gauge.
 
 CO-OPS stations are separate from the weather stations used by
 `noaa_daily()` and friends, and have seven-digit IDs.
@@ -37,8 +39,9 @@ CO-OPS stations are separate from the weather stations used by
 ## Finding a station
 
 Search by name, state, bounding box or distance from a point. There are
-two lists: `"waterlevels"` for gauges with observations, and
-`"tidepredictions"` for every location with published predictions.
+three lists: `"waterlevels"` for gauges with observations,
+`"tidepredictions"` for every location with published predictions, and
+`"watertemp"` for stations with a water temperature sensor.
 
 ```{r stations}
 library(readnoaa)
@@ -125,3 +128,45 @@ ggplot(msl, aes(date, msl)) +
        title = "San Francisco monthly mean sea level") +
   theme_minimal()
 ```
+
+## Water temperature
+
+About 240 CO-OPS stations measure water temperature, usually on the same
+pier as the tide gauge. `noaa_tide_stations("watertemp")` lists them.
+Alaska has 26:
+
+```{r watertemp-stations}
+ak <- noaa_tide_stations("watertemp", state = "AK")
+head(ak[, c("station", "name", "latitude", "longitude")])
+```
+
+`noaa_water_temperature()` returns hourly readings by default, or every
+six minutes with `interval = "6"`, in degrees Celsius (`units =
+"standard"` for Fahrenheit). Long requests are split into one-year chunks
+for hourly data and 31-day chunks for six-minute data. Here is the
+seasonal cycle at Valdez, Alaska, as daily means. About a fifth of the
+hourly readings are missing:
+
+```{r watertemp, fig.height = 4}
+wt <- noaa_water_temperature("9454240", "2020-01-01", "2025-12-31")
+
+round(mean(is.na(wt$water_temperature)), 2)
+
+wt$date <- as.Date(wt$datetime)
+daily <- aggregate(water_temperature ~ date, data = wt, FUN = mean)
+
+ggplot(daily, aes(date, water_temperature)) +
+  geom_point(colour = "#1f4e79", size = 0.4) +
+  labs(x = NULL, y = "Daily mean water temperature (°C)",
+       title = "Valdez, Alaska, water temperature") +
+  theme_minimal()
+```
+
+Sensors fail and are pulled for maintenance, so expect gaps, sometimes
+long ones: Valdez reported nothing from early 2021 to late 2022. Missing
+readings come back as `NA` rather than being dropped, and the `x`, `n` and
+`r` columns carry NOAA's quality flags (maximum, minimum and
+rate-of-change checks). The sensors sit in shallow nearshore water, so
+they track the harbour, not the open sea. For air temperature on land,
+use `noaa_daily()` with a nearby GHCN-Daily station from
+`noaa_nearby()`.
