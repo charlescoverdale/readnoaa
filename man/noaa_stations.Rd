@@ -26,9 +26,11 @@ noaa_stations(
 \item{datatypes}{Optional character vector of data type (element) codes,
 e.g. \code{"TMAX"}. Only stations reporting all of them are returned.}
 
-\item{active_since}{Optional integer year. Only stations whose record
-extends to that year or later are returned. When \code{datatypes} is also
-given, the test applies to those data types.}
+\item{active_since}{Optional year (e.g. \code{2024}), or a date given as a
+\code{Date} or a \code{"YYYY-MM-DD"} / \code{"YYYY-MM"} string. Only stations whose
+record extends to that year or later are returned. NOAA's inventory
+records years only, so a date is reduced to its year. When \code{datatypes}
+is also given, the test applies to those data types.}
 
 \item{regex}{Logical. Treat \code{text} as a regular expression rather than a
 literal string (default \code{FALSE}).}

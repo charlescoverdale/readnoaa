@@ -16,9 +16,11 @@
 #'   (case-insensitive). Matched literally unless `regex = TRUE`.
 #' @param datatypes Optional character vector of data type (element) codes,
 #'   e.g. `"TMAX"`. Only stations reporting all of them are returned.
-#' @param active_since Optional integer year. Only stations whose record
-#'   extends to that year or later are returned. When `datatypes` is also
-#'   given, the test applies to those data types.
+#' @param active_since Optional year (e.g. `2024`), or a date given as a
+#'   `Date` or a `"YYYY-MM-DD"` / `"YYYY-MM"` string. Only stations whose
+#'   record extends to that year or later are returned. NOAA's inventory
+#'   records years only, so a date is reduced to its year. When `datatypes`
+#'   is also given, the test applies to those data types.
 #' @param regex Logical. Treat `text` as a regular expression rather than a
 #'   literal string (default `FALSE`).
 #' @param limit Integer. Maximum number of results (default 25). Use `Inf`
@@ -60,6 +62,7 @@ noaa_stations <- function(bbox = NULL, text = NULL, datatypes = NULL,
                           active_since = NULL, regex = FALSE, limit = 25L,
                           cache = TRUE, refresh = FALSE, element = NULL) {
   datatypes <- resolve_datatypes(datatypes, element)
+  active_since <- validate_active_since(active_since)
   noaa_step("Searching for stations")
   df <- fetch_station_list(cache = cache, refresh = refresh)
 
@@ -123,6 +126,7 @@ noaa_nearby <- function(lat, lon, radius_km = 50, datatypes = NULL,
                         active_since = NULL, limit = 25L, cache = TRUE,
                         refresh = FALSE, element = NULL) {
   datatypes <- resolve_datatypes(datatypes, element)
+  active_since <- validate_active_since(active_since)
   noaa_step("Searching for nearby stations")
   df <- fetch_station_list(cache = cache, refresh = refresh)
 
@@ -208,7 +212,7 @@ filter_coverage <- function(df, element, active_since, cache = TRUE) {
     inv <- inv[inv$element %in% element, , drop = FALSE]
   }
   if (!is.null(active_since)) {
-    inv <- inv[inv$last_year >= as.integer(active_since), , drop = FALSE]
+    inv <- inv[inv$last_year >= active_since, , drop = FALSE]
   }
 
   if (!is.null(element)) {

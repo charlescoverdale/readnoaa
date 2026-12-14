@@ -48,6 +48,10 @@
   request. This affected every data function, `noaa_stations()`,
   `noaa_nearby()` and `noaa_coverage()`.
 
+## Bug fixes
+
+* `noaa_stations()` and `noaa_nearby()` now accept `active_since` as a date (`"2024-06-01"`, `"2024-06"` or a `Date`) as well as a year. A date string used to coerce to `NA` and silently return no stations; anything unparseable is now an error.
+
 # readnoaa 0.2.2
 
 ## Normals mixed units, and some values were wrong

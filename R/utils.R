@@ -417,3 +417,46 @@ resolve_datatypes <- function(datatypes, element) {
   ))
   if (is.null(datatypes)) element else datatypes
 }
+
+
+#' Normalise `active_since` to an integer year
+#'
+#' Accepts a whole-number year, a `Date`, or a `"YYYY"`, `"YYYY-MM"` or
+#' `"YYYY-MM-DD"` string. The GHCN-D inventory only records years, so dates
+#' are reduced to their year. Anything else is an error rather than a silent
+#' NA, which used to filter out every station.
+#'
+#' @param x The `active_since` argument.
+#' @return An integer year, or `NULL`.
+#' @noRd
+validate_active_since <- function(x) {
+  if (is.null(x)) return(NULL)
+  bad <- function() {
+    cli::cli_abort(c(
+      "{.arg active_since} must be a single year or date.",
+      "i" = "Use e.g. {.code 2024}, {.code \"2024-06-01\"} or {.code Sys.Date() - 365}.",
+      "x" = "Got {.val {format(x)}}."
+    ), call = NULL)
+  }
+  if (length(x) != 1L || is.na(x)) bad()
+  if (inherits(x, "Date") || inherits(x, "POSIXt")) {
+    return(as.integer(format(x, "%Y")))
+  }
+  if (is.numeric(x)) {
+    if (x != round(x)) bad()
+    year <- as.integer(x)
+  } else if (is.character(x)) {
+    x <- trimws(x)
+    if (grepl("^\\d{4}$", x)) {
+      year <- as.integer(x)
+    } else if (grepl("^\\d{4}-\\d{2}(-\\d{2})?$", x)) {
+      year <- as.integer(substr(validate_date(x, "active_since"), 1L, 4L))
+    } else {
+      bad()
+    }
+  } else {
+    bad()
+  }
+  if (year < 1700L || year > 2100L) bad()
+  year
+}

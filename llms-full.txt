@@ -447,7 +447,7 @@ noaa_nearby(
 - `lon`: Numeric. Longitude of the target location.
 - `radius_km`: Numeric. Search radius in kilometres (default 50).
 - `datatypes`: Optional character vector of data type (element) codes, e.g. `"TMAX"`. Only stations reporting all of them are returned.
-- `active_since`: Optional integer year. Only stations whose record extends to that year or later are returned. When `datatypes` is also given, the test applies to those data types.
+- `active_since`: Optional year (e.g. `2024`), or a date given as a `Date` or a `"YYYY-MM-DD"` / `"YYYY-MM"` string. Only stations whose record extends to that year or later are returned. NOAA's inventory records years only, so a date is reduced to its year. When `datatypes` is also given, the test applies to those data types.
 - `limit`: Integer. Maximum number of results (default 25). Use `Inf` for no limit.
 - `cache`: Logical. Use cached station list if available (default `TRUE`).
 - `refresh`: Logical. Ignore any cached copy and refetch (default `FALSE`).
@@ -559,7 +559,7 @@ noaa_stations(
 - `bbox`: Optional numeric vector of length 4 defining a bounding box: `c(south_lat, west_lon, north_lat, east_lon)`.
 - `text`: Optional character string to search station names (case-insensitive). Matched literally unless `regex = TRUE`.
 - `datatypes`: Optional character vector of data type (element) codes, e.g. `"TMAX"`. Only stations reporting all of them are returned.
-- `active_since`: Optional integer year. Only stations whose record extends to that year or later are returned. When `datatypes` is also given, the test applies to those data types.
+- `active_since`: Optional year (e.g. `2024`), or a date given as a `Date` or a `"YYYY-MM-DD"` / `"YYYY-MM"` string. Only stations whose record extends to that year or later are returned. NOAA's inventory records years only, so a date is reduced to its year. When `datatypes` is also given, the test applies to those data types.
 - `regex`: Logical. Treat `text` as a regular expression rather than a literal string (default `FALSE`).
 - `limit`: Integer. Maximum number of results (default 25). Use `Inf` for no limit.
 - `cache`: Logical. Use cached station list if available (default `TRUE`).

@@ -380,3 +380,36 @@ test_that("the deprecated element argument still works but warns", {
     "deprecated"
   )
 })
+
+test_that("active_since accepts years, dates and date strings alike", {
+  expect_identical(validate_active_since(2020), 2020L)
+  expect_identical(validate_active_since(2020L), 2020L)
+  expect_identical(validate_active_since("2020"), 2020L)
+  expect_identical(validate_active_since("2020-06"), 2020L)
+  expect_identical(validate_active_since("2020-06-15"), 2020L)
+  expect_identical(validate_active_since(as.Date("2020-06-15")), 2020L)
+  expect_null(validate_active_since(NULL))
+
+  expect_error(validate_active_since("June 2020"), "single year or date")
+  expect_error(validate_active_since("2020-13-01"), "not a valid date")
+  expect_error(validate_active_since(2020.5), "single year or date")
+  expect_error(validate_active_since(c(2019, 2020)), "single year or date")
+  expect_error(validate_active_since(NA), "single year or date")
+  expect_error(validate_active_since(20), "single year or date")
+})
+
+test_that("a date string for active_since filters like the year", {
+  local_noaa_mock()
+  by_year <- suppressMessages(noaa_stations(
+    bbox = c(40, -75, 41, -73), active_since = 2020
+  ))
+  by_date <- suppressMessages(noaa_stations(
+    bbox = c(40, -75, 41, -73), active_since = "2020-01-01"
+  ))
+  expect_gt(nrow(by_year), 0L)
+  expect_identical(by_date, by_year)
+  expect_error(
+    noaa_stations(bbox = c(40, -75, 41, -73), active_since = "last year"),
+    "single year or date"
+  )
+})
