@@ -18,6 +18,9 @@ articles:
     navbar: ~
     contents:
       - readnoaa
+  - title: "Showcase"
+    contents:
+      - articles/coast
   - title: "Guides"
     contents:
       - finding-stations

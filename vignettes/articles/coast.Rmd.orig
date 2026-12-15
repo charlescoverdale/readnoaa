@@ -1,0 +1,492 @@
+---
+title: "The US coast in five charts"
+description: >
+  Marine heatwaves, a sinking Gulf and a rising Alaska, Hurricane Sandy, the
+  moon's pull on Cook Inlet, and why the sea smooths the seasons: five
+  stories from NOAA's coastal stations, each told with a few lines of
+  readnoaa.
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 8,
+  fig.height = 4.6,
+  fig.align = "center",
+  fig.path = "figures/coast-",
+  dev = "ragg_png",
+  dpi = 200,
+  out.width = "100%",
+  warning = FALSE,
+  message = FALSE
+)
+options(readnoaa.quiet = TRUE)
+
+# Plain full-width images with real alt text, no "plot of chunk" captions.
+knitr::knit_hooks$set(plot = function(x, options) {
+  sprintf('\n<img src="%s" alt="%s" width="100%%" />\n', x,
+          htmltools::htmlEscape(options$fig.alt %||% "", attribute = TRUE))
+})
+
+library(ggplot2)
+
+# House style for every chart in this article.
+ink    <- "#1d2733"
+muted  <- "#6b7684"
+accent <- "#1f5c99"
+warm   <- "#c4442f"
+minus  <- function(x) gsub("-", "−", x)
+
+# Wrap subtitles to the figure width.
+wrap <- function(x, width = 92) paste(strwrap(x, width), collapse = "\n")
+
+theme_coast <- function(base = 11) {
+  theme_minimal(base_size = base, base_family = "Lato") +
+    theme(
+      plot.title = element_text(face = "bold", size = rel(1.35), colour = ink,
+                                margin = margin(b = 4)),
+      plot.subtitle = element_text(colour = muted, margin = margin(b = 14),
+                                   lineheight = 1.15),
+      plot.caption = element_text(colour = muted, size = rel(0.75), hjust = 0,
+                                  margin = margin(t = 12)),
+      plot.title.position = "plot",
+      plot.caption.position = "plot",
+      axis.text = element_text(colour = muted),
+      axis.title = element_text(colour = muted, size = rel(0.85)),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(colour = "#e8ebef", linewidth = 0.4),
+      strip.text = element_text(face = "bold", colour = ink, hjust = 0),
+      legend.position = "top",
+      legend.justification = "left",
+      legend.title = element_text(colour = muted, size = rel(0.85)),
+      plot.background = element_rect(fill = "white", colour = NA),
+      plot.margin = margin(18, 22, 14, 18)
+    )
+}
+```
+
+NOAA's Center for Operational Oceanographic Products and Services runs tide
+gauges from the Arctic to the Caribbean. Some have recorded the sea for more
+than a century; many also log water temperature every six minutes. readnoaa
+reaches all of it with four functions: `noaa_tide_stations()`,
+`noaa_tides()`, `noaa_water_level()` and `noaa_water_temperature()`.
+
+This article tells five stories with them. Each starts from the readnoaa
+calls that fetch its data. The chart styling is left out to keep the page
+readable; the [full source](https://github.com/charlescoverdale/readnoaa/blob/main/vignettes/articles/coast.Rmd.orig)
+has every line.
+
+```{r libs}
+library(readnoaa)
+```
+
+## 1. Marine heatwaves, gauge by gauge
+
+Many tide gauges also log water temperature every six minutes. Compare
+each month with that station's own average for the same calendar month
+and the coast's hot and cold spells stand out, station by station.
+
+```{r hero-data}
+# 48 gauges, 12 per coast, spread north to south. Each has hourly
+# readings in July 2012, 2016 and 2024.
+picks <- c(
+  "9461380", "9462620", "9459881", "9450460", "9457804", "9451600",
+  "9457292", "9452634", "9453220", "9455760", "9455920", "9491094",
+  "8723970", "8670870", "8658120", "8638610", "8571421", "8557380",
+  "8574680", "8545240", "8518750", "8452660", "8418150", "8410140",
+  "8779770", "8775792", "8726520", "8773259", "8761724", "8770971",
+  "8764044", "8768094", "8761305", "8767961", "8747437", "8736897",
+  "9410170", "9410840", "9413450", "9414523", "9414863", "9418767",
+  "9431647", "9440422", "9441102", "9446484", "9444900", "9449880"
+)
+stations <- noaa_tide_stations("watertemp", limit = Inf)
+stations <- stations[stations$station %in% picks, ]
+
+fetch_monthly <- function(id) {
+  x <- noaa_water_temperature(id, "2010-01-01", "2025-12-31")
+  x$month <- format(x$datetime, "%Y-%m")
+  m <- aggregate(water_temperature ~ month, data = x, FUN = mean)
+  n <- aggregate(water_temperature ~ month, data = x, FUN = length)
+  data.frame(station = id, m[n$water_temperature >= 360, ])  # half the hours
+}
+monthly <- do.call(rbind, lapply(stations$station, fetch_monthly))
+
+# Each month against the station's own mean for that calendar month
+monthly$cal <- substr(monthly$month, 6, 7)
+normal <- aggregate(water_temperature ~ station + cal, data = monthly,
+                    FUN = mean)
+names(normal)[3] <- "normal"
+monthly <- merge(monthly, normal)
+monthly$anomaly <- monthly$water_temperature - monthly$normal
+nrow(monthly)
+```
+
+```{r hero-qc, echo = FALSE}
+# Three-month running mean within each station (needs two of three months).
+monthly$date <- as.Date(paste0(monthly$month, "-01"))
+smooth_station <- function(d) {
+  all <- format(seq(min(d$date), max(d$date), by = "month"), "%Y-%m")
+  v <- setNames(d$anomaly, d$month)[all]
+  s <- vapply(seq_along(v), function(i) {
+    w <- v[max(1, i - 1):min(length(v), i + 1)]
+    if (!is.na(v[i]) && sum(!is.na(w)) >= 2) mean(w, na.rm = TRUE) else NA_real_
+  }, numeric(1))
+  data.frame(station = d$station[1], month = all, smooth = s)
+}
+sm <- do.call(rbind, lapply(split(monthly, monthly$station), smooth_station))
+hm <- merge(monthly, sm)
+hm <- merge(hm, stations[, c("station", "name", "latitude")])
+
+# Region from the CO-OPS ID, which runs around the coast: 84-87 Atlantic
+# (Maine to the Keys), 87 from Key West on the Gulf, 94 the Pacific, 945
+# onwards Alaska.
+id <- as.integer(hm$station)
+hm$region <- factor(
+  ifelse(id >= 9450000, "Alaska", ifelse(id >= 9400000, "Pacific",
+  ifelse(id >= 8724500 & id < 8800000, "Gulf of Mexico", "Atlantic"))),
+  levels = c("Alaska", "Pacific", "Gulf of Mexico", "Atlantic"))
+
+# Screen out sensor faults: a month more than 2 degrees from the median of
+# the station's four nearest neighbours (by latitude, same coast).
+st <- unique(hm[, c("station", "region", "latitude")])
+neighbours <- lapply(seq_len(nrow(st)), function(i) {
+  o <- st[st$region == st$region[i] & st$station != st$station[i], ]
+  o$station[order(abs(o$latitude - st$latitude[i]))][1:4]
+})
+names(neighbours) <- st$station
+hm$neighbours <- mapply(function(s, m) {
+  median(hm$smooth[hm$station %in% neighbours[[s]] & hm$month == m],
+         na.rm = TRUE)
+}, hm$station, hm$month)
+hm$outlier <- !is.na(hm$smooth) & !is.na(hm$neighbours) &
+  abs(hm$smooth - hm$neighbours) > 2
+screened <- mean(hm$outlier[!is.na(hm$smooth)])
+hm <- hm[!is.na(hm$smooth) & !hm$outlier, ]
+
+hm$label <- sub(",.*", "", hm$name)
+hm$label[hm$label == "Coast Guard Sector Mobile"] <- "Mobile"
+hm$label[hm$label == "Bay Waveland Yacht Club"] <- "Bay Waveland"
+lv <- unique(hm[order(hm$region, -hm$latitude), "label"])
+hm$label <- factor(hm$label, levels = rev(lv))
+```
+
+```{r hero-chart, echo = FALSE, fig.height = 8, fig.alt = "Heat map of three-month water temperature anomalies at 48 US tide gauges from 2010 to 2025, grouped into Alaska, the Pacific, the Gulf of Mexico and the Atlantic. A solid red block runs through every Alaska and Pacific gauge from 2014 to 2016, the marine heatwave known as the Blob. Smaller red blocks mark the northwest Atlantic in 2012 and the Gulf in 2023 and 2024."}
+ev <- data.frame(
+  region = factor(c("Alaska", "Pacific", "Gulf of Mexico", "Atlantic"),
+                  levels = levels(hm$region)),
+  start = as.Date(c("2014-01-01", "2014-01-01", "2023-05-01", "2012-01-01")),
+  end   = as.Date(c("2016-12-31", "2016-12-31", "2024-12-31", "2012-12-31")),
+  text  = c("The Blob, 2014\u201316", "The Blob", "Gulf heat, 2023\u201324",
+            "2012 heatwave"),
+  lx    = as.Date(c("2014-01-01", "2014-01-01", "2024-12-31", "2012-01-01")),
+  hj    = c(0, 0, 1, 0)
+)
+
+ggplot(hm, aes(date, label, fill = smooth)) +
+  geom_tile(width = 32, height = 0.88) +
+  geom_rect(data = ev, aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf),
+            inherit.aes = FALSE, fill = NA, colour = ink, linewidth = 0.45) +
+  geom_label(data = ev, aes(x = lx, y = Inf, label = text, hjust = hj),
+             inherit.aes = FALSE, vjust = 1, family = "Lato",
+             fontface = "bold", size = 2.9, colour = ink, fill = "white",
+             linewidth = 0, label.padding = unit(0.15, "lines"),
+             label.r = unit(0, "lines")) +
+  scale_fill_gradient2(
+    low = "#2166ac", mid = "#f7f7f7", high = "#b2182b", midpoint = 0,
+    limits = c(-2.5, 2.5), oob = scales::squish, breaks = -2:2,
+    labels = function(x) minus(paste0(ifelse(x > 0, "+", ""), x, "\u00b0C")),
+    name = "Water temperature compared with the station's normal for that month"
+  ) +
+  facet_grid(region ~ ., scales = "free_y", space = "free_y", switch = "y") +
+  scale_x_date(date_breaks = "2 years", date_labels = "%Y", expand = c(0, 0)) +
+  guides(fill = guide_colourbar(barwidth = unit(18, "lines"),
+                                barheight = unit(0.5, "lines"),
+                                title.position = "top")) +
+  labs(x = NULL, y = NULL, title = "The Pacific's Blob, gauge by gauge",
+       subtitle = wrap(paste0(
+         "Water temperature at 48 NOAA tide gauges, 2010 to 2025: each ",
+         "station against its own average for the calendar month, as a ",
+         "three-month running mean. The Blob, a marine heatwave, warmed the ",
+         "whole Pacific coast from 2014 to 2016. Grey marks gaps in the ",
+         "record, or months where a gauge disagreed with its neighbours by ",
+         "more than 2\u00b0C.")),
+       caption = "Source: NOAA CO-OPS, via readnoaa::noaa_water_temperature() and noaa_tide_stations()") +
+  theme_coast() +
+  theme(panel.grid = element_blank(),
+        axis.text.y = element_text(size = rel(0.72)),
+        strip.placement = "outside",
+        strip.text.y.left = element_text(angle = 0, face = "bold", hjust = 1,
+                                         vjust = 1, colour = ink),
+        panel.spacing.y = unit(0.7, "lines"),
+        panel.background = element_rect(fill = "#c9cfd6", colour = NA),
+        axis.ticks.x = element_line(colour = "#c9cfd6"))
+```
+
+From late 2013 a vast patch of warm water, nicknamed the Blob, sat off
+the Pacific coast of North America. Nearly every gauge from the Aleutians to
+San Diego turned red during 2014 and stayed red into 2016. Other events
+stand out too:
+
+* the northwest Atlantic's 2012 heatwave, strongest in the Gulf of Maine
+  and New England;
+* the bitter winters of 2014 and 2015, blue across the Gulf and Atlantic;
+* the Gulf's record heat of 2023 and 2024.
+
+Tide gauges are not built for climate monitoring. Sensors drift, fail and
+are moved, and harbours run warmer or cooler than the open sea. Months
+where a gauge disagreed with its four nearest neighbours by more than 2°C
+are greyed out: `r round(100 * screened, 1)`% of the record, nearly half of it at
+two Gulf gauges, Bulk Terminal and Shell Beach, whose sensors went astray.
+
+
+## 2. Sea level is falling in Alaska
+
+Monthly mean sea level goes back to 1900 at the oldest gauges. Four of them
+tell four different stories, because a tide gauge is bolted to land, and
+land moves too.
+
+```{r msl-data}
+gauges <- c(Juneau = "9452210", `San Francisco` = "9414290",
+            `New York` = "8518750", Galveston = "8771450")
+
+msl <- do.call(rbind, lapply(names(gauges), function(place) {
+  x <- noaa_water_level(gauges[[place]], "1900-01-01", "2025-12-31",
+                        interval = "monthly", datum = "MSL")
+  data.frame(place = place, date = x$date, msl = x$msl)
+}))
+
+msl$year <- as.numeric(format(msl$date, "%Y")) +
+  (as.numeric(format(msl$date, "%m")) - 0.5) / 12
+
+trends <- sapply(split(msl, msl$place),
+                 function(d) 1000 * coef(lm(msl ~ year, data = d))[[2]])
+round(sort(trends), 1)
+```
+
+```{r msl-chart, echo = FALSE, fig.height = 4.4, fig.alt = "Four small charts of monthly mean sea level since 1900. Juneau falls 13.5 mm a year, San Francisco rises 2.0, New York 3.2 and Galveston 6.6."}
+tr <- data.frame(place = names(trends), mm = unname(trends))
+lv <- tr$place[order(tr$mm)]
+msl$place <- factor(msl$place, levels = lv)
+tr$place <- factor(tr$place, levels = lv)
+tr$lab <- minus(sprintf("%+.1f mm a year", tr$mm))
+cols <- c(Juneau = accent, `San Francisco` = "#6f9bcc",
+          `New York` = "#d9774f", Galveston = warm)
+
+ggplot(msl, aes(year, msl)) +
+  geom_hline(yintercept = 0, colour = "#c9ced5", linewidth = 0.3) +
+  geom_line(colour = "#c3ccd6", linewidth = 0.25) +
+  geom_smooth(aes(colour = place), method = "lm", formula = y ~ x,
+              se = FALSE, linewidth = 1.2) +
+  geom_text(data = tr, aes(x = 2025, y = -0.9, label = lab, colour = place),
+            hjust = 1, vjust = 0, family = "Lato", fontface = "bold",
+            size = 3.5) +
+  scale_colour_manual(values = cols, guide = "none") +
+  facet_wrap(~place, nrow = 1) +
+  scale_y_continuous(labels = function(x) minus(paste0(x, " m")),
+                     breaks = seq(-1, 1, 0.5)) +
+  scale_x_continuous(breaks = c(1925, 1975, 2025)) +
+  coord_cartesian(ylim = c(-0.9, 1.05)) +
+  labs(x = NULL, y = NULL, title = "Sea level is falling in Alaska",
+       subtitle = wrap(paste0(
+         "Monthly mean sea level at four tide gauges, with linear trends. ",
+         "Juneau's land is still rising as glaciers melt and the weight of ice comes off; ",
+         "Galveston's is sinking. A tide gauge measures the sea and the ",
+         "ground it stands on.")),
+       caption = "Source: NOAA CO-OPS monthly mean water level, via readnoaa::noaa_water_level()") +
+  theme_coast() +
+  theme(panel.spacing = unit(1.2, "lines"))
+```
+
+Juneau's sea level has fallen by more than a metre since the 1930s: the
+land is rebounding as the glaciers around it have melted since the Little
+Ice Age, and it is rising faster than the ocean. Galveston has the opposite
+problem: the Texas coast is subsiding, partly from groundwater and oil
+extraction, so the local rise is more than three times San Francisco's.
+These are relative trends, the numbers that matter to anyone who owns a
+harbour wall.
+
+## 3. Hurricane Sandy's surge
+
+A storm surge is the gap between what the water did and what the tide
+tables said it would do. readnoaa returns both on the same timestamps, so
+the surge is a subtraction.
+
+```{r sandy-data}
+obs  <- noaa_water_level("8518750", "2012-10-25", "2012-11-02",
+                         tz = "America/New_York")
+pred <- noaa_tides("8518750", "2012-10-25", "2012-11-02", interval = "h",
+                   tz = "America/New_York")
+
+sandy <- merge(obs[, c("datetime", "water_level")],
+               pred[, c("datetime", "prediction")], by = "datetime")
+sandy$surge <- sandy$water_level - sandy$prediction
+
+sandy[which.max(sandy$water_level),
+      c("datetime", "water_level", "prediction", "surge")]
+```
+
+```{r sandy-chart, echo = FALSE, fig.alt = "Hourly water level at the Battery, New York, 25 October to 2 November 2012. Observed water tracks the predicted tide until Hurricane Sandy, peaking at 4.26 m at 9pm on 29 October, 2.8 m above the prediction."}
+s <- sandy
+s$datetime <- as.POSIXct(format(s$datetime, tz = "America/New_York"),
+                         tz = "UTC")
+pk <- s[which.max(s$water_level), ]
+
+ggplot(s, aes(datetime)) +
+  geom_ribbon(aes(ymin = pmin(prediction, water_level), ymax = water_level),
+              fill = warm, alpha = 0.16) +
+  geom_line(aes(y = prediction), colour = muted, linewidth = 0.5,
+            linetype = "22") +
+  geom_line(aes(y = water_level), colour = warm, linewidth = 0.9) +
+  annotate("text", x = pk$datetime + 3600 * 5, y = pk$water_level,
+           hjust = 0, vjust = 1, family = "Lato", colour = ink, size = 3.8,
+           lineheight = 1.1,
+           label = sprintf("%.2f m at 9pm on 29 October,\n%.1f m above the predicted tide",
+                           pk$water_level, pk$surge)) +
+  annotate("text", x = as.POSIXct("2012-10-31 18:00", tz = "UTC"), y = 2.25,
+           label = "Observed", colour = warm, family = "Lato",
+           fontface = "bold", size = 3.6, hjust = 0) +
+  annotate("text", x = as.POSIXct("2012-10-31 18:00", tz = "UTC"), y = -0.25,
+           label = "Predicted tide", colour = muted, family = "Lato",
+           size = 3.6, hjust = 0) +
+  scale_y_continuous(labels = function(x) paste0(x, " m")) +
+  scale_x_datetime(date_breaks = "1 day", date_labels = "%e %b") +
+  labs(x = NULL, y = NULL,
+       title = "Hurricane Sandy put 2.8 metres of extra water into Manhattan",
+       subtitle = wrap(paste0(
+         "Observed and predicted hourly water level at the Battery, New York ",
+         "local time, metres above mean lower low water. The surge peaked ",
+         "within an hour of high tide on the night of a full moon.")),
+       caption = "Source: NOAA CO-OPS station 8518750, via readnoaa::noaa_water_level() and noaa_tides()") +
+  theme_coast()
+```
+
+Sandy's timing was the worst case: the predicted high tide was at 8:48pm
+and the surge peaked twelve minutes later. Six hours either way, at low
+tide, the same surge would have topped out about 1.4 metres lower. For any
+gauge and any storm, the same three lines measure the surge.
+
+## 4. The moon's pull on Cook Inlet
+
+Tide predictions are pure astronomy, so `noaa_tides()` works for dates in
+the future as easily as the past. Anchorage, at the head of Cook Inlet, has
+one of the largest tidal ranges in the world.
+
+```{r anc-data}
+anc <- noaa_tides("9455920", "2026-03-01", "2026-04-30", interval = "h")
+
+anc$day <- as.Date(anc$datetime, tz = "America/Anchorage")
+daily_range <- tapply(anc$prediction, anc$day, function(x) diff(range(x)))
+range(daily_range)
+```
+
+```{r anc-chart, echo = FALSE, fig.height = 4.4, fig.alt = "Predicted hourly tide at Anchorage for March and April 2026. The daily range swells to about 10.7 m shortly after each new and full moon and shrinks to about 5 m between them."}
+a <- anc
+a$t <- as.POSIXct(format(a$datetime, tz = "America/Anchorage"), tz = "UTC")
+
+# New and full moons from the mean synodic month, good to a few hours.
+new_moon <- as.POSIXct("2000-01-06 18:14", tz = "UTC")
+syn <- 29.530588853
+k <- ceiling(as.numeric(difftime(min(a$datetime), new_moon, units = "days")) / syn) + (-1:3)
+moons <- rbind(
+  data.frame(t = new_moon + k * syn * 86400, kind = "New moon"),
+  data.frame(t = new_moon + (k + 0.5) * syn * 86400, kind = "Full moon")
+)
+moons$t <- as.POSIXct(format(moons$t, tz = "America/Anchorage"), tz = "UTC")
+moons <- moons[moons$t >= min(a$t) & moons$t <= max(a$t), ]
+moons <- moons[order(moons$t), ]
+top <- max(a$prediction) + 0.9
+
+ggplot(a, aes(t, prediction)) +
+  geom_vline(data = moons, aes(xintercept = t), colour = "#d5dbe2",
+             linewidth = 0.4) +
+  geom_line(colour = accent, linewidth = 0.35) +
+  geom_point(data = moons, aes(x = t, y = top, fill = kind), shape = 21,
+             size = 5, colour = ink, stroke = 0.5) +
+  geom_text(data = moons[1:2, ], aes(x = t + 3600 * 22, y = top, label = kind),
+            hjust = 0, family = "Lato", colour = muted, size = 3.6) +
+  scale_fill_manual(values = c(`New moon` = ink, `Full moon` = "white"),
+                    guide = "none") +
+  scale_y_continuous(labels = function(x) minus(paste0(x, " m")),
+                     breaks = seq(0, 10, 2.5)) +
+  scale_x_datetime(date_breaks = "1 week", date_labels = "%e %b") +
+  labs(x = NULL, y = NULL,
+       title = "Anchorage's tide swings ten metres, then barely five",
+       subtitle = wrap(sprintf(paste0(
+         "Predicted hourly tide at Anchorage, Alaska, March and April 2026, ",
+         "metres above mean lower low water. The daily range peaks at %.1f m ",
+         "a day or two after each new and full moon, when sun and moon pull ",
+         "together, and falls to %.1f m between them."),
+         max(daily_range), min(daily_range))),
+       caption = "Source: NOAA CO-OPS station 9455920, via readnoaa::noaa_tides(). Moon phases from the mean synodic month.") +
+  theme_coast()
+```
+
+The spring tides arrive a day or two after the new and full moons, not on
+them: the ocean takes time to respond to the pull. That lag, the "age of
+the tide", is visible in every cycle above.
+
+## 5. The sea smooths the seasons
+
+Valdez sits at the head of a fjord off Prince William Sound. The tide gauge
+logs the harbour's temperature; a weather station 1.4 km away logs the air.
+`noaa_water_temperature()` and `noaa_daily()` put them side by side.
+
+```{r valdez-data}
+water <- noaa_water_temperature("9454240", "2023-01-01", "2025-12-31")
+air   <- noaa_daily("USC00509687", "2023-01-01", "2025-12-31",
+                    datatypes = c("TMAX", "TMIN"))
+
+water$date <- as.Date(water$datetime)
+water_daily <- aggregate(water_temperature ~ date, data = water, FUN = mean)
+air$air_temperature <- (air$tmax + air$tmin) / 2
+
+range(water_daily$water_temperature)
+range(air$air_temperature, na.rm = TRUE)
+```
+
+```{r valdez-chart, echo = FALSE, fig.height = 4.4, fig.alt = "Daily mean air and harbour water temperature at Valdez, Alaska, 2023 to 2025. Air swings from about minus 19 to 17 degrees Celsius; the water stays between about 3.5 and 14 degrees and peaks a month later."}
+d <- rbind(
+  data.frame(date = water_daily$date, temp = water_daily$water_temperature,
+             what = "Harbour water"),
+  data.frame(date = air$date, temp = air$air_temperature, what = "Air")
+)
+d <- d[!is.na(d$temp), ]
+
+ggplot(d, aes(date, temp, colour = what)) +
+  geom_hline(yintercept = 0, colour = "#c9ced5", linewidth = 0.3) +
+  geom_line(data = d[d$what == "Air", ], linewidth = 0.35, alpha = 0.9) +
+  geom_line(data = d[d$what != "Air", ], linewidth = 1.1) +
+  annotate("text", x = as.Date("2024-06-15"), y = -11, label = "Air",
+           colour = "#9aa6b3", family = "Lato", fontface = "bold", size = 4,
+           hjust = 0) +
+  annotate("text", x = as.Date("2023-10-25"), y = 13.3,
+           label = "Harbour water", colour = accent, family = "Lato",
+           fontface = "bold", size = 4, hjust = 0) +
+  scale_colour_manual(values = c(Air = "#b3bdc8", `Harbour water` = accent),
+                      guide = "none") +
+  scale_y_continuous(labels = function(x) minus(paste0(x, "°C"))) +
+  scale_x_date(date_breaks = "6 months", date_labels = "%b %Y") +
+  labs(x = NULL, y = NULL, title = "The sea smooths the seasons",
+       subtitle = wrap(paste0(
+         "Daily mean temperature at Valdez, Alaska, 2023 to 2025. The ",
+         "harbour's seasonal swing is a third of the air's, and it peaks a ",
+         "month later, in late August rather than late July. Its daily mean ",
+         "never fell below 3.5°C.")),
+       caption = "Source: NOAA CO-OPS station 9454240 (water) and GHCN-Daily station USC00509687 (air), via readnoaa::noaa_water_temperature() and noaa_daily()") +
+  theme_coast()
+```
+
+Water holds heat far better than air, so the harbour lags the weather and
+never follows it to extremes. Through the coldest snaps of the past three
+winters, when the air's daily mean fell to −19°C, the harbour's never fell
+below 3.5°C.
+
+## Where next
+
+* `noaa_tide_stations()` lists every station; pass `type = "watertemp"`
+  for those with a temperature sensor.
+* The [tides guide](tides.html) covers datums, units, time zones and the
+  request limits readnoaa handles for you.
+* Long requests are split into the chunks NOAA allows and cached, so
+  sixteen years of hourly readings is still one function call.

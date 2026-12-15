@@ -13,3 +13,4 @@
 ^\.[^/]+$
 ^codemeta\.json$
 ^dev$
+^vignettes/articles$

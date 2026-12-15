@@ -4,19 +4,22 @@
 #   Rscript vignettes/precompute.R
 #
 # This knits each .Rmd.orig into the .Rmd that ships with the package.
-# Figures are saved to vignettes/figures/ and committed alongside the .Rmd.
+# Figures are committed alongside the .Rmd files.
 
 library(knitr)
 
-dir.create("vignettes/figures", showWarnings = FALSE)
-
+# Knit from each file's own folder so figures land beside it:
+# vignettes/figures/ for the CRAN vignettes, vignettes/articles/figures/ for
+# the pkgdown-only articles (which are .Rbuildignored and need ragg).
 orig_files <- list.files("vignettes", pattern = "\\.Rmd\\.orig$",
-                         full.names = TRUE)
+                         full.names = TRUE, recursive = TRUE)
 
 for (orig in orig_files) {
-  out <- sub("\\.orig$", "", orig)
-  message("Rendering ", basename(orig), " -> ", basename(out))
-  knit(orig, output = out)
+  message("Rendering ", orig)
+  withr::with_dir(dirname(orig), {
+    dir.create("figures", showWarnings = FALSE)
+    knit(basename(orig), output = sub("\\.orig$", "", basename(orig)))
+  })
 }
 
-message("Done. Commit the .Rmd files and vignettes/figures/ directory.")
+message("Done. Commit the .Rmd files and their figures/ directories.")
