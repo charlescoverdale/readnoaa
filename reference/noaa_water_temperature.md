@@ -117,10 +117,10 @@ try({
                          tz = "America/Los_Angeles")
 })
 #> ℹ Fetching water temperature for station 9454240
-#> ✔ Fetching water temperature for station 9454240 [94ms]
+#> ✔ Fetching water temperature for station 9454240 [41ms]
 #> 
 #> ℹ Fetching water temperature for station 9413450
-#> ✔ Fetching water temperature for station 9413450 [104ms]
+#> ✔ Fetching water temperature for station 9413450 [42ms]
 #> 
 #>     station            datetime water_temperature x n r
 #> 1   9413450 2025-06-30 17:00:00              54.1 0 0 0

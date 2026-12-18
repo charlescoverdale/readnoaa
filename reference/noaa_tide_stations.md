@@ -154,13 +154,13 @@ try({
   noaa_tide_stations("watertemp", state = "AK")
 })
 #> ℹ Fetching CO-OPS station list
-#> ✔ Fetching CO-OPS station list [450ms]
+#> ✔ Fetching CO-OPS station list [290ms]
 #> 
 #> ℹ Fetching CO-OPS station list
-#> ✔ Fetching CO-OPS station list [261ms]
+#> ✔ Fetching CO-OPS station list [164ms]
 #> 
 #> ℹ Fetching CO-OPS station list
-#> ✔ Fetching CO-OPS station list [89ms]
+#> ✔ Fetching CO-OPS station list [88ms]
 #> 
 #>    station                         name state latitude longitude utc_offset
 #> 1  9450460                    Ketchikan    AK 55.33194 -131.6261         -9

@@ -66,200 +66,219 @@
 
     
     
-<p>Every NOAA data request needs a station ID. This vignette shows how
-to find the right station for your analysis, and how to avoid stations
-that look right but have stopped reporting.</p>
-<div class="section level2">
-<h2 id="by-location">By location<a class="anchor" aria-label="anchor" href="#by-location"></a>
-</h2>
-<p><code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> finds the closest stations to a
-latitude/longitude point:</p>
+<p>Every readnoaa data request starts with a station ID, and picking the
+wrong one is the most common way to get an empty result or a short,
+patchy series. NOAA’s station list includes every station that has ever
+reported, so most of what it holds is history. This guide shows how to
+find a station that records what you need and is still doing it.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/readnoaa/">readnoaa</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/readnoaa/">readnoaa</a></span><span class="op">)</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="the-station-list-is-mostly-history">The station list is mostly history<a class="anchor" aria-label="anchor" href="#the-station-list-is-mostly-history"></a>
+</h2>
+<p><code><a href="../reference/noaa_stations.html">noaa_stations()</a></code> searches the full GHCN-Daily list. With
+<code>limit = Inf</code> it returns everything;
+<code>active_since</code> keeps only stations that have reported in or
+after a given year.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">all_stations</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_stations.html">noaa_stations</a></span><span class="op">(</span>limit <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
+<span><span class="va">active</span>       <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_stations.html">noaa_stations</a></span><span class="op">(</span>active_since <span class="op">=</span> <span class="fl">2025</span>, limit <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">syd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_nearby.html">noaa_nearby</a></span><span class="op">(</span><span class="op">-</span><span class="fl">33.87</span>, <span class="fl">151.21</span>, radius_km <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Searching for nearby stations</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Searching for nearby stations <span style="color: #B2B2B2;">[2.3s]</span></span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="va">syd</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"name"</span>, <span class="st">"distance_km"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>listed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">all_stations</span><span class="op">)</span>, reporting_since_2025 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">active</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;               listed reporting_since_2025 </span></span>
+<span><span class="co">#&gt;               133041                43703</span></span></code></pre></div>
+<p><img src="figures/finding-stations-world-map-1.png" alt="World map of all 133,041 stations in the GHCN-Daily list. Grey dots are stations that have stopped reporting; blue dots are the 43,703 that have reported since the start of 2025. Active stations are densest in the United States, Canada, Europe and Australia; much of Africa, South America and Asia is grey." width="100%"></p>
+</div>
+<div class="section level2">
+<h2 id="the-nearest-station-is-usually-the-wrong-one">The nearest station is usually the wrong one<a class="anchor" aria-label="anchor" href="#the-nearest-station-is-usually-the-wrong-one"></a>
+</h2>
+<p><code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> searches by distance from a point and
+returns the closest stations first, 25 by default. Here are the stations
+nearest central Sydney:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">syd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_nearby.html">noaa_nearby</a></span><span class="op">(</span><span class="op">-</span><span class="fl">33.87</span>, <span class="fl">151.21</span>, radius_km <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">syd</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"name"</span>, <span class="st">"distance_km"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       station                          name distance_km</span></span>
 <span><span class="co">#&gt; 1 ASN00066006        SYDNEY BOTANIC GARDENS   0.6967202</span></span>
 <span><span class="co">#&gt; 2 ASN00066062     SYDNEY (OBSERVATORY HILL)   1.1324809</span></span>
 <span><span class="co">#&gt; 3 ASN00066139                    PADDINGTON   1.6030305</span></span>
 <span><span class="co">#&gt; 4 ASN00066015           CROWN ST. RESERVOIR   1.7433853</span></span>
 <span><span class="co">#&gt; 5 ASN00066149 GLEBE POINT SYD. WATER SUPPLY   2.4923022</span></span></code></pre></div>
-<p>To filter to only active stations, add <code>element</code> and
-<code>active_since</code>:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">syd_active</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_nearby.html">noaa_nearby</a></span><span class="op">(</span><span class="op">-</span><span class="fl">33.87</span>, <span class="fl">151.21</span>, radius_km <span class="op">=</span> <span class="fl">30</span>,</span>
-<span>                          datatypes <span class="op">=</span> <span class="st">"TMAX"</span>, active_since <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Searching for nearby stations</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Searching for nearby stations <span style="color: #B2B2B2;">[261ms]</span></span></span>
+<p><code><a href="../reference/noaa_coverage.html">noaa_coverage()</a></code> reads NOAA’s station inventory and
+reports, for each station and variable, the first and last year with
+data. Run it on all 25 at once:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cov</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_coverage.html">noaa_coverage</a></span><span class="op">(</span><span class="va">syd</span><span class="op">$</span><span class="va">station</span><span class="op">)</span></span>
+<span><span class="va">cov</span> <span class="op">&lt;-</span> <span class="va">cov</span><span class="op">[</span><span class="va">cov</span><span class="op">$</span><span class="va">element</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PRCP"</span>, <span class="st">"TMAX"</span><span class="op">)</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">cov</span><span class="op">$</span><span class="va">element</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading the GHCN-Daily element inventory (~36 MB, cached after first use).</span></span>
-<span><span class="va">syd_active</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"name"</span>, <span class="st">"distance_km"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; PRCP TMAX </span></span>
+<span><span class="co">#&gt;   23    4</span></span>
+<span><span class="va">cov</span><span class="op">[</span><span class="va">cov</span><span class="op">$</span><span class="va">element</span> <span class="op">==</span> <span class="st">"TMAX"</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;         station element first_year last_year years</span></span>
+<span><span class="co">#&gt; 9   ASN00066009    TMAX       1966      1967     2</span></span>
+<span><span class="co">#&gt; 40  ASN00066062    TMAX       1859      2020   162</span></span>
+<span><span class="co">#&gt; 82  ASN00066160    TMAX       1968      1975     8</span></span>
+<span><span class="co">#&gt; 101 ASN00066196    TMAX       1997      2026    30</span></span></code></pre></div>
+<p>Of the 25 stations nearest the city centre, 23 have ever recorded
+rainfall and only four have ever recorded temperature. Observatory Hill,
+Sydney’s reference station since 1859, stopped reporting to GHCN-Daily
+in 2020. The only one still recording temperature is Wedding Cake West,
+a light structure in the harbour, 5.9 km out.</p>
+<p><img src="figures/finding-stations-sydney-chart-1.png" alt="Timeline of the record held by each of the 25 stations nearest central Sydney, ordered by distance. Most are thin grey rainfall-only records that ended decades ago. Four have temperature records, drawn thick: Observatory Hill from 1859 to 2020, two short records in the 1960s and 1970s, and Sydney Harbour Wedding Cake West from 1997 to 2026, the only one still running." width="100%"></p>
+</div>
+<div class="section level2">
+<h2 id="filter-before-you-fetch">Filter before you fetch<a class="anchor" aria-label="anchor" href="#filter-before-you-fetch"></a>
+</h2>
+<p><code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> and <code><a href="../reference/noaa_stations.html">noaa_stations()</a></code> take the
+same two filters as the example above: <code>datatypes</code> keeps
+stations that have ever recorded the variables you name, and
+<code>active_since</code> keeps stations that have reported them in or
+after a given year. Together they turn the 25 nearest stations into the
+stations you can use:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/noaa_nearby.html">noaa_nearby</a></span><span class="op">(</span><span class="op">-</span><span class="fl">33.87</span>, <span class="fl">151.21</span>, radius_km <span class="op">=</span> <span class="fl">30</span>, datatypes <span class="op">=</span> <span class="st">"TMAX"</span>,</span>
+<span>            active_since <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"name"</span>, <span class="st">"distance_km"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;       station                           name distance_km</span></span>
 <span><span class="co">#&gt; 1 ASN00066196 SYDNEY HARBOUR (WEDDING CAKE W    5.859814</span></span>
 <span><span class="co">#&gt; 2 ASN00066037             SYDNEY AIRPORT AMO    9.162697</span></span>
 <span><span class="co">#&gt; 3 ASN00066194      CANTERBURY RACECOURSE AWS    9.760497</span></span>
 <span><span class="co">#&gt; 4 ASN00066124 PARRAMATTA NORTH (MASONS DRIVE   19.748268</span></span>
-<span><span class="co">#&gt; 5 ASN00066059               TERREY HILLS AWS   19.976242</span></span></code></pre></div>
+<span><span class="co">#&gt; 5 ASN00066059               TERREY HILLS AWS   19.976242</span></span>
+<span><span class="co">#&gt; 6 ASN00066137          BANKSTOWN AIRPORT AWS   21.319963</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="by-name">By name<a class="anchor" aria-label="anchor" href="#by-name"></a>
+<h2 id="searching-by-name">Searching by name<a class="anchor" aria-label="anchor" href="#searching-by-name"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<p><code>text</code> matches station names, ignoring case. It is a plain
+text match unless you set <code>regex = TRUE</code>:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/noaa_stations.html">noaa_stations</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">"Tokyo"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"name"</span>, <span class="st">"latitude"</span>, <span class="st">"longitude"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Searching for stations</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Searching for stations <span style="color: #B2B2B2;">[166ms]</span></span></span>
-<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;       station  name latitude longitude</span></span>
 <span><span class="co">#&gt; 1 JA000047662 TOKYO   35.683  139.7670</span></span>
 <span><span class="co">#&gt; 2 JAW00043311 TOKYO   35.550  139.7667</span></span></code></pre></div>
+<p>Names are as NOAA records them: capitals, cut at 30 characters and
+often abbreviated. Searching for <code>"CENTRAL PARK"</code> misses New
+York’s station, which the list calls <code>"NY CITY CNTRL PARK"</code>,
+so search for a short fragment and check the coordinates:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/noaa_stations.html">noaa_stations</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">"CNTRL PARK"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"name"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;       station                    name</span></span>
+<span><span class="co">#&gt; 1 USC00052221 DENVER CNTRL PARK 1 SSE</span></span>
+<span><span class="co">#&gt; 2 USW00094728      NY CITY CNTRL PARK</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="checking-what-a-station-records">Checking what a station records<a class="anchor" aria-label="anchor" href="#checking-what-a-station-records"></a>
+<h2 id="what-a-station-records">What a station records<a class="anchor" aria-label="anchor" href="#what-a-station-records"></a>
 </h2>
-<p>Stations vary enormously in what they measure.
-<code><a href="../reference/noaa_coverage.html">noaa_coverage()</a></code> shows the full picture:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/noaa_coverage.html">noaa_coverage</a></span><span class="op">(</span><span class="st">"UKM00003772"</span>,</span>
-<span>              datatypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TMAX"</span>, <span class="st">"TMIN"</span>, <span class="st">"PRCP"</span>, <span class="st">"SNOW"</span><span class="op">)</span><span class="op">)</span></span>
+<p>Stations differ a great deal in what they measure.
+<code><a href="../reference/noaa_coverage.html">noaa_coverage()</a></code> with no <code>datatypes</code> lists
+everything:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_coverage.html">noaa_coverage</a></span><span class="op">(</span><span class="st">"USW00094728"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">cp</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 59</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cp</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">cp</span><span class="op">$</span><span class="va">first_year</span><span class="op">)</span>, <span class="op">]</span>, <span class="fl">8</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        station element first_year last_year years</span></span>
+<span><span class="co">#&gt; 17 USW00094728    PRCP       1869      2026   158</span></span>
+<span><span class="co">#&gt; 22 USW00094728    SNOW       1869      2026   158</span></span>
+<span><span class="co">#&gt; 25 USW00094728    TMAX       1869      2026   158</span></span>
+<span><span class="co">#&gt; 26 USW00094728    TMIN       1869      2026   158</span></span>
+<span><span class="co">#&gt; 9  USW00094728    DASF       1877      1911    35</span></span>
+<span><span class="co">#&gt; 14 USW00094728    MDSF       1877      1911    35</span></span>
+<span><span class="co">#&gt; 23 USW00094728    SNWD       1888      2026   139</span></span>
+<span><span class="co">#&gt; 44 USW00094728    WT04       1891      2026   136</span></span></code></pre></div>
+<p>For a short list of variables, missing rows mean the station never
+recorded them. Heathrow, for example, has no snowfall record:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/noaa_coverage.html">noaa_coverage</a></span><span class="op">(</span><span class="st">"UKM00003772"</span>, datatypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TMAX"</span>, <span class="st">"TMIN"</span>, <span class="st">"PRCP"</span>, <span class="st">"SNOW"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       station element first_year last_year years</span></span>
 <span><span class="co">#&gt; 1 UKM00003772    PRCP       1949      2025    77</span></span>
 <span><span class="co">#&gt; 2 UKM00003772    TMAX       1973      2025    53</span></span>
 <span><span class="co">#&gt; 3 UKM00003772    TMIN       1973      2025    53</span></span></code></pre></div>
-<p>Heathrow records temperature and precipitation but not snowfall: the
-SNOW row is simply absent.</p>
 </div>
 <div class="section level2">
-<h2 id="visualising-station-coverage">Visualising station coverage<a class="anchor" aria-label="anchor" href="#visualising-station-coverage"></a>
+<h2 id="a-reusable-helper">A reusable helper<a class="anchor" aria-label="anchor" href="#a-reusable-helper"></a>
 </h2>
-<p>When comparing several candidate stations, it helps to visualise
-their record lengths:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">stations</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"USW00094728"</span>, <span class="st">"UKM00003772"</span>, <span class="st">"JA000047662"</span>, <span class="st">"ASN00066037"</span><span class="op">)</span></span>
-<span><span class="va">station_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"New York"</span>, <span class="st">"London"</span>, <span class="st">"Tokyo"</span>, <span class="st">"Sydney"</span><span class="op">)</span></span>
+<p>Putting the pieces together, this function returns the nearest
+station that is still recording a variable, with its record length:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">nearest_active</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">lat</span>, <span class="va">lon</span>, <span class="va">variable</span> <span class="op">=</span> <span class="st">"TMAX"</span>, <span class="va">radius_km</span> <span class="op">=</span> <span class="fl">50</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">near</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_nearby.html">noaa_nearby</a></span><span class="op">(</span><span class="va">lat</span>, <span class="va">lon</span>, radius_km <span class="op">=</span> <span class="va">radius_km</span>, datatypes <span class="op">=</span> <span class="va">variable</span>,</span>
+<span>                      active_since <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.time.html" class="external-link">Sys.Date</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"%Y"</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">near</span><span class="op">)</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span></span>
+<span>  <span class="va">best</span> <span class="op">&lt;-</span> <span class="va">near</span><span class="op">[</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"name"</span>, <span class="st">"distance_km"</span><span class="op">)</span><span class="op">]</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">best</span>, <span class="fu"><a href="../reference/noaa_coverage.html">noaa_coverage</a></span><span class="op">(</span><span class="va">best</span><span class="op">$</span><span class="va">station</span>, datatypes <span class="op">=</span> <span class="va">variable</span><span class="op">)</span><span class="op">[</span>, <span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">cov_list</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">stations</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">c</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_coverage.html">noaa_coverage</a></span><span class="op">(</span><span class="va">stations</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, datatypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TMAX"</span>, <span class="st">"TMIN"</span>, <span class="st">"PRCP"</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">c</span><span class="op">$</span><span class="va">city</span> <span class="op">&lt;-</span> <span class="va">station_names</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
-<span>  <span class="va">c</span></span>
-<span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="va">cov_all</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">cov_list</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">cov_all</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">city</span>, colour <span class="op">=</span> <span class="va">city</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_segment.html" class="external-link">geom_segment</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">first_year</span>, xend <span class="op">=</span> <span class="va">last_year</span>,</span>
-<span>                   yend <span class="op">=</span> <span class="va">city</span><span class="op">)</span>,</span>
-<span>               linewidth <span class="op">=</span> <span class="fl">3</span>, alpha <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">first_year</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">last_year</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">toupper</a></span><span class="op">(</span><span class="va">element</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"New York"</span> <span class="op">=</span> <span class="st">"#2C5F8A"</span>,</span>
-<span>                                 <span class="st">"London"</span> <span class="op">=</span> <span class="st">"#D4833B"</span>,</span>
-<span>                                 <span class="st">"Tokyo"</span> <span class="op">=</span> <span class="st">"#5A8A6E"</span>,</span>
-<span>                                 <span class="st">"Sydney"</span> <span class="op">=</span> <span class="st">"#8B5E83"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Station record lengths"</span>,</span>
-<span>       subtitle <span class="op">=</span> <span class="st">"How far back each station's data goes"</span>,</span>
-<span>       x <span class="op">=</span> <span class="st">"Year"</span>, y <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
-<span>        legend.position <span class="op">=</span> <span class="st">"none"</span>,</span>
-<span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>        strip.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="finding-stations_files/figure-html/coverage-comparison-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span>  <span class="fu">nearest_active</span><span class="op">(</span><span class="fl">52.52</span>, <span class="fl">13.40</span><span class="op">)</span>,    <span class="co"># Berlin</span></span>
+<span>  <span class="fu">nearest_active</span><span class="op">(</span><span class="op">-</span><span class="fl">1.29</span>, <span class="fl">36.82</span><span class="op">)</span>,    <span class="co"># Nairobi</span></span>
+<span>  <span class="fu">nearest_active</span><span class="op">(</span><span class="fl">19.43</span>, <span class="op">-</span><span class="fl">99.13</span><span class="op">)</span>    <span class="co"># Mexico City</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;       station              name distance_km element first_year last_year years</span></span>
+<span><span class="co">#&gt; 1 GME00111445  BERLIN-TEMPELHOF    5.754838    TMAX       1931      2026    96</span></span>
+<span><span class="co">#&gt; 2 KEM00063741 NAIROBI/DAGORETTI    7.860701    TMAX       1984      2025    42</span></span>
+<span><span class="co">#&gt; 3 MXM00076680       MEXICO CITY    6.482406    TMAX       1975      2026    52</span></span></code></pre></div>
+<p>The result’s <code>station</code> column goes straight into
+<code><a href="../reference/noaa_daily.html">noaa_daily()</a></code>, <code><a href="../reference/noaa_monthly.html">noaa_monthly()</a></code> or
+<code><a href="../reference/noaa_annual.html">noaa_annual()</a></code>.</p>
 </div>
 <div class="section level2">
-<h2 id="a-complete-workflow">A complete workflow<a class="anchor" aria-label="anchor" href="#a-complete-workflow"></a>
+<h2 id="well-known-stations">Well-known stations<a class="anchor" aria-label="anchor" href="#well-known-stations"></a>
 </h2>
-<p>Find a station near Berlin, verify it has recent temperature data,
-then fetch and plot it:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">berlin</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_nearby.html">noaa_nearby</a></span><span class="op">(</span><span class="fl">52.52</span>, <span class="fl">13.40</span>, radius_km <span class="op">=</span> <span class="fl">30</span>,</span>
-<span>                      datatypes <span class="op">=</span> <span class="st">"TMAX"</span>, active_since <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Searching for nearby stations</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Searching for nearby stations <span style="color: #B2B2B2;">[130ms]</span></span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="va">station_id</span> <span class="op">&lt;-</span> <span class="va">berlin</span><span class="op">$</span><span class="va">station</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
-<span><span class="va">station_id</span></span>
-<span><span class="co">#&gt; [1] "GME00111445"</span></span></code></pre></div>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/noaa_coverage.html">noaa_coverage</a></span><span class="op">(</span><span class="va">station_id</span>, datatypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TMAX"</span>, <span class="st">"TMIN"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;       station element first_year last_year years</span></span>
-<span><span class="co">#&gt; 1 GME00111445    TMAX       1931      2026    96</span></span>
-<span><span class="co">#&gt; 2 GME00111445    TMIN       1931      2026    96</span></span></code></pre></div>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">temps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/noaa_daily.html">noaa_daily</a></span><span class="op">(</span><span class="va">station_id</span>, <span class="st">"2024-01-01"</span>, <span class="st">"2024-12-31"</span>,</span>
-<span>                    datatypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TMAX"</span>, <span class="st">"TMIN"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Fetching daily summaries</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Fetching daily summaries <span style="color: #B2B2B2;">[405ms]</span></span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="va">temps</span><span class="op">$</span><span class="va">tavg</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">temps</span><span class="op">$</span><span class="va">tmax</span> <span class="op">+</span> <span class="va">temps</span><span class="op">$</span><span class="va">tmin</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">temps</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">date</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_ribbon</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">tmin</span>, ymax <span class="op">=</span> <span class="va">tmax</span><span class="op">)</span>,</span>
-<span>              fill <span class="op">=</span> <span class="st">"#D4833B"</span>, alpha <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">tavg</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"#A0592B"</span>, linewidth <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey50"</span>,</span>
-<span>             linewidth <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_date.html" class="external-link">scale_x_date</a></span><span class="op">(</span>date_breaks <span class="op">=</span> <span class="st">"2 months"</span>, date_labels <span class="op">=</span> <span class="st">"%b"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Daily temperatures in"</span>, <span class="va">temps</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="st">"(2024)"</span><span class="op">)</span>,</span>
-<span>       subtitle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Station"</span>, <span class="va">station_id</span>,</span>
-<span>                        <span class="st">"(shading: daily min/max range)"</span><span class="op">)</span>,</span>
-<span>       x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Temperature (°C)"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
-<span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="finding-stations_files/figure-html/berlin-fetch-plot-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>
-</div>
-<div class="section level2">
-<h2 id="common-station-ids">Common station IDs<a class="anchor" aria-label="anchor" href="#common-station-ids"></a>
-</h2>
+<p>Long, continuous records that make good starting points:</p>
 <table class="table">
 <thead><tr class="header">
-<th align="left">Station</th>
-<th align="left">Location</th>
+<th>Station</th>
+<th>Location</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">USW00094728</td>
-<td align="left">New York (Central Park)</td>
+<td><code>USW00094728</code></td>
+<td>New York (Central Park)</td>
 </tr>
 <tr class="even">
-<td align="left">USW00023174</td>
-<td align="left">Los Angeles (LAX)</td>
+<td><code>USW00023174</code></td>
+<td>Los Angeles (LAX)</td>
 </tr>
 <tr class="odd">
-<td align="left">USW00094846</td>
-<td align="left">Chicago (O’Hare)</td>
+<td><code>USW00094846</code></td>
+<td>Chicago (O’Hare)</td>
 </tr>
 <tr class="even">
-<td align="left">USW00014739</td>
-<td align="left">Boston (Logan)</td>
+<td><code>USW00014739</code></td>
+<td>Boston (Logan)</td>
 </tr>
 <tr class="odd">
-<td align="left">UKM00003772</td>
-<td align="left">London (Heathrow)</td>
+<td><code>UKM00003772</code></td>
+<td>London (Heathrow)</td>
 </tr>
 <tr class="even">
-<td align="left">ASN00066037</td>
-<td align="left">Sydney (Airport)</td>
+<td><code>FRM00007156</code></td>
+<td>Paris (Montsouris)</td>
 </tr>
 <tr class="odd">
-<td align="left">JA000047662</td>
-<td align="left">Tokyo</td>
+<td><code>GME00111445</code></td>
+<td>Berlin (Tempelhof)</td>
 </tr>
 <tr class="even">
-<td align="left">GME00111445</td>
-<td align="left">Berlin (Tempelhof)</td>
+<td><code>JA000047662</code></td>
+<td>Tokyo</td>
 </tr>
 <tr class="odd">
-<td align="left">FRM00007156</td>
-<td align="left">Paris (Montsouris)</td>
+<td><code>ASN00066037</code></td>
+<td>Sydney (Airport)</td>
 </tr>
 </tbody>
 </table>
+<p>Coverage varies even among these. US stations are current to within a
+few days; some others lag by a year or more, which
+<code><a href="../reference/noaa_coverage.html">noaa_coverage()</a></code> will show before you request data that is
+not there.</p>
+<p>Chart styling is hidden from this page to keep it readable. The full
+source is <a href="https://github.com/charlescoverdale/readnoaa/blob/main/vignettes/finding-stations.Rmd.orig" class="external-link">on
+GitHub</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
