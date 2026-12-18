@@ -7,192 +7,221 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
+
+
+readnoaa downloads weather and climate data from NOAA's National Centers for
+Environmental Information (NCEI): daily, monthly and annual observations from
+more than 130,000 stations worldwide, the 1991 to 2020 climate normals, and
+tides, water levels and water temperature from NOAA's coastal gauges. No API
+key is needed.
+
+This guide works through one place and one year, Central Park in New York in
+2024, to show the main functions. By the end you will have fetched daily
+weather, compared it with the 30-year normal, found the driest month in 155
+years of records, and built a long-run temperature series.
+
+
+``` r
 library(readnoaa)
-not_on_cran <- identical(Sys.getenv("NOT_CRAN"), "true")
-knitr::opts_chunk$set(
-  collapse   = TRUE,
-  comment    = "#>",
-  fig.width  = 8,
-  fig.height = 4.5,
-  fig.align  = "center",
-  dpi        = 120,
-  eval       = not_on_cran
-)
-op <- options(readnoaa.cache_dir = tempfile("readnoaa_vignette_"))
 ```
 
-## Why readnoaa?
+## Your first request
 
-The R ecosystem's main package for NOAA data, **rnoaa** (from rOpenSci),
-was archived from CRAN in February 2024 when NOAA deprecated its CDO v2
-API. The planned replacement never materialised.
+Every weather station has a GHCN-Daily identifier. Central Park's is
+`USW00094728`. `noaa_daily()` takes one or more station IDs, a date range and
+the variables you want:
 
-**readnoaa** fills this gap. It targets NOAA's current
-[NCEI Data Service API](https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation),
-which is actively maintained, requires no API key, and covers the same
-daily, monthly, and annual data that rnoaa provided, plus 30-year
-climate normals.
 
-If you're migrating from rnoaa, the main differences are:
-
-| | rnoaa | readnoaa |
-|---|---|---|
-| API | NCDC v2 (deprecated) | NCEI Data Service v1 |
-| API key | Required | Not required |
-| CRAN status | Archived | Active |
-| Station IDs | Same GHCN IDs | Same GHCN IDs |
-| Data types | Same codes (TMAX, TMIN, etc.) | Same codes |
-
-Your station IDs and data type codes carry over directly.
-
-## Installation
-
-```r
-install.packages("readnoaa")
-```
-
-## Fetching daily weather data
-
-The most common task: get daily temperature and precipitation for a
-station. Station IDs follow the GHCN-Daily format (e.g. `USW00094728`
-for Central Park, New York).
-
-```{r daily-data}
-library(readnoaa)
-library(ggplot2)
-
+``` r
 nyc <- noaa_daily("USW00094728", "2024-01-01", "2024-12-31",
                   datatypes = c("TMAX", "TMIN", "PRCP"))
 head(nyc)
+#>       station                        name       date prcp tmax tmin
+#> 1 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-01  0.8  8.3  1.7
+#> 2 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-02  0.0  5.6 -1.6
+#> 3 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-03  0.0  6.1  1.1
+#> 4 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-04  0.0  7.2 -2.1
+#> 5 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-05  0.0  2.8 -3.2
+#> 6 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-06 10.4  3.3 -0.5
 ```
 
-Data is returned in metric units by default (°C, mm). Pass
-`units = "standard"` for Fahrenheit and inches.
+One row per station per day, in metric units (°C and mm); pass
+`units = "standard"` for Fahrenheit and inches. The variable codes are
+GHCN-Daily's: `TMAX` and `TMIN` are the daily maximum and minimum
+temperature, `PRCP` is precipitation. `noaa_datatypes()` lists the codes a
+dataset offers.
 
-## Visualising a year of weather
+## Was 2024 a normal year?
 
-A temperature ribbon chart with daily highs and lows is one of the most
-informative ways to show a year of weather:
+A year of readings means little on its own. NOAA's climate normals give the
+1991 to 2020 average for every day of the year at each station, and
+`noaa_normals()` fetches them. Normals come in Fahrenheit and inches
+whatever you ask for, so convert before comparing:
 
-```{r temperature-ribbon, fig.height = 5}
-nyc$tavg <- (nyc$tmax + nyc$tmin) / 2
 
-ggplot(nyc, aes(x = date)) +
-  geom_ribbon(aes(ymin = tmin, ymax = tmax),
-              fill = "#4A90D9", alpha = 0.25) +
-  geom_line(aes(y = tavg), colour = "#2C5F8A", linewidth = 0.5) +
-  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50",
-             linewidth = 0.3) +
-  scale_x_date(date_breaks = "2 months", date_labels = "%b") +
-  labs(title = "New York City daily temperatures, 2024",
-       subtitle = "Central Park (USW00094728). Shading: daily min/max range",
-       x = NULL, y = "Temperature (°C)") +
-  theme_minimal(base_size = 13) +
-  theme(plot.title = element_text(face = "bold"),
-        panel.grid.minor = element_blank())
+``` r
+normals <- noaa_normals("USW00094728", "daily",
+                        datatypes = c("DLY-TMAX-NORMAL", "DLY-TMIN-NORMAL",
+                                      "DLY-TAVG-NORMAL", "YTD-PRCP-NORMAL"))
+
+f_to_c <- function(f) (f - 32) * 5 / 9
+
+nyc$md <- format(nyc$date, "%m-%d")
+year <- merge(nyc, normals[, c("date", "dly_tmax_normal", "dly_tmin_normal",
+                               "dly_tavg_normal", "ytd_prcp_normal")],
+              by.x = "md", by.y = "date", suffixes = c("", "_normal"))
+year <- year[order(year$date), ]
+
+year$anomaly <- (year$tmax + year$tmin) / 2 - f_to_c(year$dly_tavg_normal)
+
+c(days_warmer_than_normal = mean(year$anomaly > 0),
+  mean_anomaly_c          = mean(year$anomaly))
+#> days_warmer_than_normal          mean_anomaly_c 
+#>               0.6092896               1.1920158
 ```
 
-And daily precipitation as a bar chart beneath it:
+Normals use pseudo-dates (`"01-31"`), because they describe a typical year,
+not a particular one; matching on month and day joins them to any year.
 
-```{r precipitation-bars}
-ggplot(nyc[nyc$prcp > 0, ], aes(x = date, y = prcp)) +
-  geom_col(fill = "#4A90D9", alpha = 0.7, width = 1) +
-  scale_x_date(date_breaks = "2 months", date_labels = "%b",
-               limits = range(nyc$date)) +
-  labs(title = "New York City daily precipitation, 2024",
-       subtitle = "Central Park (USW00094728)",
-       x = NULL, y = "Precipitation (mm)") +
-  theme_minimal(base_size = 13) +
-  theme(plot.title = element_text(face = "bold"),
-        panel.grid.minor = element_blank())
+
+<img src="figures/readnoaa-year-chart-1.png" alt="Daily temperature range in Central Park through 2024, drawn as one vertical bar per day from the low to the high, coloured red when the day&#39;s mean was above the 1991 to 2020 normal and blue when below, over a grey band showing the normal range. 61% of days were warmer than normal. The hottest day was 8 July at 35 degrees and the coldest night was 22 December at minus 10.5 degrees." width="100%" />
+
+The year averaged 1.2 °C above normal, and only August, September and
+December came in below.
+
+## The driest month on record
+
+The `ytd_prcp_normal` column is the normal precipitation to date, so running
+totals can be compared directly:
+
+
+``` r
+year$cum_mm    <- cumsum(year$prcp)
+year$normal_mm <- year$ytd_prcp_normal * 25.4
+
+year[year$date %in% as.Date(c("2024-09-30", "2024-11-17", "2024-12-31")),
+     c("date", "cum_mm", "normal_mm")]
+#>           date cum_mm normal_mm
+#> 274 2024-09-30  977.6   944.372
+#> 322 2024-11-17  982.4  1105.408
+#> 366 2024-12-31 1178.0  1257.808
 ```
 
-## Comparing multiple cities
+Between 30 September and 17 November Central Park recorded 4.8 mm of rain.
+`noaa_monthly()` returns monthly totals back to 1869, which shows how rare
+that was:
 
-Pass a vector of station IDs to compare locations in a single call:
 
-```{r multi-city, fig.height = 5}
-cities <- noaa_monthly(
-  c("USW00094728", "USW00023174", "USW00094846"),
-  "2024-01", "2024-12",
-  datatypes = "TAVG"
-)
+``` r
+monthly <- noaa_monthly("USW00094728", "1869-01", "2024-12",
+                        datatypes = "PRCP")
+monthly <- monthly[!is.na(monthly$prcp), ]
 
-city_labels <- c(
-  "USW00094728" = "New York",
-  "USW00023174" = "Los Angeles",
-  "USW00094846" = "Chicago"
-)
-cities$city <- city_labels[cities$station]
-
-ggplot(cities, aes(x = date, y = tavg, colour = city)) +
-  geom_line(linewidth = 1) +
-  geom_point(size = 2) +
-  scale_colour_manual(values = c("New York" = "#2C5F8A",
-                                 "Los Angeles" = "#D4833B",
-                                 "Chicago" = "#5A8A6E")) +
-  scale_x_date(date_breaks = "2 months", date_labels = "%b") +
-  labs(title = "Monthly average temperatures, 2024",
-       subtitle = "Three US cities compared",
-       x = NULL, y = "Temperature (°C)", colour = NULL) +
-  theme_minimal(base_size = 13) +
-  theme(plot.title = element_text(face = "bold"),
-        legend.position = "bottom",
-        panel.grid.minor = element_blank())
+nrow(monthly)
+#> [1] 1872
+head(monthly[order(monthly$prcp), c("date", "prcp")], 4)
+#>            date prcp
+#> 1870 2024-10-01  0.3
+#> 966  1949-06-01  0.6
+#> 1138 1963-10-01  3.5
+#> 1520 1995-08-01  4.6
 ```
 
-## Finding stations
+October 2024, with 0.3 mm, is the driest of the 1,872 months on record.
 
-If you don't know the station ID, find stations near a location:
 
-```{r nearby-stations}
-london <- noaa_nearby(51.5, -0.1, radius_km = 50,
-                      datatypes = "TMAX", active_since = 2025)
-london[, c("station", "name", "distance_km")]
+<img src="figures/readnoaa-rain-chart-1.png" alt="Cumulative precipitation in Central Park through 2024 against the 1991 to 2020 normal. The 2024 line tracks the normal until September, runs flat through October and the first half of November while the normal keeps rising, and ends the year at 1,178 millimetres against a normal of 1,258." width="100%" />
+
+## A century and a half of temperature
+
+`noaa_annual()` returns yearly summaries. Central Park's begins in 1870:
+
+
+``` r
+annual <- noaa_annual("USW00094728", "1869-01-01", "2024-12-31",
+                      datatypes = "TAVG")
+annual <- annual[!is.na(annual$tavg), ]
+annual$yr <- as.integer(format(annual$date, "%Y"))
+
+tail(annual[order(annual$tavg), c("yr", "tavg")], 4)
+#>       yr tavg
+#> 144 2012 14.1
+#> 152 2020 14.1
+#> 155 2023 14.4
+#> 156 2024 14.4
 ```
 
-The `element` and `active_since` arguments filter to stations that
-actually record the variable you need and are still reporting.
 
-See `vignette("finding-stations")` for a complete guide to station
-discovery.
+<img src="figures/readnoaa-annual-chart-1.png" alt="Annual mean temperature in Central Park from 1870 to 2024, rising from around 11 degrees in the late nineteenth century to 14.4 degrees in 2023 and 2024, which tie as the warmest years on record." width="100%" />
 
-## Climate normals
+Some of that rise is urban: Central Park sits in the middle of a city that
+has grown around it since 1870. Comparing with a rural station nearby is the
+usual check, and the next section shows how to find one.
 
-Climate normals are 30-year averages (1991–2020). They are the standard
-baseline for comparing current weather to "normal":
+## Several stations at once
 
-```{r normals-preview}
-nrm <- noaa_normals("USW00094728", "monthly",
-                    datatypes = c("MLY-TAVG-NORMAL", "MLY-PRCP-NORMAL"))
-nrm[, c("station", "month", "mly_tavg_normal", "mly_prcp_normal")]
+Every data function takes a vector of station IDs and returns them stacked,
+with the station name attached:
+
+
+``` r
+noaa_monthly(c("USW00094728", "USW00023174", "USW00094846"),
+             "2024-01", "2024-02", datatypes = "TAVG")
+#>       station                                       name       date tavg
+#> 1 USW00023174   LOS ANGELES INTERNATIONAL AIRPORT, CA US 2024-01-01 13.9
+#> 2 USW00023174   LOS ANGELES INTERNATIONAL AIRPORT, CA US 2024-02-01 13.5
+#> 3 USW00094728                NY CITY CENTRAL PARK, NY US 2024-01-01  2.8
+#> 4 USW00094728                NY CITY CENTRAL PARK, NY US 2024-02-01  4.5
+#> 5 USW00094846 CHICAGO OHARE INTERNATIONAL AIRPORT, IL US 2024-01-01 -3.1
+#> 6 USW00094846 CHICAGO OHARE INTERNATIONAL AIRPORT, IL US 2024-02-01  4.2
 ```
 
-See `vignette("climate-normals")` for worked examples comparing
-observed temperatures to normals.
+## Finding a station
+
+If you know a place but not its station ID, search by coordinates. The
+`datatypes` and `active_since` arguments keep only stations that record what
+you need and are still reporting:
+
+
+``` r
+noaa_nearby(51.5, -0.1, radius_km = 50, datatypes = "TMAX",
+            active_since = 2025)[, c("station", "name", "distance_km")]
+#>       station       name distance_km
+#> 1 UKM00003772   HEATHROW    25.11402
+#> 2 UKE00107650   HEATHROW    38.07617
+#> 3 UKE00105901    WRITTLE    44.79834
+#> 4 UKE00156884     WISLEY    45.08199
+#> 5 UKE00105900 ROTHAMSTED    46.49501
+```
+
+Without those two arguments most of the list would be stations that closed
+decades ago. `vignette("finding-stations")` covers station search in
+detail, `vignette("climate-normals")` goes further with normals, and
+`vignette("tides")` covers the coastal gauges.
 
 ## Caching
 
-Data is cached locally after the first download. Use `noaa_cache_info()` to
-see what's stored, `noaa_clear_cache()` to reset, or pass `refresh = TRUE`
-to force a fresh download.
+Downloads are cached on disk. Requests that include the last five weeks
+expire after a day, since NOAA is still adding to them; older data expires
+after 30 days. `noaa_cache_info()` shows what is stored,
+`noaa_clear_cache()` empties it, and `refresh = TRUE` on any function forces
+a fresh download.
 
-## Migrating from rnoaa
+## Coming from rnoaa
 
-The main mapping:
+The rOpenSci package rnoaa was archived from CRAN in 2024 after NOAA retired
+the API it used. readnoaa uses NCEI's current Data Service API. Station IDs
+and variable codes are the same, so most code needs only the function name
+changed:
 
-| rnoaa function | readnoaa equivalent |
+| rnoaa | readnoaa |
 |---|---|
 | `ghcnd_search()` | `noaa_daily()` |
-| `ncdc()` with `datasetid = "GSOM"` | `noaa_monthly()` |
-| `ncdc()` with `datasetid = "GSOY"` | `noaa_annual()` |
-| `ncdc_stations()` | `noaa_stations()` |
+| `ncdc(datasetid = "GSOM")` | `noaa_monthly()` |
+| `ncdc(datasetid = "GSOY")` | `noaa_annual()` |
+| `ncdc_stations()`, `ghcnd_stations()` | `noaa_stations()` |
 | `meteo_nearby_stations()` | `noaa_nearby()` |
+| `coops_search()` | `noaa_tides()`, `noaa_water_level()` |
 
-Station IDs and data type codes (TMAX, TMIN, PRCP, etc.) are identical
-between the two packages.
-
-```{r teardown, include = FALSE}
-options(op)
-```
+Chart styling is hidden from this page to keep it readable. The full source
+is [on GitHub](https://github.com/charlescoverdale/readnoaa/blob/main/vignettes/readnoaa.Rmd.orig).

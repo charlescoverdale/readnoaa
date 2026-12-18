@@ -7,166 +7,287 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>",
-  fig.width = 8,
-  fig.height = 4.5,
-  fig.align = "center",
-  fig.path = "figures/tides-",
-  dpi = 120,
-  warning = FALSE,
-  message = FALSE
-)
-options(readnoaa.quiet = TRUE)
+```{r setup, include = FALSE}
+source("_style.R")
+vignette_setup("tides")
+library(ggplot2)
 ```
 
 NOAA's Center for Operational Oceanographic Products and Services (CO-OPS)
 runs about 300 tide gauges and publishes tide predictions for about 3,500
-locations around the United States coast, the Great Lakes and Pacific
-territories. Many of the gauges also carry a water temperature sensor.
-readnoaa wraps the service with four functions:
+places on the coasts of the United States, the Great Lakes and the Pacific
+territories. readnoaa covers it with four functions:
 
 * `noaa_tide_stations()` finds stations.
 * `noaa_tides()` returns astronomical tide predictions, past or future.
-* `noaa_water_level()` returns what the gauge actually measured.
-* `noaa_water_temperature()` returns the water temperature at the gauge.
+* `noaa_water_level()` returns what a gauge actually measured.
+* `noaa_water_temperature()` returns the water temperature at a gauge.
 
-CO-OPS stations are separate from the weather stations used by
-`noaa_daily()` and friends, and have seven-digit IDs.
+This guide uses one gauge for all four: Fort Pulaski, at the mouth of the
+Savannah River in Georgia, which has measured the sea since 1935.
+
+```{r packages}
+library(readnoaa)
+```
 
 ## Finding a station
 
-Search by name, state, bounding box or distance from a point. There are
-three lists: `"waterlevels"` for gauges with observations,
-`"tidepredictions"` for every location with published predictions, and
-`"watertemp"` for stations with a water temperature sensor.
+CO-OPS stations have seven-digit IDs and are separate from the weather
+stations used by `noaa_daily()`. There are three lists: `"waterlevels"` for
+gauges with observations, `"tidepredictions"` for every place with published
+predictions, and `"watertemp"` for gauges with a temperature sensor. Search
+any of them by name, state, bounding box or distance:
 
 ```{r stations}
-library(readnoaa)
-
-noaa_tide_stations("tidepredictions", lat = 31.42, lon = -81.29,
-                   radius_km = 10)[, c("station", "name", "prediction_type",
+noaa_tide_stations("tidepredictions", lat = 32.03, lon = -80.90,
+                   radius_km = 8)[, c("station", "name", "prediction_type",
                                        "reference_station", "distance_km")]
 ```
 
-Harmonic stations have their own predictions at any interval. Subordinate
-stations are derived from a reference station by time and height offsets,
-and NOAA publishes only their high and low tides.
+Harmonic stations, like Fort Pulaski, have their own predictions at any
+interval. Subordinate stations are derived from a nearby harmonic station by
+time and height offsets, and NOAA publishes only their high and low tides.
 
-## Spotting spring tides
+## Predicting the tide
 
-The default `interval = "hilo"` gives the time and height of every high
-and low tide. Here are the highest high tides at Fort Pulaski, Georgia, in
-the first quarter of 2027, shown in local time:
+`noaa_tides()` defaults to `interval = "hilo"`: the time and height of every
+high and low water. Predictions exist for any date, past or future. Here is
+the first quarter of 2027, in local time:
 
-```{r spring}
+```{r hilo}
 hilo <- noaa_tides("8670870", "2027-01-01", "2027-03-31",
                    tz = "America/New_York")
-
-highs <- hilo[hilo$type == "H", ]
-head(highs[order(-highs$prediction), c("datetime", "prediction")], 6)
+head(hilo)
 ```
 
-Heights are in metres above mean lower low water (MLLW) by default. Pass
-`datum = "MSL"` or `"NAVD"` to measure from another reference, and
-`units = "standard"` for feet. Both are recorded as attributes on the
-result:
+Heights are in metres above mean lower low water (MLLW), the chart datum,
+unless you pass another `datum` (`"MSL"`, `"NAVD"` and others) or
+`units = "standard"` for feet. Both are stored on the result:
 
 ```{r attrs}
-attr(hilo, "datum")
-attr(hilo, "units")
+c(datum = attr(hilo, "datum"), units = attr(hilo, "units"))
 ```
 
-Dates are interpreted in UTC. `tz` changes only how times are displayed,
-so it is safe across daylight saving changes.
+Dates are read in UTC, which is why the first row is the evening of
+31 December in New York. `tz` changes only how times are shown, so requests
+are safe across daylight saving changes.
 
-## Observed water level and storm surge
+```{r spring-data, include = FALSE}
+highs <- hilo[hilo$type == "H", ]
+highs$day <- as.Date(format(highs$datetime, "%Y-%m-%d"))
+daily_high <- aggregate(prediction ~ day, data = highs, FUN = max)
+daily_high <- daily_high[daily_high$day >= as.Date("2027-01-01"), ]
 
-`noaa_water_level()` returns the gauge record: hourly by default, every six
-minutes with `interval = "6"`, or monthly means with `interval =
-"monthly"`. Subtracting the prediction from the observation leaves the
-non-tidal residual, mostly weather. Here is San Francisco through the
-atmospheric rivers of January 2023:
-
-```{r surge, fig.height = 4}
-obs  <- noaa_water_level("9414290", "2022-12-25", "2023-01-20")
-pred <- noaa_tides("9414290", "2022-12-25", "2023-01-20", interval = "h")
-
-sf <- merge(obs[, c("datetime", "water_level")],
-            pred[, c("datetime", "prediction")], by = "datetime")
-sf$residual <- sf$water_level - sf$prediction
-
-library(ggplot2)
-ggplot(sf, aes(datetime, residual)) +
-  geom_hline(yintercept = 0, colour = "grey60") +
-  geom_line(colour = "#1f4e79") +
-  labs(x = NULL, y = "Observed minus predicted (m)",
-       title = "San Francisco water level residual, winter 2022-23") +
-  theme_minimal()
+# New and full moons from the mean synodic month, counted from the new moon
+# of 6 January 2000. Accurate to within about half a day, enough to label a
+# chart.
+synodic <- 29.530588853
+ref <- as.POSIXct("2000-01-06 18:14", tz = "UTC")
+n <- floor(as.numeric(difftime(as.POSIXct("2027-01-01", tz = "UTC"), ref,
+                                units = "days")) / synodic) + 0:3
+moons <- data.frame(
+  when  = as.Date(c(ref + n * synodic * 86400,
+                    ref + (n + 0.5) * synodic * 86400)),
+  phase = rep(c("New moon", "Full moon"), each = length(n))
+)
+moons <- moons[moons$when >= as.Date("2027-01-01") &
+               moons$when <= as.Date("2027-03-31"), ]
+top <- daily_high[which.max(daily_high$prediction), ]
 ```
 
-Requests longer than NOAA's per-call limit (31 days of six-minute data,
-one year of hourly) are split automatically, so long records need no
-extra code. Recent six-minute data are preliminary (`quality = "p"`) until
-NOAA verifies them; readnoaa never caches a window that ends in the last
-60 days.
+```{r spring-chart, echo = FALSE, fig.height = 4.8, fig.alt = "Every predicted high and low water at Fort Pulaski, Georgia, from January to March 2027, joined into a zigzag band. The band widens to a range of nearly 3 metres a day or so after each new and full moon (spring tides) and narrows between them (neap tides). The highest tide, 2.52 metres above mean lower low water, falls on 23 January, a day after the full moon."}
+hl <- hilo[hilo$datetime >= as.POSIXct("2027-01-01", tz = "America/New_York"), ]
+hl$t <- as.POSIXct(format(hl$datetime), tz = "UTC")
+pk <- hl[which.max(hl$prediction), ]
+moons$t <- as.POSIXct(paste(moons$when, "12:00"), tz = "UTC")
 
-## Sea-level trends
+ggplot(hl, aes(t, prediction)) +
+  geom_vline(data = moons, aes(xintercept = t), colour = "#c3c9d0",
+             linewidth = 0.4) +
+  geom_line(colour = accent, linewidth = 0.35) +
+  geom_label(data = moons, aes(x = t, y = 2.85, label = phase),
+             family = "Lato", size = 2.9, colour = muted, fill = "white",
+             label.size = 0, label.padding = unit(0.15, "lines")) +
+  geom_point(data = pk, colour = warm, size = 2.4) +
+  annotate("text", x = pk$t + 86400 * 1.5, y = pk$prediction + 0.06,
+           hjust = 0, family = "Lato", size = 3.2, colour = warm,
+           fontface = "bold",
+           label = paste0("23 January: ", sprintf("%.2f", pk$prediction), " m")) +
+  scale_x_datetime(date_breaks = "1 month", date_labels = "%B",
+                   expand = expansion(mult = c(0.005, 0.01))) +
+  scale_y_continuous(labels = \(x) minus(paste0(x, " m")),
+                     breaks = seq(-0.5, 2.5, 0.5),
+                     limits = c(-0.45, 2.95)) +
+  labs(
+    title = "The tide swings widest just after the full and new moon",
+    subtitle = wrap("Every predicted high and low water at Fort Pulaski, Georgia, January to March 2027, in metres above mean lower low water. Spring tides follow each new and full moon; neap tides fall between."),
+    x = NULL, y = NULL,
+    caption = "Source: NOAA CO-OPS tide predictions via readnoaa::noaa_tides(); moon phases computed from the mean lunar month"
+  ) +
+  theme_noaa()
+```
 
-Monthly means go back more than a century at the oldest gauges.
+## Observed water and storm surge
 
-```{r monthly, fig.height = 4}
-msl <- noaa_water_level("9414290", "1900-01-01", "2025-12-31",
+`noaa_water_level()` returns what the gauge recorded: hourly by default,
+every six minutes with `interval = "6"`, or monthly means with
+`interval = "monthly"`. Subtract the prediction from the observation and
+what is left is mostly weather. Hurricane Matthew passed offshore on
+8 October 2016:
+
+```{r matthew}
+obs  <- noaa_water_level("8670870", "2016-10-05", "2016-10-10")
+pred <- noaa_tides("8670870", "2016-10-05", "2016-10-10", interval = "h")
+
+matthew <- merge(obs[, c("datetime", "water_level")],
+                 pred[, c("datetime", "prediction")], by = "datetime")
+matthew$surge <- matthew$water_level - matthew$prediction
+
+matthew[which.max(matthew$water_level), ]
+```
+
+```{r matthew-chart, echo = FALSE, fig.height = 4.8, fig.alt = "Hourly observed and predicted water level at Fort Pulaski from 5 to 10 October 2016. The observed line follows the predicted tide until 7 October, then rises well above it, peaking at about 3.8 metres above mean lower low water early on 8 October, about 2 metres above the predicted tide, before falling back."}
+matthew$local <- as.POSIXct(format(matthew$datetime, tz = "America/New_York"),
+                            tz = "UTC")
+pk <- matthew[which.max(matthew$water_level), ]
+
+ggplot(matthew, aes(local)) +
+  geom_ribbon(aes(ymin = pmin(prediction, water_level),
+                  ymax = pmax(prediction, water_level)),
+              fill = "#f3d9d3") +
+  geom_line(aes(y = prediction), colour = "#a7afb8", linewidth = 0.8) +
+  geom_line(aes(y = water_level), colour = accent, linewidth = 1.1) +
+  annotate("text", x = pk$local + 3600 * 5, y = pk$water_level, hjust = 0,
+           family = "Lato", size = 3.3, colour = ink, lineheight = 1,
+           label = paste0("Peak ", sprintf("%.2f", pk$water_level),
+                          " m,\n", sprintf("%.2f", pk$surge),
+                          " m above the tide")) +
+  annotate("text", x = min(matthew$local) + 3600 * 3, y = 3.35, hjust = 0,
+           family = "Lato", size = 3.2, colour = accent, fontface = "bold",
+           label = "Observed") +
+  annotate("text", x = min(matthew$local) + 3600 * 3, y = 3.1, hjust = 0,
+           family = "Lato", size = 3.2, colour = "#8a939d", fontface = "bold",
+           label = "Predicted tide") +
+  scale_x_datetime(date_breaks = "1 day", date_labels = "%e %b",
+                   expand = expansion(mult = c(0.01, 0.02))) +
+  scale_y_continuous(labels = \(x) paste0(x, " m")) +
+  labs(
+    title = "Matthew put the sea two metres above the tide",
+    subtitle = wrap("Hourly water level at Fort Pulaski, 5 to 10 October 2016, observed and predicted, in metres above mean lower low water. The shading is the storm surge."),
+    x = NULL, y = NULL,
+    caption = "Source: NOAA CO-OPS via readnoaa::noaa_water_level() and noaa_tides()"
+  ) +
+  theme_noaa()
+```
+
+Requests longer than NOAA's per-call limit (31 days of six-minute data, a
+year of hourly) are split into pieces automatically. Recent data are
+preliminary until NOAA verifies them, so readnoaa does not cache a window
+that ends in the last 60 days.
+
+## Ninety years of sea level
+
+Monthly means go back to the start of each gauge's record. Measured from
+mean sea level, Fort Pulaski's runs from July 1935:
+
+```{r msl}
+msl <- noaa_water_level("8670870", "1900-01-01", "2025-12-31",
                         interval = "monthly", datum = "MSL")
+msl <- msl[!is.na(msl$msl), ]
+range(msl$date)
 
-ggplot(msl, aes(date, msl)) +
-  geom_line(colour = "grey60") +
-  geom_smooth(method = "lm", colour = "#1f4e79", se = FALSE) +
-  labs(x = NULL, y = "Monthly mean sea level (m, relative to MSL datum)",
-       title = "San Francisco monthly mean sea level") +
-  theme_minimal()
+trend <- lm(msl ~ as.numeric(date), data = msl)
+mm_per_year <- coef(trend)[[2]] * 365.25 * 1000
+c(mm_per_year = mm_per_year,
+  cm_since_1935 = mm_per_year * as.numeric(diff(range(msl$date))) / 365.25 / 10)
 ```
+
+```{r msl-chart, echo = FALSE, fig.height = 4.6, fig.alt = "Monthly mean sea level at Fort Pulaski from 1935 to 2025, with a linear trend of 3.7 millimetres a year, a rise of about 33 centimetres over the record."}
+msl$fit <- predict(trend)
+ends <- msl[c(1, nrow(msl)), ]
+
+ggplot(msl, aes(date, msl * 100)) +
+  geom_line(colour = "#c3c9d0", linewidth = 0.35) +
+  geom_line(aes(y = fit * 100), colour = accent, linewidth = 1.3) +
+  geom_point(data = ends, aes(y = fit * 100), colour = accent, size = 2.4) +
+  annotate("text", x = as.Date("1990-01-01"), y = 42, hjust = 0.5,
+           family = "Lato", size = 3.3, colour = accent, fontface = "bold",
+           label = "3.7 mm a year") +
+  scale_x_date(breaks = as.Date(paste0(seq(1940, 2020, 20), "-01-01")),
+               date_labels = "%Y", expand = expansion(mult = 0.01)) +
+  scale_y_continuous(labels = \(x) minus(paste0(x, " cm"))) +
+  labs(
+    title = "The sea at Fort Pulaski is a third of a metre higher than in 1935",
+    subtitle = wrap("Monthly mean sea level, in centimetres relative to the gauge's mean sea level datum, with a straight-line trend. Part of the rise is the land sinking, not only the sea rising."),
+    x = NULL, y = NULL,
+    caption = "Source: NOAA CO-OPS monthly means via readnoaa::noaa_water_level()"
+  ) +
+  theme_noaa()
+```
+
+A gauge measures sea level relative to the land it stands on, so its trend
+mixes ocean rise with any vertical land movement. NOAA's published trend for
+each station accounts for the full record and its gaps; the straight line
+here is a quick check, not a replacement.
 
 ## Water temperature
 
-About 240 CO-OPS stations measure water temperature, usually on the same
-pier as the tide gauge. `noaa_tide_stations("watertemp")` lists them.
-Alaska has 26:
+About 240 gauges carry a water temperature sensor; Fort Pulaski is one.
+`noaa_water_temperature()` returns hourly readings by default, or every six
+minutes with `interval = "6"`, in °C (`units = "standard"` for
+Fahrenheit):
 
-```{r watertemp-stations}
-ak <- noaa_tide_stations("watertemp", state = "AK")
-head(ak[, c("station", "name", "latitude", "longitude")])
-```
-
-`noaa_water_temperature()` returns hourly readings by default, or every
-six minutes with `interval = "6"`, in degrees Celsius (`units =
-"standard"` for Fahrenheit). Long requests are split into one-year chunks
-for hourly data and 31-day chunks for six-minute data. Here is the
-seasonal cycle at Valdez, Alaska, as daily means. About a fifth of the
-hourly readings are missing:
-
-```{r watertemp, fig.height = 4}
-wt <- noaa_water_temperature("9454240", "2020-01-01", "2025-12-31")
-
-round(mean(is.na(wt$water_temperature)), 2)
+```{r water-temp}
+wt <- noaa_water_temperature("8670870", "2020-01-01", "2025-12-31")
+mean(is.na(wt$water_temperature))
 
 wt$date <- as.Date(wt$datetime)
 daily <- aggregate(water_temperature ~ date, data = wt, FUN = mean)
-
-ggplot(daily, aes(date, water_temperature)) +
-  geom_point(colour = "#1f4e79", size = 0.4) +
-  labs(x = NULL, y = "Daily mean water temperature (°C)",
-       title = "Valdez, Alaska, water temperature") +
-  theme_minimal()
+daily[c(which.min(daily$water_temperature),
+        which.max(daily$water_temperature)), ]
 ```
 
-Sensors fail and are pulled for maintenance, so expect gaps, sometimes
-long ones: Valdez reported nothing from early 2021 to late 2022. Missing
-readings come back as `NA` rather than being dropped, and the `x`, `n` and
-`r` columns carry NOAA's quality flags (maximum, minimum and
-rate-of-change checks). The sensors sit in shallow nearshore water, so
-they track the harbour, not the open sea. For air temperature on land,
-use `noaa_daily()` with a nearby GHCN-Daily station from
-`noaa_nearby()`.
+```{r water-temp-chart, echo = FALSE, fig.height = 4.4, fig.alt = "Daily mean water temperature at Fort Pulaski for each year from 2020 to 2025, overlaid on a single January to December axis. Every year follows the same cycle from around 10 degrees in January to around 30 in late July, with 2025 highlighted. The range runs from 7.8 degrees on 25 January 2025 to 31.3 degrees on 29 July 2025."}
+daily$yr <- format(daily$date, "%Y")
+daily$doy <- as.integer(format(daily$date, "%j"))
+daily$latest <- daily$yr == "2025"
+ex <- daily[c(which.min(daily$water_temperature),
+              which.max(daily$water_temperature)), ]
+
+ggplot(daily, aes(doy, water_temperature, group = yr)) +
+  geom_line(data = daily[!daily$latest, ], colour = "#c9d6e6",
+            linewidth = 0.6) +
+  geom_line(data = daily[daily$latest, ], colour = accent, linewidth = 1) +
+  geom_point(data = ex, colour = warm, size = 2.2) +
+  geom_text(data = ex, aes(label = paste0(format(date, "%e %b %Y"), ": ",
+                                          deg(water_temperature, 1))),
+            family = "Lato", size = 3.1, colour = warm, fontface = "bold",
+            hjust = c(-0.08, 1.06), vjust = c(0.5, -0.6)) +
+  annotate("text", x = 300, y = 13, family = "Lato", size = 3.2,
+           colour = accent, fontface = "bold", label = "2025") +
+  annotate("text", x = 300, y = 11.3, family = "Lato", size = 3.2,
+           colour = "#9fb3cc", label = "2020 to 2024") +
+  scale_x_continuous(breaks = c(1, 91, 182, 274),
+                     labels = c("Jan", "Apr", "Jul", "Oct"),
+                     expand = expansion(add = 3)) +
+  scale_y_continuous(labels = \(x) paste0(x, "°"), limits = c(5, 33)) +
+  labs(
+    title = "Fort Pulaski's water swings 23 degrees a year",
+    subtitle = wrap("Daily mean water temperature at the Fort Pulaski gauge, each year from 2020 to 2025 on a common January to December axis."),
+    x = NULL, y = NULL,
+    caption = "Source: NOAA CO-OPS via readnoaa::noaa_water_temperature()"
+  ) +
+  theme_noaa()
+```
+
+Sensors fail and are pulled for maintenance, so gaps are common at some
+stations, sometimes for months; Fort Pulaski's record is unusually complete,
+with about 1% of hours missing. Missing readings come back as `NA` rather
+than being dropped, and the `x`, `n` and `r` columns carry NOAA's quality
+flags (maximum, minimum and rate-of-change checks). The sensors sit in
+shallow water by the gauge, so they track the estuary, not the open sea.
+
+For more from the coastal gauges, see the showcase article
+[The US coast in five charts](https://charlescoverdale.github.io/readnoaa/articles/coast.html).
+Chart styling is hidden from this page to keep it readable; the full source
+is [on GitHub](https://github.com/charlescoverdale/readnoaa/blob/main/vignettes/tides.Rmd.orig).

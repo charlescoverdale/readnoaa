@@ -7,224 +7,221 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>",
-  fig.width = 8,
-  fig.height = 5,
-  fig.align = "center",
-  fig.path = "figures/climate-normals-",
-  dpi = 120,
-  warning = FALSE,
-  message = FALSE
-)
-```
-
-Climate normals are 30-year averages that represent "typical" weather
-for a location. NOAA publishes normals for the 1991–2020 period,
-following World Meteorological Organization guidelines. They are the
-standard baseline for answering "is this month warmer than normal?" or
-"how does this city's climate compare to that one?"
-
-## Fetching monthly normals
-
-```{r fetch-normals}
-library(readnoaa)
+```{r setup, include = FALSE}
+source("_style.R")
+vignette_setup("climate-normals")
 library(ggplot2)
+```
 
-nrm <- noaa_normals("USW00094728", "monthly",
+Climate normals are NOAA's 30-year averages for a station: the typical
+temperature, rainfall and snowfall for each hour, day and month, and for the
+year as a whole. The current set covers 1991 to 2020, following World
+Meteorological Organization practice. They answer two kinds of question:
+what is a place's climate like, and was a particular day, month or year
+unusual?
+
+This guide uses `noaa_normals()` for both, comparing eight US cities and
+then setting New York's 2024 against its normal.
+
+```{r packages}
+library(readnoaa)
+```
+
+## Fetching normals
+
+`noaa_normals()` takes a station and a period: `"monthly"`, `"daily"`,
+`"hourly"` or `"annual"`. Without `datatypes` it returns every variable NOAA
+publishes for that period, which for daily normals is more than 70 columns.
+Name the ones you need:
+
+```{r monthly}
+nyc <- noaa_normals("USW00094728", "monthly",
                     datatypes = c("MLY-TAVG-NORMAL", "MLY-PRCP-NORMAL"))
-nrm[, c("station", "month", "mly_tavg_normal", "mly_prcp_normal")]
+nyc[, c("station", "month", "mly_tavg_normal", "mly_prcp_normal")]
 ```
 
-Normals are published in US customary units (°F, inches). The
-`mly_tavg_normal` column is average temperature in Fahrenheit and
-`mly_prcp_normal` is precipitation in inches. This is an NCEI
-convention: the API's metric conversion is inconsistent for normals, so
-readnoaa always requests the published units.
+Two things to know. Normals are always in US customary units, Fahrenheit and
+inches, whatever `units` you pass: NOAA does not publish them in metric. And
+the `date` column holds pseudo-dates (`"01"` for January, `"01-31"` for 31
+January), because a normal describes a typical year, not a particular one.
+readnoaa adds `month`, `day` and `hour` columns for joining.
 
-## Visualising the annual cycle
+```{r convert}
+f_to_c <- function(f) (f - 32) * 5 / 9
+in_to_mm <- function(x) x * 25.4
+```
 
-```{r annual-cycle}
-nrm$tavg_c <- (nrm$mly_tavg_normal - 32) * 5 / 9
-nrm$prcp_mm <- nrm$mly_prcp_normal * 25.4
-nrm$month_name <- factor(month.abb[nrm$month], levels = month.abb)
+## Eight climates
 
-ggplot(nrm, aes(x = month_name)) +
-  geom_col(aes(y = prcp_mm), fill = "#4A90D9", alpha = 0.4, width = 0.6) +
-  geom_line(aes(y = tavg_c * 3, group = 1), colour = "#C0392B",
-            linewidth = 1.2) +
-  geom_point(aes(y = tavg_c * 3), colour = "#C0392B", size = 3) +
-  scale_y_continuous(
-    name = "Precipitation (mm)",
-    sec.axis = sec_axis(~ . / 3, name = "Temperature (°C)")
+Daily normals give the typical high and low for every day of the year. Here
+they are for eight cities:
+
+```{r cities}
+cities <- c(
+  "Anchorage"     = "USW00026451", "Seattle"     = "USW00024233",
+  "Chicago"       = "USW00094846", "New York"    = "USW00094728",
+  "San Francisco" = "USW00023272", "Los Angeles" = "USW00023174",
+  "Phoenix"       = "USW00023183", "Miami"       = "USW00012839"
+)
+
+daily <- do.call(rbind, lapply(names(cities), function(city) {
+  d <- noaa_normals(cities[[city]], "daily",
+                    datatypes = c("DLY-TMAX-NORMAL", "DLY-TMIN-NORMAL",
+                                  "DLY-TAVG-NORMAL"))
+  data.frame(city = city, month = d$month, day = d$day,
+             high = f_to_c(d$dly_tmax_normal),
+             low  = f_to_c(d$dly_tmin_normal),
+             mean = f_to_c(d$dly_tavg_normal))
+}))
+
+# Warmest day of the year, on average, in each city
+peak <- do.call(rbind, lapply(split(daily, daily$city), function(d) {
+  d[which.max(d$mean), c("city", "month", "day", "mean")]
+}))
+peak[order(peak$month, peak$day), ]
+```
+
+```{r cities-chart, echo = FALSE, fig.height = 6.4, fig.alt = "Eight small charts of the normal daily temperature range through the year in Anchorage, Seattle, Chicago, New York, San Francisco, Los Angeles, Phoenix and Miami. Anchorage and Chicago swing widely between winter and summer; Miami and Los Angeles barely move. San Francisco's band peaks in mid-September rather than July, marked with a dot."}
+daily$doy <- as.integer(format(as.Date(sprintf("2020-%02d-%02d", daily$month,
+                                               daily$day)), "%j"))
+daily$city <- factor(daily$city, names(cities))
+peak$doy <- as.integer(format(as.Date(sprintf("2020-%02d-%02d", peak$month,
+                                              peak$day)), "%j"))
+peak$city <- factor(peak$city, names(cities))
+peak$label <- format(as.Date(sprintf("2020-%02d-%02d", peak$month, peak$day)),
+                     "%e %b")
+peak$sf <- peak$city == "San Francisco"
+
+ggplot(daily, aes(doy)) +
+  geom_hline(yintercept = 0, colour = "#d3d8de", linewidth = 0.4) +
+  geom_ribbon(aes(ymin = low, ymax = high), fill = "#c9d6e6") +
+  geom_line(aes(y = mean), colour = accent, linewidth = 0.7) +
+  geom_point(data = peak, aes(y = mean, colour = sf), size = 2) +
+  geom_text(data = peak, aes(y = mean, label = trimws(label), colour = sf),
+            family = "Lato", size = 2.9, vjust = -1.1, fontface = "bold") +
+  facet_wrap(~ city, nrow = 2) +
+  scale_colour_manual(values = c(`TRUE` = warm, `FALSE` = ink)) +
+  scale_x_continuous(breaks = c(1, 91, 183, 275),
+                     labels = c("Jan", "Apr", "Jul", "Oct"),
+                     expand = expansion(add = 4)) +
+  scale_y_continuous(labels = \(x) minus(paste0(x, "°")),
+                     breaks = seq(-10, 40, 10)) +
+  labs(
+    title = "San Francisco's summer peaks in mid-September",
+    subtitle = wrap("Normal daily low to high temperature, 1991 to 2020, with the normal daily mean as a line. The dot marks each city's warmest day of the year on average. Summer fog keeps San Francisco cool until the autumn."),
+    x = NULL, y = NULL,
+    caption = "Source: NOAA NCEI 1991 to 2020 daily normals, via readnoaa::noaa_normals()"
   ) +
-  labs(title = "New York City climate normals (1991–2020)",
-       subtitle = "Central Park. Bars: precipitation, line: temperature",
-       x = NULL) +
-  theme_minimal(base_size = 13) +
-  theme(plot.title = element_text(face = "bold"),
-        axis.title.y.left = element_text(colour = "#4A90D9"),
-        axis.title.y.right = element_text(colour = "#C0392B"),
-        panel.grid.minor = element_blank())
+  theme_noaa() +
+  theme(panel.spacing.x = unit(1.1, "lines"),
+        panel.spacing.y = unit(1.3, "lines"),
+        axis.text = element_text(size = rel(0.8)))
 ```
 
-## Comparing observed to normal
+## A year's rainfall in one number
 
-A common analysis: how did this year's temperatures compare to the
-30-year average?
+Annual normals hold one value per variable. Total precipitation ranges from
+under 200 mm in Phoenix to more than 1,700 mm in Miami:
 
-```{r observed-vs-normal}
-obs <- noaa_monthly("USW00094728", "2024-01", "2024-12",
-                    datatypes = "TAVG")
+```{r annual}
+annual <- do.call(rbind, lapply(names(cities), function(city) {
+  a <- noaa_normals(cities[[city]], "annual", datatypes = "ANN-PRCP-NORMAL")
+  data.frame(city = city, prcp_mm = in_to_mm(a$ann_prcp_normal))
+}))
+annual[order(annual$prcp_mm), ]
+```
+
+```{r annual-chart, echo = FALSE, fig.height = 3.8, fig.alt = "Bar chart of normal annual precipitation in eight US cities, from 183 millimetres in Phoenix to 1,712 in Miami."}
+annual$city <- factor(annual$city, annual$city[order(annual$prcp_mm)])
+
+ggplot(annual, aes(prcp_mm, city)) +
+  geom_col(fill = accent, width = 0.68) +
+  geom_text(aes(label = format(round(prcp_mm), big.mark = ",")),
+            hjust = -0.15, family = "Lato", size = 3.3, colour = ink) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.08)),
+                     labels = \(x) format(x, big.mark = ",")) +
+  labs(
+    title = "Miami gets nine times Phoenix's rain",
+    subtitle = "Normal annual precipitation, 1991 to 2020, millimetres.",
+    x = NULL, y = NULL,
+    caption = "Source: NOAA NCEI 1991 to 2020 annual normals, via readnoaa::noaa_normals()"
+  ) +
+  theme_noaa() +
+  theme(panel.grid.major.y = element_blank(),
+        axis.text.x = element_blank(),
+        axis.text.y = element_text(colour = ink))
+```
+
+## Was 2024 normal in New York?
+
+To judge a particular year, subtract the normal from the observation. Monthly
+observations come from `noaa_monthly()` in °C, so convert the normal first:
+
+```{r anomaly}
+obs <- noaa_monthly("USW00094728", "2024-01", "2024-12", datatypes = "TAVG")
 obs$month <- as.integer(format(obs$date, "%m"))
 
-merged <- merge(obs[, c("month", "tavg")],
-                nrm[, c("month", "tavg_c")],
-                by = "month")
-merged$anomaly <- merged$tavg - merged$tavg_c
-merged$month_name <- factor(month.abb[merged$month], levels = month.abb)
-merged$sign <- ifelse(merged$anomaly >= 0, "Above normal", "Below normal")
+nyc$tavg_normal_c <- f_to_c(nyc$mly_tavg_normal)
+comp <- merge(obs[, c("month", "tavg")], nyc[, c("month", "tavg_normal_c")])
+comp$anomaly <- comp$tavg - comp$tavg_normal_c
+
+round(comp, 1)
 ```
 
-```{r anomaly-chart}
-ggplot(merged, aes(x = month_name, y = anomaly, fill = sign)) +
-  geom_col(width = 0.7, alpha = 0.85) +
-  geom_hline(yintercept = 0, linewidth = 0.4) +
-  scale_fill_manual(values = c("Above normal" = "#C0392B",
-                                "Below normal" = "#2C5F8A")) +
-  labs(title = "New York City temperature anomalies, 2024",
-       subtitle = "Departure from 1991–2020 normals (°C)",
-       x = NULL, y = "Anomaly (°C)", fill = NULL) +
-  theme_minimal(base_size = 13) +
-  theme(plot.title = element_text(face = "bold"),
-        legend.position = "bottom",
-        panel.grid.minor = element_blank())
+```{r anomaly-chart, echo = FALSE, fig.height = 4.4, fig.alt = "Bar chart of how far each month of 2024 in Central Park was above or below its 1991 to 2020 normal mean temperature. Nine months were warmer than normal, led by March; August, September and December were cooler."}
+comp$m <- factor(month.abb[comp$month], month.abb)
+comp$warm <- comp$anomaly > 0
+
+ggplot(comp, aes(m, anomaly, fill = warm)) +
+  geom_hline(yintercept = 0, colour = muted, linewidth = 0.4) +
+  geom_col(width = 0.68) +
+  geom_text(aes(label = minus(sprintf("%+.1f", anomaly)),
+                vjust = ifelse(warm, -0.5, 1.4), colour = warm),
+            family = "Lato", size = 3.3, fontface = "bold") +
+  scale_fill_manual(values = c(`TRUE` = warm, `FALSE` = cool)) +
+  scale_colour_manual(values = c(`TRUE` = warm, `FALSE` = cool)) +
+  scale_y_continuous(labels = \(x) minus(sub("^\\+0", "0", paste0(sprintf("%+.0f", x), "°"))),
+                     expand = expansion(mult = 0.18)) +
+  labs(
+    title = "Nine warm months, three cool ones",
+    subtitle = wrap("Central Park's mean temperature in each month of 2024 minus the 1991 to 2020 normal for that month, in °C."),
+    x = NULL, y = NULL,
+    caption = "Source: NOAA NCEI Global Summary of the Month and 1991 to 2020 normals, via readnoaa::noaa_monthly() and noaa_normals()"
+  ) +
+  theme_noaa()
 ```
 
-Months above zero were warmer than average; below zero were cooler.
+The same join works at any resolution: daily observations from
+`noaa_daily()` against daily normals, matched on month and day, as in
+`vignette("readnoaa")`.
 
-## Comparing cities
+## Periods and variables
 
-Normals let you compare the climate of different locations on a common
-scale:
+| Period | Call | Rows per station |
+|---|---|---|
+| Monthly | `noaa_normals(id, "monthly")` | 12 |
+| Daily | `noaa_normals(id, "daily")` | 366 |
+| Hourly | `noaa_normals(id, "hourly")` | 8,784 |
+| Annual | `noaa_normals(id, "annual")` | 1 |
 
-```{r city-normals-fetch}
-stations <- c(
-  "USW00094728",   # New York
-  "USW00023174",   # Los Angeles
-  "USW00094846"    # Chicago O'Hare
-)
-city_names <- c("New York", "Los Angeles", "Chicago")
+Variable codes start with the period (`MLY`, `DLY`, `HLY`, `ANN`). Common
+ones:
 
-normals_list <- lapply(seq_along(stations), function(i) {
-  n <- noaa_normals(stations[i], "monthly",
-                    datatypes = "MLY-TAVG-NORMAL")
-  n$tavg_c <- (n$mly_tavg_normal - 32) * 5 / 9
-  n$city <- city_names[i]
-  n
-})
-all_normals <- do.call(rbind, normals_list)
-all_normals$month_name <- factor(month.abb[all_normals$month],
-                                 levels = month.abb)
-```
+| Variable | Meaning | Unit |
+|---|---|---|
+| `MLY-TAVG-NORMAL` | Monthly mean temperature | °F |
+| `MLY-TMAX-NORMAL`, `MLY-TMIN-NORMAL` | Monthly mean daily high and low | °F |
+| `MLY-PRCP-NORMAL` | Monthly total precipitation | inches |
+| `MLY-SNOW-NORMAL` | Monthly total snowfall | inches |
+| `DLY-TMAX-NORMAL`, `DLY-TMIN-NORMAL` | Normal high and low for each day | °F |
+| `DLY-TMAX-STDDEV` | Standard deviation of the daily high | °F |
+| `YTD-PRCP-NORMAL` | Normal precipitation so far this year | inches |
+| `ANN-PRCP-NORMAL` | Annual total precipitation | inches |
 
-```{r city-comparison}
-ggplot(all_normals, aes(x = month_name, y = tavg_c,
-                        colour = city, group = city)) +
-  geom_line(linewidth = 1.2) +
-  geom_point(size = 2.5) +
-  scale_colour_manual(values = c("New York" = "#2C5F8A",
-                                 "Los Angeles" = "#D4833B",
-                                 "Chicago" = "#5A8A6E")) +
-  labs(title = "Monthly normal temperatures",
-       subtitle = "30-year averages (1991–2020)",
-       x = NULL, y = "Temperature (°C)", colour = NULL) +
-  theme_minimal(base_size = 13) +
-  theme(plot.title = element_text(face = "bold"),
-        legend.position = "bottom",
-        panel.grid.minor = element_blank())
-```
+`noaa_datatypes("normals-monthly", "USW00094728")` lists every variable a
+station has. Normals exist only for stations with a long and complete
+enough record, most of them in the United States, so check before building
+an analysis around one.
 
-Los Angeles stays mild year-round, while New York and Chicago have much
-wider seasonal swings. Chicago is about 5 °C colder than New York in
-January but only about 1 °C cooler in July.
-
-## Daily normals
-
-For finer resolution, use daily normals: the expected temperature for
-each day of the year. This is useful for detecting heat waves or
-building agricultural models:
-
-```{r daily-normals, fig.height = 4.5}
-daily_nrm <- noaa_normals("USW00094728", "daily",
-                          datatypes = c("DLY-TAVG-NORMAL",
-                                        "DLY-TMAX-NORMAL",
-                                        "DLY-TMIN-NORMAL"))
-daily_nrm$tavg_c <- (daily_nrm$dly_tavg_normal - 32) * 5 / 9
-daily_nrm$tmax_c <- (daily_nrm$dly_tmax_normal - 32) * 5 / 9
-daily_nrm$tmin_c <- (daily_nrm$dly_tmin_normal - 32) * 5 / 9
-
-ggplot(daily_nrm, aes(x = day)) +
-  geom_ribbon(aes(ymin = tmin_c, ymax = tmax_c),
-              fill = "#4A90D9", alpha = 0.2) +
-  geom_line(aes(y = tavg_c), colour = "#2C5F8A", linewidth = 0.6) +
-  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50",
-             linewidth = 0.3) +
-  scale_x_continuous(breaks = c(1, 32, 60, 91, 121, 152,
-                                182, 213, 244, 274, 305, 335),
-                     labels = month.abb) +
-  labs(title = "Daily normal temperatures, New York City",
-       subtitle = "1991–2020 averages, shaded area shows normal daily range",
-       x = NULL, y = "Temperature (°C)") +
-  theme_minimal(base_size = 13) +
-  theme(plot.title = element_text(face = "bold"),
-        panel.grid.minor = element_blank())
-```
-
-## Available normal periods
-
-Four temporal resolutions are available:
-
-```{r periods-table, echo = FALSE}
-periods <- data.frame(
-  Period = c("Monthly", "Daily", "Hourly", "Annual"),
-  `Function call` = c('noaa_normals(id, "monthly")',
-                       'noaa_normals(id, "daily")',
-                       'noaa_normals(id, "hourly")',
-                       'noaa_normals(id, "annual")'),
-  Granularity = c("12 values/year", "366 values/year",
-                  "8,784 values/year", "1 value"),
-  check.names = FALSE,
-  stringsAsFactors = FALSE
-)
-knitr::kable(periods, align = "lll")
-```
-
-## Common normal variables
-
-```{r variables-table, echo = FALSE}
-vars <- data.frame(
-  Variable = c("MLY-TAVG-NORMAL", "MLY-TMAX-NORMAL", "MLY-TMIN-NORMAL",
-               "MLY-PRCP-NORMAL", "MLY-SNOW-NORMAL",
-               "DLY-TAVG-NORMAL", "DLY-TMAX-NORMAL", "DLY-TMIN-NORMAL",
-               "ANN-TAVG-NORMAL"),
-  Description = c("Monthly average temperature",
-                   "Monthly average daily maximum",
-                   "Monthly average daily minimum",
-                   "Monthly total precipitation",
-                   "Monthly total snowfall",
-                   "Daily average temperature",
-                   "Daily average daily maximum",
-                   "Daily average daily minimum",
-                   "Annual average temperature"),
-  Unit = c(rep("°F", 3), rep("inches", 2),
-           rep("°F", 3), "°F"),
-  stringsAsFactors = FALSE
-)
-knitr::kable(vars, align = "lll")
-```
-
-Use `noaa_datatypes("normals-monthly", station_id)` to see the full set
-available for a given station.
+Chart styling is hidden from this page to keep it readable. The full source
+is [on GitHub](https://github.com/charlescoverdale/readnoaa/blob/main/vignettes/climate-normals.Rmd.orig).

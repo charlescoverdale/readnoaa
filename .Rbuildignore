@@ -14,3 +14,4 @@
 ^codemeta\.json$
 ^dev$
 ^vignettes/articles$
+^vignettes/_style\.R$
