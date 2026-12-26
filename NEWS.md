@@ -22,7 +22,9 @@ NOAA's own files.
   for NCEI's missing codes. **Results change**: NCEI's service converts
   only part of this dataset, codes included. Central Park on 1 January 2024
   had a temperature of 42.5 and a gust of 514.4 m/s, and now has 5.8 C and
-  `NA`. `frshtt` is text, so `"010000"` keeps its six positions.
+  `NA`. `frshtt` is text, so `"010000"` keeps its six positions. NCEI drops
+  the thousands digit of station pressure, `stp`: 11.1 is now 1011.1, and
+  999.9, almost always the missing code cut short, is now `NA`.
 
 * `noaa_get("coop-hourly-precipitation")` returns millimetres, or inches
   for `units = "standard"`, and `NA` for the missing code. **Results

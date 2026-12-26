@@ -49,8 +49,10 @@
 #' millimetres for both rain and snow depth. Standard units are degrees
 #' Fahrenheit, knots, miles, inches of mercury, and inches. `frshtt` is six
 #' digits of text, 1 or 0 for fog, rain, snow, hail, thunder and tornado.
-#' `stp` lacks its leading 1 where the pressure is 1000 hPa or more (11.1
-#' for 1011.1): that is how NCEI publishes it.
+#' NCEI publishes station pressure, `stp`, without its thousands digit, and
+#' readnoaa puts it back (11.1 becomes 1011.1). Its missing code then looks
+#' like a pressure of 999.9 hPa, so 999.9 is returned as `NA`, unless
+#' `include_flags = TRUE` shows that it was observed.
 #'
 #' `coop-hourly-precipitation` is published in hundredths of an inch and
 #' returned in millimetres, or in inches for `units = "standard"`.

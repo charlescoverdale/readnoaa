@@ -106,6 +106,27 @@ test_that("the global summary of the day is metric, without missing codes", {
   expect_false(grepl("units=", log$urls[1], fixed = TRUE))
 })
 
+test_that("station pressure has its thousands digit, and NA where missing", {
+  # The four shapes NCEI publishes. The last is a real 999.9, which only its
+  # count of observations shows.
+  rows <- c('"STATION","DATE","STP","STP_ATTRIBUTES"',
+            '"A","2024-01-01","011.1","24"',
+            '"A","2024-01-02","832.0","24"',
+            '"A","2024-01-03","999.9"," 0"',
+            '"A","2024-01-04","999.9","14"')
+  get <- function(...) {
+    noaa_get("global-summary-of-the-day", "A", "2024-01-01", "2024-01-04",
+             drop_empty = FALSE, ...)
+  }
+  mock_csv(rows)
+  expect_equal(get(include_flags = TRUE)$stp, c(1011.1, 832, NA, 999.9))
+  mock_csv(sub(',"[^"]*"$', "", rows))
+  expect_equal(get()$stp, c(1011.1, 832, NA, NA))
+  # 1011.1 hPa is 29.86 inches of mercury, not 0.33.
+  expect_equal(get(units = "standard", cache = FALSE)$stp[1:2],
+               c(29.86, 24.57))
+})
+
 test_that("standard units of the global summary of the day are unchanged", {
   mock_csv(gsod)
   g <- noaa_get("global-summary-of-the-day", "72505394728", "2024-01-01",

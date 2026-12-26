@@ -280,7 +280,7 @@ blank_missing_codes <- function(df, dataset) {
     for (col in intersect(names(df), names(gsod_missing))) {
       df[[col]][df[[col]] %in% gsod_missing[[col]]] <- NA
     }
-    return(df)
+    return(repair_gsod_pressure(df))
   } else {
     return(df)
   }
@@ -310,6 +310,29 @@ gsod_missing <- list(
   visib = 999.9, wdsp = 999.9, mxspd = 999.9, gust = 999.9,
   prcp = 99.99, sndp = 999.9
 )
+
+
+#' Restore the digit NCEI drops from station pressure
+#'
+#' The global summary of the day publishes station pressure in five
+#' characters, without the thousands digit: 1011.1 hPa is "011.1" and the
+#' missing code 9999.9 is "999.9". In 8,335 station-days at ten stations
+#' (1995, 2010 and 2024), 999.9 came with no observations 3,925 times and
+#' was a real pressure 4 times. `stp_attributes`, the number of observations,
+#' tells them apart when flags were requested.
+#' @noRd
+repair_gsod_pressure <- function(df) {
+  if (!is.numeric(df[["stp"]])) return(df)
+  absent <- df$stp %in% 999.9
+  n_obs <- df[["stp_attributes"]]
+  if (!is.null(n_obs)) {
+    absent <- absent & !suppressWarnings(as.numeric(n_obs)) %in% 1:24
+  }
+  df$stp[absent] <- NA
+  low <- which(df$stp < 100)
+  df$stp[low] <- df$stp[low] + 1000
+  df
+}
 
 
 #' Value columns of the hourly precipitation dataset
