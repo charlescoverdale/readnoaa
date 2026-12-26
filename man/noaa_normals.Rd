@@ -77,6 +77,8 @@ Normals carry a climatological pseudo-date rather than a calendar date:
 verbatim in \code{date}, with integer \code{month}, \code{day}, and \code{hour} columns added
 alongside for filtering and joining. The annual and seasonal dataset has
 no date column at all.
+
+A normal NCEI could not compute is \code{NA} (it publishes -9999).
 }
 \section{Units}{
 

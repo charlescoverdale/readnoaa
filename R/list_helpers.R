@@ -46,7 +46,7 @@ noaa_datasets <- function() {
       "Hourly weather observations (ISD)",
       "Daily summary of global observations (GSOD)",
       "Marine surface observations",
-      "Local climatological data (hourly, daily, monthly)",
+      "Local climatological data (hourly, daily, monthly), in local time",
       "Cooperative observer hourly precipitation"
     ),
     frequency = c(

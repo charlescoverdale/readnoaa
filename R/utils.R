@@ -118,13 +118,15 @@ haversine <- function(lat1, lon1, lat2, lon2) {
 #'
 #' Station identifiers are digit strings in several NCEI datasets (ISD and
 #' GSOD ids such as `"03772099999"` carry leading zeros), so they are held
-#' as character throughout.
+#' as character throughout. So are the six yes/no digits of GSOD's `frshtt`,
+#' whose meaning is in their position.
 #'
 #' @noRd
 noaa_char_cols <- c(
   "station", "name", "date", "station_name", "station_info",
   "report_type", "source", "call_sign", "quality_control", "remarks",
-  "backupname", "backupelements", "wban", "state"
+  "backupname", "backupelements", "wban", "state", "frshtt",
+  "report_type_1", "source_1"
 )
 
 
@@ -153,10 +155,17 @@ clean_names <- function(x) {
 #' lowercased and the date column is converted to whatever type the dataset
 #' actually warrants.
 #'
+#' Missing codes become `NA`, and text that has to be dropped from a numeric
+#' column is counted in a warning.
+#'
 #' @param csv_text Character. Raw CSV text from the NCEI API.
+#' @param dataset Character. Dataset the text came from, which decides the
+#'   missing codes to look for.
+#' @param units Character. Units to return, for the datasets readnoaa
+#'   converts itself.
 #' @return A data frame.
 #' @noRd
-parse_noaa_csv <- function(csv_text) {
+parse_noaa_csv <- function(csv_text, dataset = "", units = "metric") {
   df <- tryCatch(
     utils::read.csv(text = csv_text, colClasses = "character",
                     check.names = TRUE),
@@ -176,23 +185,169 @@ parse_noaa_csv <- function(csv_text) {
   }
 
   attr_cols <- grep("_attributes$", names(df), value = TRUE)
-  skip <- unique(c(noaa_char_cols, attr_cols, "month", "day", "hour"))
+  # Strings of one flag per position in the marine data, such as "1111FF".
+  flag_cols <- if (dataset == "global-marine") {
+    grep("trim_flag|qc_flags|qc_ind_for_fields", names(df), value = TRUE)
+  }
+  skip <- unique(c(noaa_char_cols, attr_cols, flag_cols,
+                   "month", "day", "hour"))
+  lost <- list()
 
   for (col in setdiff(names(df), skip)) {
     if (!is.character(df[[col]])) next
     vals <- trimws(df[[col]])
     vals[!nzchar(vals)] <- NA_character_
-    nums <- suppressWarnings(as.numeric(vals))
-    non_na_orig <- !is.na(vals)
-    # Only convert when at least one real value parses cleanly, so text
-    # columns are never silently blanked to NA.
-    if (any(non_na_orig) && !all(is.na(nums[non_na_orig]))) {
-      df[[col]] <- nums
+    read <- if (dataset == "local-climatological-data") {
+      read_lcd_values(vals, col)
     } else {
-      df[[col]] <- vals
+      vals
     }
+    nums <- suppressWarnings(as.numeric(read))
+    # Only convert when at least one real value parses cleanly, so text
+    # columns stay text.
+    if (all(is.na(nums))) {
+      df[[col]] <- vals
+      next
+    }
+    df[[col]] <- nums
+    lost[[col]] <- vals[is.na(nums) & !is.na(read)]
   }
 
+  warn_lost_values(lost)
+  df <- convert_units(blank_missing_codes(df, dataset), dataset, units)
+  df
+}
+
+
+#' Read NCEI's letters in a local climatological data column
+#'
+#' NCEI's LCD documentation: "T" is a trace, an amount too small to measure,
+#' and "M" a missing value, both in place of a number; "s" after a number
+#' marks it as suspect and "*" as the month's extreme. "V" after a visibility
+#' means it was variable (ISD format document). A trace becomes 0, as in
+#' GHCN-Daily, and the marked numbers are kept.
+#' @noRd
+read_lcd_values <- function(x, col) {
+  if (grepl("precip|snow", col)) x[x %in% "T"] <- "0"
+  x[x %in% "M"] <- NA_character_
+  sub("^([-+]?[0-9.]+)[sV*]$", "\\1", x)
+}
+
+
+#' Warn about text dropped from numeric columns
+#' @param lost Named list of the dropped values, by column.
+#' @noRd
+warn_lost_values <- function(lost) {
+  lost <- lost[lengths(lost) > 0L]
+  if (!length(lost)) return(invisible())
+  items <- vapply(names(lost), function(col) {
+    eg <- names(sort(table(lost[[col]]), decreasing = TRUE))
+    paste0(col, ": ", length(lost[[col]]), " (",
+           paste0('"', utils::head(eg, 3L), '"', collapse = ", "), ")")
+  }, character(1), USE.NAMES = FALSE)
+  names(items) <- rep("*", length(items))
+  # Escape braces, which cli would otherwise run as code.
+  items[] <- gsub("}", "}}", gsub("{", "{{", items, fixed = TRUE),
+                  fixed = TRUE)
+  cli::cli_warn(c(
+    "Some text values in numeric columns were replaced by NA:",
+    items
+  ))
+}
+
+
+#' Turn a dataset's missing codes into NA
+#'
+#' The codes differ by dataset, and one dataset's code is another's data, so
+#' each is matched only where NCEI documents it.
+#' @noRd
+blank_missing_codes <- function(df, dataset) {
+  if (startsWith(dataset, "normals-")) {
+    cols <- setdiff(names(df), c("month", "day", "hour"))
+  } else if (dataset == "local-climatological-data") {
+    cols <- grep("^normals", names(df), value = TRUE)
+  } else if (dataset == "coop-hourly-precipitation") {
+    # readme.csv.txt of the dataset: "missing = -9999".
+    cols <- coop_value_cols(df)
+  } else if (dataset == "global-summary-of-the-day") {
+    for (col in intersect(names(df), names(gsod_missing))) {
+      df[[col]][df[[col]] %in% gsod_missing[[col]]] <- NA
+    }
+    return(df)
+  } else {
+    return(df)
+  }
+  for (col in cols[vapply(df[cols], is.numeric, logical(1))]) {
+    x <- df[[col]]
+    # The 1991-2020 normals use only -9999 (every monthly and annual file
+    # checked, December 2026). The rest are the codes of the 1981-2010
+    # normals ("normals-daily" and so on), also found in local
+    # climatological data: -7777 is a nonzero value that rounds to zero, the
+    # others are values that were not computed (NCEI, Calculation of the
+    # 1991-2020 Normals, table 3).
+    x[x %in% -7777] <- 0
+    x[x %in% c(-9999, -8888, -6666, -5555, -4444)] <- NA
+    df[[col]] <- x
+  }
+  df
+}
+
+
+#' Missing codes of the global summary of the day, by column
+#'
+#' From NCEI's readme for the dataset.
+#' @noRd
+gsod_missing <- list(
+  temp = 9999.9, dewp = 9999.9, max = 9999.9, min = 9999.9,
+  slp = 9999.9, stp = 9999.9,
+  visib = 999.9, wdsp = 999.9, mxspd = 999.9, gust = 999.9,
+  prcp = 99.99, sndp = 999.9
+)
+
+
+#' Value columns of the hourly precipitation dataset
+#' @noRd
+coop_value_cols <- function(df) {
+  grep("^(hr[0-9]{2}val|dlysum)$", names(df), value = TRUE)
+}
+
+
+#' Datasets the Data Service does not convert properly
+#'
+#' Asked for metric, it converts wind and pressure in the global summary of
+#' the day, missing codes included, but not temperature, rain, snow or
+#' visibility. It converts nothing in the hourly precipitation. Both are
+#' requested as published and converted here.
+#' @noRd
+converted_here <- c("global-summary-of-the-day", "coop-hourly-precipitation")
+
+
+#' Convert the datasets in `converted_here`
+#' @noRd
+convert_units <- function(df, dataset, units) {
+  if (!dataset %in% converted_here) return(df)
+  apply_to <- function(cols, f) {
+    for (col in intersect(cols, names(df))) {
+      if (is.numeric(df[[col]])) df[[col]] <<- f(df[[col]])
+    }
+  }
+  metric <- units == "metric"
+  if (dataset == "coop-hourly-precipitation") {
+    # Published in hundredths of an inch.
+    apply_to(coop_value_cols(df), function(x) {
+      if (metric) round(x * 0.254, 2) else x / 100
+    })
+  } else if (metric) {
+    apply_to(c("temp", "dewp", "max", "min"),
+             function(x) round((x - 32) * 5 / 9, 1))
+    apply_to("visib", function(x) round(x * 1.609344, 1))
+    apply_to(c("wdsp", "mxspd", "gust"),
+             function(x) round(x * 1852 / 3600, 1))
+    apply_to("prcp", function(x) round(x * 25.4, 2))
+    apply_to("sndp", function(x) round(x * 25.4, 1))
+  } else {
+    apply_to(c("slp", "stp"), function(x) round(x / 33.86389, 2))
+  }
   df
 }
 

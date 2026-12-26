@@ -25,8 +25,31 @@
 #'   converts temperature ranges as if they were temperatures.
 #'
 #' @return A data frame. Columns vary by dataset. The `date` column is a
-#'   `Date` for daily, monthly, and annual datasets, and a `POSIXct` in UTC
-#'   for the hourly datasets, which publish ISO 8601 timestamps.
+#'   `Date` for daily, monthly, and annual datasets, and a `POSIXct` for the
+#'   hourly datasets. Its times are UTC, except for
+#'   `local-climatological-data` (see below).
+#'
+#' @section Datasets with their own conventions:
+#' `local-climatological-data` gives times in the station's local standard
+#' time, without daylight saving. The `date` column holds those clock times
+#' although R labels them UTC, so convert them before comparing them with
+#' another dataset (Eastern Standard Time is five hours behind UTC). A trace
+#' of rain or snow (`"T"`) is returned as 0, as in GHCN-Daily, and the
+#' letters NCEI adds to a number (`"s"` for suspect, `"V"` for variable) are
+#' removed. Asked for metric units, NCEI converts most columns but leaves
+#' degree days, departures from normal and the short-duration rain maxima in
+#' Fahrenheit and inches.
+#'
+#' `global-summary-of-the-day` is converted by readnoaa. Metric units are
+#' degrees Celsius, metres per second, kilometres, hectopascals, and
+#' millimetres for both rain and snow depth. Standard units are degrees
+#' Fahrenheit, knots, miles, inches of mercury, and inches. `frshtt` is six
+#' digits of text, 1 or 0 for fog, rain, snow, hail, thunder and tornado.
+#' `stp` lacks its leading 1 where the pressure is 1000 hPa or more (11.1
+#' for 1011.1): that is how NCEI publishes it.
+#'
+#' `coop-hourly-precipitation` is published in hundredths of an inch and
+#' returned in millimetres, or in inches for `units = "standard"`.
 #'
 #' @family data access
 #' @export
@@ -75,6 +98,12 @@ noaa_get <- function(dataset, station = NULL, start_date = NULL,
   )
   noaa_step_done()
 
+  if (dataset == "local-climatological-data") {
+    noaa_inform(paste(
+      "Times are the station's local standard time, not UTC as {.field date}",
+      "is labelled."
+    ))
+  }
   if (drop_empty) df <- drop_empty_cols(df)
   df
 }

@@ -265,22 +265,25 @@ noaa_fetch <- function(dataset, stations = NULL, start_date = NULL,
                        bbox = NULL, include_flags = FALSE,
                        include_location = FALSE, cache = TRUE,
                        refresh = FALSE) {
+  units <- validate_units(units)
+  # Requested without units, a dataset comes back as published.
+  api_units <- if (dataset %in% converted_here) NULL else units
 
   cache_file <- file.path(noaa_cache_dir(), noaa_cache_key(
     dataset, stations, start_date, end_date, datatypes, bbox,
-    units, include_flags, include_location
+    api_units, include_flags, include_location
   ))
 
   if (cache && !refresh && cache_is_fresh(cache_file, end_date)) {
-    return(parse_noaa_csv(read_cache(cache_file)))
+    return(parse_noaa_csv(read_cache(cache_file), dataset, units))
   }
 
   params <- ncei_query_params(
-    dataset, stations, start_date, end_date, datatypes, units, bbox,
+    dataset, stations, start_date, end_date, datatypes, api_units, bbox,
     include_flags, include_location
   )
   body <- ncei_check_response(ncei_perform(params), dataset)
-  df <- parse_noaa_csv(body)
+  df <- parse_noaa_csv(body, dataset, units)
 
   # Only cache responses that actually carry observations. A header-only or
   # partial response usually means the window runs past what NCEI has
@@ -290,6 +293,19 @@ noaa_fetch <- function(dataset, stations = NULL, start_date = NULL,
   }
 
   df
+}
+
+
+#' Validate `units`
+#' @noRd
+validate_units <- function(units) {
+  if (!is.character(units) || length(units) != 1L ||
+      !tolower(units) %in% c("metric", "standard")) {
+    cli::cli_abort(
+      "{.arg units} must be {.val metric} or {.val standard}."
+    )
+  }
+  tolower(units)
 }
 
 

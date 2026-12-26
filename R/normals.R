@@ -27,6 +27,8 @@
 #' alongside for filtering and joining. The annual and seasonal dataset has
 #' no date column at all.
 #'
+#' A normal NCEI could not compute is `NA` (it publishes -9999).
+#'
 #' @section Units:
 #' The NCEI normals datasets are published in United States customary units
 #' (degrees Fahrenheit, inches). Asked for metric units, the API converts

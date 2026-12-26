@@ -62,14 +62,39 @@ Defaults to \code{TRUE} when \code{datatypes} is \code{NULL}.}
 }
 \value{
 A data frame. Columns vary by dataset. The \code{date} column is a
-\code{Date} for daily, monthly, and annual datasets, and a \code{POSIXct} in UTC
-for the hourly datasets, which publish ISO 8601 timestamps.
+\code{Date} for daily, monthly, and annual datasets, and a \code{POSIXct} for the
+hourly datasets. Its times are UTC, except for
+\code{local-climatological-data} (see below).
 }
 \description{
 A generic fetcher for direct access to any NCEI dataset. Use
 \code{\link[=noaa_datasets]{noaa_datasets()}} to see common dataset identifiers and the arguments
 each one requires.
 }
+\section{Datasets with their own conventions}{
+
+\code{local-climatological-data} gives times in the station's local standard
+time, without daylight saving. The \code{date} column holds those clock times
+although R labels them UTC, so convert them before comparing them with
+another dataset (Eastern Standard Time is five hours behind UTC). A trace
+of rain or snow (\code{"T"}) is returned as 0, as in GHCN-Daily, and the
+letters NCEI adds to a number (\code{"s"} for suspect, \code{"V"} for variable) are
+removed. Asked for metric units, NCEI converts most columns but leaves
+degree days, departures from normal and the short-duration rain maxima in
+Fahrenheit and inches.
+
+\code{global-summary-of-the-day} is converted by readnoaa. Metric units are
+degrees Celsius, metres per second, kilometres, hectopascals, and
+millimetres for both rain and snow depth. Standard units are degrees
+Fahrenheit, knots, miles, inches of mercury, and inches. \code{frshtt} is six
+digits of text, 1 or 0 for fog, rain, snow, hail, thunder and tornado.
+\code{stp} lacks its leading 1 where the pressure is 1000 hPa or more (11.1
+for 1011.1): that is how NCEI publishes it.
+
+\code{coop-hourly-precipitation} is published in hundredths of an inch and
+returned in millimetres, or in inches for \code{units = "standard"}.
+}
+
 \examples{
 \donttest{
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
