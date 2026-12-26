@@ -20,7 +20,8 @@ noaa_water_temperature(
 \code{\link[=noaa_tide_stations]{noaa_tide_stations()}} with \code{type = "watertemp"}).}
 
 \item{start_date, end_date}{Character. Start and end dates in
-\code{"YYYY-MM-DD"} format, inclusive.}
+\code{"YYYY-MM-DD"} or \code{"YYYY-MM"} format, inclusive. A month means its first
+day as a start and its last day as an end.}
 
 \item{interval}{Character. \code{"h"} (default) for hourly values or \code{"6"}
 for every six minutes.}

@@ -56,7 +56,7 @@ noaa_daily <- function(station, start_date, end_date, datatypes = NULL,
                        drop_empty = is.null(datatypes),
                        cache = TRUE, refresh = FALSE) {
   start_date <- validate_date(start_date, "start_date")
-  end_date   <- validate_date(end_date, "end_date")
+  end_date   <- validate_date(end_date, "end_date", end = TRUE)
   validate_date_range(start_date, end_date)
 
   chunks <- chunk_date_range(start_date, end_date)

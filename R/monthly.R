@@ -5,8 +5,9 @@
 #'
 #' @param station Character. One or more station IDs.
 #' @param start_date Character. Start date in `"YYYY-MM-DD"` or
-#'   `"YYYY-MM"` format.
-#' @param end_date Character. End date in the same format.
+#'   `"YYYY-MM"` format. A month means its first day.
+#' @param end_date Character. End date in the same format. A month means its
+#'   last day.
 #' @param datatypes Optional character vector of data type codes.
 #' @param units Character. `"metric"` (default) or `"standard"`.
 #' @param include_flags Logical. Include data quality flags from NCEI
@@ -43,7 +44,7 @@ noaa_monthly <- function(station, start_date, end_date, datatypes = NULL,
                          drop_empty = is.null(datatypes),
                          cache = TRUE, refresh = FALSE) {
   start_date <- validate_date(start_date, "start_date")
-  end_date   <- validate_date(end_date, "end_date")
+  end_date   <- validate_date(end_date, "end_date", end = TRUE)
   validate_date_range(start_date, end_date)
 
   noaa_step("Fetching monthly summaries")

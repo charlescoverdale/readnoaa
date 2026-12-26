@@ -29,9 +29,10 @@ GHCN-Daily IDs such as \code{"USW00094728"}, while \code{global-hourly} and
 \code{global-summary-of-the-day} use ISD IDs such as \code{"72505394728"}.}
 
 \item{start_date}{Optional start date in \code{"YYYY-MM-DD"} or
-\code{"YYYY-MM"} format.}
+\code{"YYYY-MM"} format. A month means its first day.}
 
-\item{end_date}{Optional end date in the same format.}
+\item{end_date}{Optional end date in the same format. A month means its
+last day.}
 
 \item{datatypes}{Optional character vector of data type codes.}
 

@@ -2,16 +2,23 @@
 
 #' Validate and normalise a date string
 #'
-#' Accepts `"YYYY-MM-DD"` or `"YYYY-MM"` and returns `"YYYY-MM-DD"`.
-#' Appends `"-01"` to month-only dates.
+#' Accepts `"YYYY-MM-DD"` or `"YYYY-MM"` and returns `"YYYY-MM-DD"`. A
+#' month becomes its first day, or its last when the date ends a window, so
+#' that January to March includes March.
 #'
 #' @param x Character. A date string.
 #' @param arg_name Character. Name of the argument (for error messages).
+#' @param end Logical. Is this the end of a window?
 #' @return Character. A date in `"YYYY-MM-DD"` format.
 #' @noRd
-validate_date <- function(x, arg_name = "date") {
+validate_date <- function(x, arg_name = "date", end = FALSE) {
   if (is.null(x)) return(NULL)
   x <- as.character(x)
+  if (length(x) != 1L) {
+    cli::cli_abort(
+      "{.arg {arg_name}} must be a single date, not {length(x)} values."
+    )
+  }
   if (grepl("^\\d{4}-\\d{2}-\\d{2}$", x)) {
     d <- as.Date(x, format = "%Y-%m-%d")
     if (is.na(d)) {
@@ -24,7 +31,8 @@ validate_date <- function(x, arg_name = "date") {
     if (is.na(d)) {
       cli::cli_abort("{.arg {arg_name}} is not a valid date: {.val {x}}.")
     }
-    return(paste0(x, "-01"))
+    if (end) d <- seq(d, by = "month", length.out = 2L)[2L] - 1L
+    return(format(d, "%Y-%m-%d"))
   }
   cli::cli_abort(
     paste(

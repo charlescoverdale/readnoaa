@@ -123,7 +123,7 @@ noaa_datatypes <- function(dataset, station, start_date = NULL,
   if (is.null(end_date)) {
     end_date <- as.character(Sys.Date() - 10)
   } else {
-    end_date <- validate_date(end_date, "end_date")
+    end_date <- validate_date(end_date, "end_date", end = TRUE)
   }
   if (is.null(start_date)) {
     start_date <- as.character(as.Date(end_date) - 30)

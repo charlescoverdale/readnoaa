@@ -146,7 +146,7 @@ normals_window <- function(period, start_date, end_date) {
   end_date <- if (is.null(end_date)) {
     "2020-12-31"
   } else {
-    validate_date(end_date, "end_date")
+    validate_date(end_date, "end_date", end = TRUE)
   }
   validate_date_range(start_date, end_date)
   list(start_date = start_date, end_date = end_date)

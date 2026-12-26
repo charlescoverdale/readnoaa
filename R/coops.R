@@ -138,7 +138,8 @@ noaa_tide_stations <- function(type = c("waterlevels", "tidepredictions",
 #' @param station Character. A seven-digit CO-OPS station ID (see
 #'   [noaa_tide_stations()] with `type = "tidepredictions"`).
 #' @param start_date,end_date Character. Start and end dates in
-#'   `"YYYY-MM-DD"` format, inclusive.
+#'   `"YYYY-MM-DD"` or `"YYYY-MM"` format, inclusive. A month means its first
+#'   day as a start and its last day as an end.
 #' @param interval Character. `"hilo"` (default) for the times and heights
 #'   of each high and low tide, `"h"` for hourly, or `"6"` for every six
 #'   minutes.
@@ -398,7 +399,7 @@ coops_fetch_range <- function(station, start_date, end_date, params, units,
                               max_days, settled, label, cache, refresh) {
   station    <- coops_validate_station(station)
   start_date <- validate_date(start_date, "start_date")
-  end_date   <- validate_date(end_date, "end_date")
+  end_date   <- validate_date(end_date, "end_date", end = TRUE)
   validate_date_range(start_date, end_date)
   if ("datum" %in% names(params)) {
     if (!is.character(params$datum) || length(params$datum) != 1L ||

@@ -21,9 +21,10 @@ noaa_monthly(
 \item{station}{Character. One or more station IDs.}
 
 \item{start_date}{Character. Start date in \code{"YYYY-MM-DD"} or
-\code{"YYYY-MM"} format.}
+\code{"YYYY-MM"} format. A month means its first day.}
 
-\item{end_date}{Character. End date in the same format.}
+\item{end_date}{Character. End date in the same format. A month means its
+last day.}
 
 \item{datatypes}{Optional character vector of data type codes.}
 

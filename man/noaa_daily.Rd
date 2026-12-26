@@ -22,9 +22,10 @@ noaa_daily(
 \code{"USW00094728"} for Central Park, NYC).}
 
 \item{start_date}{Character. Start date in \code{"YYYY-MM-DD"} or
-\code{"YYYY-MM"} format.}
+\code{"YYYY-MM"} format. A month means its first day.}
 
-\item{end_date}{Character. End date in the same format.}
+\item{end_date}{Character. End date in the same format. A month means its
+last day.}
 
 \item{datatypes}{Optional character vector of data type codes to retrieve
 (e.g. \code{c("TMAX", "TMIN")}). If \code{NULL}, all available types are returned.}

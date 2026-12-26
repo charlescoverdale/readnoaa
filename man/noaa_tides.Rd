@@ -21,7 +21,8 @@ noaa_tides(
 \code{\link[=noaa_tide_stations]{noaa_tide_stations()}} with \code{type = "tidepredictions"}).}
 
 \item{start_date, end_date}{Character. Start and end dates in
-\code{"YYYY-MM-DD"} format, inclusive.}
+\code{"YYYY-MM-DD"} or \code{"YYYY-MM"} format, inclusive. A month means its first
+day as a start and its last day as an end.}
 
 \item{interval}{Character. \code{"hilo"} (default) for the times and heights
 of each high and low tide, \code{"h"} for hourly, or \code{"6"} for every six

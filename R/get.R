@@ -12,8 +12,9 @@
 #'   GHCN-Daily IDs such as `"USW00094728"`, while `global-hourly` and
 #'   `global-summary-of-the-day` use ISD IDs such as `"72505394728"`.
 #' @param start_date Optional start date in `"YYYY-MM-DD"` or
-#'   `"YYYY-MM"` format.
-#' @param end_date Optional end date in the same format.
+#'   `"YYYY-MM"` format. A month means its first day.
+#' @param end_date Optional end date in the same format. A month means its
+#'   last day.
 #' @param bbox Optional numeric vector of length 4 defining a bounding box:
 #'   `c(south_lat, west_lon, north_lat, east_lon)`. Required by
 #'   `global-marine`.
@@ -48,7 +49,7 @@ noaa_get <- function(dataset, station = NULL, start_date = NULL,
     start_date <- validate_date(start_date, "start_date")
   }
   if (!is.null(end_date)) {
-    end_date <- validate_date(end_date, "end_date")
+    end_date <- validate_date(end_date, "end_date", end = TRUE)
   }
   validate_date_range(start_date, end_date)
 
