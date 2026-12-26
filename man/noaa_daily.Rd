@@ -78,7 +78,7 @@ relying on it.
 }
 \examples{
 \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   # Daily temperatures for Central Park, NYC
   noaa_daily("USW00094728", "2024-01-01", "2024-01-31",

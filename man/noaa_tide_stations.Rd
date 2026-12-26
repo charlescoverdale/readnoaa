@@ -84,7 +84,7 @@ The station list is downloaded once and cached for 30 days.
 }
 \examples{
 \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   # Tide gauges in California
   noaa_tide_stations(state = "CA")

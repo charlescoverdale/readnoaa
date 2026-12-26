@@ -59,7 +59,7 @@ dataset.
 }
 \examples{
 \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   noaa_annual("USW00094728", "2020-01-01", "2024-01-01")
 })

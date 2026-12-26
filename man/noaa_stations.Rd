@@ -75,7 +75,7 @@ around 36 MB that is downloaded on first use and cached thereafter.
 }
 \examples{
 \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   # Search for stations in the London area
   noaa_stations(bbox = c(51.3, -0.5, 51.7, 0.3))

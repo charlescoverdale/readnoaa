@@ -32,7 +32,7 @@
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(readnoaa.cache_dir = tempdir())
+#' op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 #' try({
 #'   noaa_monthly("USW00094728", "2024-01", "2024-12")
 #' })

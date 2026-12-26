@@ -48,7 +48,7 @@
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(readnoaa.cache_dir = tempdir())
+#' op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 #' try({
 #'   # Search for stations in the London area
 #'   noaa_stations(bbox = c(51.3, -0.5, 51.7, 0.3))
@@ -111,7 +111,7 @@ noaa_stations <- function(bbox = NULL, text = NULL, datatypes = NULL,
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(readnoaa.cache_dir = tempdir())
+#' op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 #' try({
 #'   # Stations within 25 km of central London
 #'   noaa_nearby(51.5, -0.1, radius_km = 25)

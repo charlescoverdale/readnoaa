@@ -46,7 +46,7 @@ only the elements whose record overlaps the period you care about.
 }
 \examples{
 \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   # Everything Central Park has ever recorded
   noaa_datatypes("daily-summaries", "USW00094728")

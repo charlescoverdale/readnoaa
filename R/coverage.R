@@ -35,7 +35,7 @@
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(readnoaa.cache_dir = tempdir())
+#' op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 #' try({
 #'   # What does Central Park record, and through when?
 #'   noaa_coverage("USW00094728", datatypes = c("TMAX", "TMIN", "PRCP"))

@@ -85,7 +85,7 @@ times in local clock time instead.
 }
 \examples{
 \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   # Hourly water level at San Francisco for January 2025
   noaa_water_level("9414290", "2025-01-01", "2025-01-31")

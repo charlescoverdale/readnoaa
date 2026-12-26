@@ -10,12 +10,13 @@ noaa_clear_cache()
 Invisible \code{NULL}.
 }
 \description{
-Deletes all locally cached NOAA data files. The next call to any data
-function will re-download from the NCEI API.
+Deletes the data files readnoaa has cached. The next call to any data
+function will download again. Anything else in the cache folder is left
+alone.
 }
 \examples{
 \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 noaa_clear_cache()
 options(op)
 }

@@ -77,7 +77,7 @@ safe across daylight saving changes.
 }
 \examples{
 \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   # High and low tides at San Francisco for a week
   noaa_tides("9414290", "2026-01-01", "2026-01-07")

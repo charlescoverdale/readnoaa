@@ -53,7 +53,7 @@
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(readnoaa.cache_dir = tempdir())
+#' op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 #' try({
 #'   # Monthly normals: twelve rows, values in Fahrenheit and inches
 #'   noaa_normals("USW00094728", "monthly")

@@ -25,7 +25,7 @@ call can bypass the cache entirely with \code{refresh = TRUE}.
 }
 \examples{
 \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 noaa_cache_info()
 options(op)
 }

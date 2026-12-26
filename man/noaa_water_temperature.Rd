@@ -68,7 +68,7 @@ window ends in the last 60 days are never cached.
 }
 \examples{
 \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   # Hourly water temperature at Valdez, Alaska, for January 2025
   noaa_water_temperature("9454240", "2025-01-01", "2025-01-31")

@@ -61,7 +61,7 @@ coops_meta_url <- "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi"
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(readnoaa.cache_dir = tempdir())
+#' op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 #' try({
 #'   # Tide gauges in California
 #'   noaa_tide_stations(state = "CA")
@@ -169,7 +169,7 @@ noaa_tide_stations <- function(type = c("waterlevels", "tidepredictions",
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(readnoaa.cache_dir = tempdir())
+#' op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 #' try({
 #'   # High and low tides at San Francisco for a week
 #'   noaa_tides("9414290", "2026-01-01", "2026-01-07")
@@ -249,7 +249,7 @@ noaa_tides <- function(station, start_date, end_date,
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(readnoaa.cache_dir = tempdir())
+#' op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 #' try({
 #'   # Hourly water level at San Francisco for January 2025
 #'   noaa_water_level("9414290", "2025-01-01", "2025-01-31")
@@ -321,7 +321,7 @@ noaa_water_level <- function(station, start_date, end_date,
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(readnoaa.cache_dir = tempdir())
+#' op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 #' try({
 #'   # Hourly water temperature at Valdez, Alaska, for January 2025
 #'   noaa_water_temperature("9454240", "2025-01-01", "2025-01-31")

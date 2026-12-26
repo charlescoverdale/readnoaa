@@ -71,7 +71,7 @@ each one requires.
 }
 \examples{
 \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   # Fetch daily data using the generic function
   noaa_get("daily-summaries", station = "USW00094728",

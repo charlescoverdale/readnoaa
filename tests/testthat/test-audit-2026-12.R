@@ -38,3 +38,26 @@ test_that("the coastal functions end on the last day of the month too", {
   noaa_water_level("9414290", "2025-01", "2025-01")
   expect_match(log$urls[1], "begin_date=20250101&end_date=20250131")
 })
+
+# --- 11. Clearing the cache -------------------------------------------------------------
+
+test_that("noaa_clear_cache deletes only what readnoaa wrote", {
+  d <- withr::local_tempdir()
+  withr::local_options(readnoaa.cache_dir = d, readnoaa.quiet = TRUE)
+  dir.create(file.path(d, "results"))
+  key <- noaa_cache_key("daily-summaries", "USW00094728", "2024-01-01")
+  other <- noaa_cache_key("new-dataset", "A", "2024-01-01", "2024-01-31")
+  ours <- c(key, other, paste0(key, ".tmp123"), "ghcnd_stations.rds",
+            "coops_stations_waterlevels.json",
+            "coops_predictions_9414290_20250101_0123456789ab.csv",
+            "daily-summaries_USW00094728_2024-01-01_2024-01-31_metric.csv")
+  theirs <- c("thesis.docx", file.path("results", "model.csv"), "rain.csv",
+              "run_202412311230.csv")
+  file.create(file.path(d, c(ours, theirs)))
+  expect_setequal(noaa_cache_info()$file, ours)
+  withr::with_options(
+    list(readnoaa.quiet = FALSE),
+    expect_message(noaa_clear_cache(), "Left 4 other items")
+  )
+  expect_setequal(list.files(d, recursive = TRUE), theirs)
+})
