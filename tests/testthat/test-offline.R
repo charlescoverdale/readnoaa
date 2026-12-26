@@ -110,7 +110,7 @@ test_that("noaa_get passes a bounding box and switches normals to standard", {
   )
 
   urls <- rec$urls()
-  expect_identical(query_of(urls[1])$boundingBox, "40,-75,41,-73")
+  expect_identical(query_of(urls[1])$boundingBox, "41,-75,40,-73")
   expect_identical(query_of(urls[2])$units, "standard")
 })
 

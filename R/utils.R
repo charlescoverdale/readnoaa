@@ -197,6 +197,54 @@ parse_noaa_csv <- function(csv_text) {
 }
 
 
+#' Validate a bounding box given as `c(south, west, north, east)`
+#'
+#' Longitudes may run from -180 to 180 or 0 to 360, and west may be greater
+#' than east for a box across the 180 degree line.
+#' @noRd
+validate_bbox <- function(bbox) {
+  if (!is.numeric(bbox) || length(bbox) != 4L || anyNA(bbox)) {
+    cli::cli_abort(
+      paste(
+        "{.arg bbox} must be a numeric vector of length 4:",
+        "{.code c(south, west, north, east)}."
+      )
+    )
+  }
+  if (bbox[1] > bbox[3] || any(abs(bbox[c(1, 3)]) > 90) ||
+      any(bbox[c(2, 4)] < -180 | bbox[c(2, 4)] > 360)) {
+    cli::cli_abort(c(
+      "{.arg bbox} must be {.code c(south, west, north, east)} in degrees.",
+      "x" = "Got {.code c({paste(bbox, collapse = ', ')})}."
+    ))
+  }
+  bbox
+}
+
+
+#' Which longitudes lie between `west` and `east`, going east?
+#' @noRd
+lon_between <- function(lon, west, east) {
+  if (east - west >= 360) return(rep(TRUE, length(lon)))
+  (lon - west) %% 360 <= (east - west) %% 360
+}
+
+
+#' Validate the centre of a station search
+#' @noRd
+validate_point <- function(lat, lon) {
+  ok <- function(x, lo, hi) {
+    is.numeric(x) && length(x) == 1L && !is.na(x) && x >= lo && x <= hi
+  }
+  if (!ok(lat, -90, 90)) {
+    cli::cli_abort("{.arg lat} must be a single number from -90 to 90.")
+  }
+  if (!ok(lon, -180, 360)) {
+    cli::cli_abort("{.arg lon} must be a single number from -180 to 360.")
+  }
+}
+
+
 #' Convert the date column and add any derived calendar parts
 #'
 #' NCEI uses several shapes in a single `DATE` field:

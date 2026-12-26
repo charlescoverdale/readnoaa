@@ -38,7 +38,8 @@ last day.}
 
 \item{bbox}{Optional numeric vector of length 4 defining a bounding box:
 \code{c(south_lat, west_lon, north_lat, east_lon)}. Required by
-\code{global-marine}.}
+\code{global-marine}. For a box across the 180 degree line, give a western
+longitude greater than the eastern one, or count up to 360.}
 
 \item{units}{Character. \code{"metric"} (default) or \code{"standard"}. The normals
 datasets are always requested in their published US customary units:

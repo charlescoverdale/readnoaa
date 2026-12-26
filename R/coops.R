@@ -84,6 +84,7 @@ noaa_tide_stations <- function(type = c("waterlevels", "tidepredictions",
   if (xor(is.null(lat), is.null(lon))) {
     cli::cli_abort("Give both {.arg lat} and {.arg lon}, or neither.")
   }
+  if (!is.null(lat)) validate_point(lat, lon)
 
   noaa_step("Fetching CO-OPS station list")
   df <- coops_station_list(type, cache = cache, refresh = refresh)

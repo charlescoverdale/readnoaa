@@ -11,7 +11,9 @@
 #'
 #' @inheritParams noaa_coverage
 #' @param bbox Optional numeric vector of length 4 defining a bounding box:
-#'   `c(south_lat, west_lon, north_lat, east_lon)`.
+#'   `c(south_lat, west_lon, north_lat, east_lon)`. For a box across the 180
+#'   degree line, give a western longitude greater than the eastern one, as
+#'   in `c(-20, 177, -15, -178)`, or count up to 360.
 #' @param text Optional character string to search station names
 #'   (case-insensitive). Matched literally unless `regex = TRUE`.
 #' @param datatypes Optional character vector of data type (element) codes,
@@ -94,7 +96,8 @@ noaa_stations <- function(bbox = NULL, text = NULL, datatypes = NULL,
 #'
 #' @inheritParams noaa_stations
 #' @param lat Numeric. Latitude of the target location.
-#' @param lon Numeric. Longitude of the target location.
+#' @param lon Numeric. Longitude of the target location, from -180 to 180
+#'   or 0 to 360.
 #' @param radius_km Numeric. Search radius in kilometres (default 50).
 #' @param limit Integer. Maximum number of results (default 25). Use `Inf`
 #'   for no limit.
@@ -125,24 +128,18 @@ noaa_stations <- function(bbox = NULL, text = NULL, datatypes = NULL,
 noaa_nearby <- function(lat, lon, radius_km = 50, datatypes = NULL,
                         active_since = NULL, limit = 25L, cache = TRUE,
                         refresh = FALSE, element = NULL) {
+  validate_point(lat, lon)
   datatypes <- resolve_datatypes(datatypes, element)
   active_since <- validate_active_since(active_since)
   noaa_step("Searching for nearby stations")
   df <- fetch_station_list(cache = cache, refresh = refresh)
 
-  # Pre-filter with a generous bounding box, then compute exact distances.
+  # Pre-filter by latitude only, then compute exact distances. A limit on
+  # longitude cut off stations across the 180 degree line and near the poles.
   lat_offset <- radius_km / 111
-  cos_lat    <- cos(lat * pi / 180)
-  lon_offset <- if (abs(cos_lat) < 1e-6) {
-    180
-  } else {
-    min(180, radius_km / (111 * abs(cos_lat)))
-  }
-
-  in_box <- !is.na(df$latitude) & !is.na(df$longitude) &
-    df$latitude  >= lat - lat_offset & df$latitude  <= lat + lat_offset &
-    df$longitude >= lon - lon_offset & df$longitude <= lon + lon_offset
-  df <- df[in_box, , drop = FALSE]
+  in_band <- !is.na(df$latitude) & !is.na(df$longitude) &
+    df$latitude >= lat - lat_offset & df$latitude <= lat + lat_offset
+  df <- df[in_band, , drop = FALSE]
   noaa_step_done()
 
   if (nrow(df) == 0L) {
@@ -185,17 +182,10 @@ match_name <- function(names_vec, text, regex) {
 #' Filter a station data frame by bounding box
 #' @noRd
 filter_bbox <- function(df, bbox) {
-  if (length(bbox) != 4L || anyNA(bbox)) {
-    cli::cli_abort(
-      paste(
-        "{.arg bbox} must be a numeric vector of length 4:",
-        "{.code c(south, west, north, east)}."
-      )
-    )
-  }
+  bbox <- validate_bbox(bbox)
   df[!is.na(df$latitude) & !is.na(df$longitude) &
-     df$latitude  >= bbox[1] & df$latitude  <= bbox[3] &
-     df$longitude >= bbox[2] & df$longitude <= bbox[4], , drop = FALSE]
+     df$latitude >= bbox[1] & df$latitude <= bbox[3] &
+     lon_between(df$longitude, bbox[2], bbox[4]), , drop = FALSE]
 }
 
 

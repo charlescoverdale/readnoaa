@@ -19,7 +19,8 @@ noaa_nearby(
 \arguments{
 \item{lat}{Numeric. Latitude of the target location.}
 
-\item{lon}{Numeric. Longitude of the target location.}
+\item{lon}{Numeric. Longitude of the target location, from -180 to 180
+or 0 to 360.}
 
 \item{radius_km}{Numeric. Search radius in kilometres (default 50).}
 

@@ -28,7 +28,9 @@ or \code{"watertemp"}.}
 codes, e.g. \code{c("CA", "OR")}.}
 
 \item{bbox}{Optional numeric vector of length 4 defining a bounding box:
-\code{c(south_lat, west_lon, north_lat, east_lon)}.}
+\code{c(south_lat, west_lon, north_lat, east_lon)}. For a box across the 180
+degree line, give a western longitude greater than the eastern one, as
+in \code{c(-20, 177, -15, -178)}, or count up to 360.}
 
 \item{lat, lon}{Optional numeric. A point to search around. When given,
 only stations within \code{radius_km} are returned, nearest first, with a

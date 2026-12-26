@@ -17,7 +17,8 @@
 #'   last day.
 #' @param bbox Optional numeric vector of length 4 defining a bounding box:
 #'   `c(south_lat, west_lon, north_lat, east_lon)`. Required by
-#'   `global-marine`.
+#'   `global-marine`. For a box across the 180 degree line, give a western
+#'   longitude greater than the eastern one, or count up to 360.
 #' @param units Character. `"metric"` (default) or `"standard"`. The normals
 #'   datasets are always requested in their published US customary units:
 #'   asked for metric, the API converts only some of their variables, and
@@ -52,6 +53,7 @@ noaa_get <- function(dataset, station = NULL, start_date = NULL,
     end_date <- validate_date(end_date, "end_date", end = TRUE)
   }
   validate_date_range(start_date, end_date)
+  if (!is.null(bbox)) bbox <- validate_bbox(bbox)
 
   # A metric request converts only some normals, and turns temperature
   # ranges negative, so request them in the units they are published in.

@@ -18,7 +18,9 @@ noaa_stations(
 }
 \arguments{
 \item{bbox}{Optional numeric vector of length 4 defining a bounding box:
-\code{c(south_lat, west_lon, north_lat, east_lon)}.}
+\code{c(south_lat, west_lon, north_lat, east_lon)}. For a box across the 180
+degree line, give a western longitude greater than the eastern one, as
+in \code{c(-20, 177, -15, -178)}, or count up to 360.}
 
 \item{text}{Optional character string to search station names
 (case-insensitive). Matched literally unless \code{regex = TRUE}.}

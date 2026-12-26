@@ -39,6 +39,60 @@ test_that("the coastal functions end on the last day of the month too", {
   expect_match(log$urls[1], "begin_date=20250101&end_date=20250131")
 })
 
+# --- 4. Bounding box order --------------------------------------------------------
+
+test_that("noaa_get sends the bounding box as north, west, south, east", {
+  log <- mock_csv(c('"STATION","DATE","LATITUDE"',
+                    '"A","2024-01-01T00:00:00","35"'))
+  noaa_get("global-marine", bbox = c(30, -80, 40, -70),
+           start_date = "2024-01-01", end_date = "2024-01-01")
+  expect_match(log$urls[1], "boundingBox=40,-80,30,-70")
+  noaa_get("global-marine", bbox = c(10, 170, 20, 190),
+           start_date = "2024-01-01", end_date = "2024-01-01")
+  expect_match(log$urls[2], "boundingBox=20,170,10,-170")
+  expect_error(noaa_get("global-marine", bbox = c(40, -80, 30, -70)),
+               "south, west, north, east")
+})
+
+# --- 6. The 180 degree line -----------------------------------------------------------
+
+test_that("station searches work across the 180 degree line", {
+  # Fiji, New York and Wellington.
+  stations <- c(
+    "FJM00091652 -16.6900 -179.8770    3.0    VANUA BALAVU",
+    "FJM00091659 -17.7430  178.4500    6.0    SUVA",
+    "USW00094728  40.7789  -73.9692   42.7 NY CENTRAL PARK",
+    "NZM00093439 -41.3330  174.8000   12.0    WELLINGTON"
+  )
+  local_noaa_mock(function(req) {
+    mock_response(paste(stations, collapse = "\n"), type = "text/plain")
+  })
+  withr::local_options(readnoaa.quiet = TRUE)
+  fiji <- c("FJM00091652", "FJM00091659")
+  expect_setequal(noaa_nearby(-17, 179.9, 300)$station, fiji)
+  expect_setequal(noaa_nearby(-17, -179.9, 300)$station, fiji)
+  expect_equal(noaa_nearby(-17, 179.9, 300)$distance_km,
+               noaa_nearby(-17, -180.1 + 360, 300)$distance_km)
+  expect_setequal(noaa_stations(bbox = c(-20, 177, -15, -178))$station, fiji)
+  expect_setequal(noaa_stations(bbox = c(-20, 177, -15, 182))$station, fiji)
+  expect_equal(noaa_nearby(40.78, 286.03, 25)$station, "USW00094728")
+  expect_equal(nrow(noaa_stations(bbox = c(-90, -180, 90, 180))), 4L)
+  expect_equal(nrow(noaa_stations(bbox = c(-90, 0, 90, 360))), 4L)
+  expect_error(noaa_nearby(c(40, 41), -74), "single number")
+})
+
+test_that("a search near the pole looks at every longitude", {
+  # 85 N: 60 degrees of longitude is only 499 km (law of cosines).
+  local_noaa_mock(function(req) {
+    mock_response("XXM00000001  85.0000   60.0000    0.0    ICE STATION",
+                  type = "text/plain")
+  })
+  withr::local_options(readnoaa.quiet = TRUE)
+  expected <- 6371 * acos(sin(85 * pi / 180)^2 +
+                            cos(85 * pi / 180)^2 * cos(pi / 3))
+  expect_equal(noaa_nearby(85, 0, 560)$distance_km, expected, tolerance = 1e-6)
+})
+
 # --- 11. Clearing the cache -------------------------------------------------------------
 
 test_that("noaa_clear_cache deletes only what readnoaa wrote", {

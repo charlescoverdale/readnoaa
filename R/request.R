@@ -302,6 +302,13 @@ ncei_query_params <- function(dataset, stations, start_date, end_date,
                               datatypes, units, bbox, include_flags,
                               include_location) {
   collapse <- function(x) if (is.null(x)) NULL else paste(x, collapse = ",")
+  if (!is.null(bbox)) {
+    # The service wants north, west, south, east, and longitudes up to 180.
+    if (bbox[4] - bbox[2] >= 360) bbox[c(2, 4)] <- c(-180, 180)
+    bbox[c(2, 4)] <- ifelse(bbox[c(2, 4)] > 180, bbox[c(2, 4)] - 360,
+                            bbox[c(2, 4)])
+    bbox <- bbox[c(3, 2, 1, 4)]
+  }
   params <- list(
     dataset = dataset,
     format = "csv",
