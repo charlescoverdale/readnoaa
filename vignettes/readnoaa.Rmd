@@ -204,7 +204,7 @@ detail, `vignette("climate-normals")` goes further with normals, and
 Downloads are cached on disk. Requests that include the last five weeks
 expire after a day, since NOAA is still adding to them; older data expires
 after 30 days. `noaa_cache_info()` shows what is stored,
-`noaa_clear_cache()` empties it, and `refresh = TRUE` on any function forces
+`noaa_clear_cache()` deletes it, and `refresh = TRUE` on any function forces
 a fresh download.
 
 ## Coming from rnoaa

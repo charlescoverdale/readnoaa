@@ -69,7 +69,7 @@ near[, c("station", "name", "latitude", "longitude", "distance_km")]
 #>  UKE00107650  HEATHROW  51.4789    0.4489    38.07617
 ```
 
-Not every station in the list is still reporting. Add `element` and `active_since` to keep only those that currently record the variable you need:
+Not every station in the list is still reporting. Add `datatypes` and `active_since` to keep only those that currently record the variable you need:
 
 ```r
 near <- noaa_nearby(51.5, -0.1, radius_km = 40,
@@ -164,7 +164,7 @@ Tide stations use their own seven-digit IDs: find them with
 
 ### Hourly data with the generic fetcher
 
-`noaa_get()` reaches any NCEI dataset, including those without a dedicated function. Note that the hourly datasets use ISD station identifiers rather than the GHCN-Daily identifiers used elsewhere, and their `date` column is a `POSIXct` timestamp in UTC.
+`noaa_get()` reaches any NCEI dataset, including those without a dedicated function. Note that the hourly datasets use ISD station identifiers rather than the GHCN-Daily identifiers used elsewhere, and their `date` column is a `POSIXct` timestamp in UTC. The exception is `local-climatological-data`, whose times are the station's local standard time.
 
 ```r
 df <- noaa_get("global-hourly", station = "72505394728",
@@ -255,7 +255,7 @@ This is the question worth asking before any analysis. NCEI publishes US station
 | Normal temperature | `MLY-TAVG-NORMAL` | °F | `noaa_normals()` |
 | Normal precipitation | `MLY-PRCP-NORMAL` | inches | `noaa_normals()` |
 
-`noaa_datatypes()` reports what a particular station records, drawn from NOAA's element inventory rather than the dataset schema. Supply a date window to see only what it still records:
+`noaa_datatypes()` reports what a particular station records, drawn from NOAA's element inventory (or, for datasets other than `daily-summaries`, from the station's own data) rather than the dataset schema. Supply a date window to see only what it still records:
 
 ```r
 noaa_datatypes("daily-summaries", "USW00094728")
@@ -321,7 +321,7 @@ Progress messages can be silenced with `options(readnoaa.quiet = TRUE)`. Warning
 
 Cached responses expire, which matters because NCEI publishes recent observations with a lag and continues to revise them. A request whose window reaches into the last five weeks is treated as provisional and expires after a day; older windows are treated as settled and expire after 30 days. Both thresholds are configurable through `readnoaa.cache_days_recent` and `readnoaa.cache_days`.
 
-Any single call can bypass the cache with `refresh = TRUE`, or skip it entirely with `cache = FALSE`. `noaa_cache_info()` lists what is currently stored along with its age, and `noaa_clear_cache()` empties it.
+Any single call can bypass the cache with `refresh = TRUE`, or skip it entirely with `cache = FALSE`. `noaa_cache_info()` lists what is currently stored along with its age, and `noaa_clear_cache()` deletes it (only files readnoaa wrote; anything else in the folder is left alone).
 
 Responses that contain no observations are never cached, so a request made while NCEI is still publishing a window will not freeze that gap in place.
 
