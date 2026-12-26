@@ -1,5 +1,6 @@
-# Regression tests for the faults found by the December 2026 audit. They run
-# on short extracts of real NCEI responses, so they need no connection.
+# Regression tests for the faults found by the December 2026 audit. Most run
+# on short extracts of real NCEI responses, so they need no connection; the
+# live tests at the end check whole responses.
 
 # Answer every request with one CSV text, and keep the URLs that were asked.
 mock_csv <- function(lines, .env = parent.frame()) {
@@ -142,6 +143,44 @@ test_that("noaa_get sends the bounding box as north, west, south, east", {
                "south, west, north, east")
 })
 
+# --- 5. Data type codes -------------------------------------------------------------
+
+test_that("data types are matched in any case, and an empty one is reported", {
+  # The service returns an empty column for a code it does not know.
+  local_noaa_mock(function(req) {
+    code <- httr2::url_parse(req$url)$query$dataTypes
+    value <- if (identical(code, "TMAX")) "8.3" else ""
+    mock_response(paste0('"STATION","DATE","', code, '"\n',
+                         '"USW00094728","2024-01-01","', value, '"'))
+  })
+  withr::local_options(readnoaa.quiet = TRUE)
+  expect_no_warning(
+    d <- noaa_daily("USW00094728", "2024-01-01", "2024-01-01", "tmax")
+  )
+  expect_equal(d$tmax, 8.3)
+  expect_warning(
+    d <- noaa_daily("USW00094728", "2024-01-01", "2024-01-01", "TMXA"), "TMXA"
+  )
+  expect_true(is.na(d$tmxa))
+
+  # Two datasets have mixed-case codes, which must be sent as given.
+  log <- mock_csv(c('"STATION","DATE","HourlyDryBulbTemperature"',
+                    '"72505394728","2024-01-01T00:51:00","5.6"'))
+  noaa_get("local-climatological-data", "72505394728", "2024-01-01",
+           "2024-01-01", datatypes = "HourlyDryBulbTemperature")
+  expect_match(log$urls[1], "dataTypes=HourlyDryBulbTemperature")
+})
+
+test_that("units are matched in any case and checked", {
+  log <- mock_csv(c('"STATION","DATE","TMAX"', '"USW00094728","2024-01-01","8"'))
+  noaa_daily("USW00094728", "2024-01-01", "2024-01-01", units = "Metric")
+  expect_match(log$urls[1], "units=metric")
+  expect_error(
+    noaa_daily("USW00094728", "2024-01-01", "2024-01-01", units = "celsius"),
+    "metric"
+  )
+})
+
 # --- 6. The 180 degree line -----------------------------------------------------------
 
 test_that("station searches work across the 180 degree line", {
@@ -233,6 +272,47 @@ test_that("marine flag strings stay text", {
   expect_identical(df$trim_flag, "111111")
 })
 
+# --- 9. Stations without data ----------------------------------------------------------
+
+test_that("stations that returned nothing are named in a warning", {
+  mock_csv(c('"STATION","DATE","TMAX"', '"USW00094728","2024-01-01","8.3"'))
+  ids <- c("USW00094728", "USW00099999")
+  expect_warning(noaa_daily(ids, "2024-01-01", "2024-01-01"), "USW00099999")
+  expect_warning(noaa_monthly(ids, "2024-01", "2024-01"), "USW00099999")
+  expect_warning(noaa_annual(ids, "2024-01", "2024-01"), "USW00099999")
+  expect_warning(noaa_get("daily-summaries", ids, "2024-01", "2024-01"),
+                 "USW00099999")
+  expect_no_warning(noaa_daily(ids[1], "2024-01-01", "2024-01-01"))
+  mock_csv('"STATION","DATE","HLY-TEMP-NORMAL"')
+  expect_warning(noaa_normals("USW00094728", "hourly"), "USW00094728")
+})
+
+# --- 10. Data types of the monthly and annual summaries -----------------------------------
+
+test_that("monthly data types are read from the monthly dataset", {
+  local_noaa_mock()
+  withr::local_options(readnoaa.quiet = TRUE)
+  # The fixture holds PRCP and TAVG; the daily inventory has no TAVG here.
+  expect_equal(noaa_datatypes("global-summary-of-the-month", "USW00094728"),
+               c("PRCP", "TAVG"))
+  expect_equal(noaa_datatypes("global-summary-of-the-year", "USW00094728"),
+               c("PRCP", "TAVG"))
+})
+
+test_that("data types are listed in the spelling the service accepts", {
+  mock_csv(c('"STATION","DATE","MLY-TMAX-NORMAL"',
+             '"USW00094728","01","39.5"'))
+  codes <- noaa_datatypes("normals-monthly-1991-2020", "USW00094728")
+  expect_equal(codes, "MLY-TMAX-NORMAL")
+  expect_no_warning(n <- noaa_normals("USW00094728", datatypes = codes))
+  expect_named(attributes(n), c("names", "row.names", "class"),
+               ignore.order = TRUE)
+  mock_csv(c('"STATION","DATE","HourlyDryBulbTemperature"',
+             '"72505394728","2024-01-01T00:51:00","5.6"'))
+  expect_equal(noaa_datatypes("local-climatological-data", "72505394728"),
+               "HourlyDryBulbTemperature")
+})
+
 # --- 11. Clearing the cache -------------------------------------------------------------
 
 test_that("noaa_clear_cache deletes only what readnoaa wrote", {
@@ -254,4 +334,69 @@ test_that("noaa_clear_cache deletes only what readnoaa wrote", {
     expect_message(noaa_clear_cache(), "Left 4 other items")
   )
   expect_setequal(list.files(d, recursive = TRUE), theirs)
+})
+
+# --- Messages -----------------------------------------------------------------------------
+
+test_that("a Great Lakes gauge is pointed to its datum, not its station ID", {
+  local_noaa_mock(function(req) {
+    mock_response("There is no MLLW for the station: 9087023", 400L,
+                  "text/plain")
+  })
+  withr::local_options(readnoaa.quiet = TRUE)
+  expect_error(noaa_water_level("9087023", "2024-01-01", "2024-01-01"), "IGLD")
+})
+
+test_that("a server error on the station list is not called a lost connection", {
+  local_noaa_mock(function(req) mock_response("gone", 404L, "text/plain"))
+  withr::local_options(readnoaa.quiet = TRUE)
+  msg <- tryCatch(noaa_stations(text = "Heathrow"), error = conditionMessage)
+  expect_match(msg, "HTTP 404")
+  expect_no_match(msg, "internet connection")
+})
+
+# --- Live responses --------------------------------------------------------------------------
+
+local_live <- function(.env = parent.frame()) {
+  skip_on_cran()
+  skip_if_offline()
+  withr::local_options(readnoaa.cache_dir = withr::local_tempdir(.local_envir = .env),
+                       readnoaa.quiet = TRUE, .local_envir = .env)
+}
+
+test_that("live: a year asked for by month has every day and all its rain", {
+  local_live()
+  d <- noaa_daily("USW00094728", "2024-01", "2024-12", "prcp")
+  expect_equal(nrow(d), 366L)
+  # NCEI's own total for 2024 is 1,178.0 mm.
+  y <- noaa_annual("USW00094728", "2024-01", "2024-12", "PRCP")
+  expect_equal(sum(d$prcp), y$prcp, tolerance = 0.001)
+  expect_equal(y$prcp, 1178, tolerance = 0.001)
+})
+
+test_that("live: no missing codes are left in the normals", {
+  local_live()
+  n <- noaa_normals("USW00094789", "daily")
+  num <- unlist(n[vapply(n, is.numeric, NA)])
+  expect_gt(min(num, na.rm = TRUE), -200)
+  expect_equal(mean(n$dly_snow_50pctl, na.rm = TRUE), 0.815, tolerance = 0.01)
+})
+
+test_that("live: GSOD agrees with GHCN-Daily for the same station", {
+  local_live()
+  g <- noaa_get("global-summary-of-the-day", "72505394728", "2024-01-01",
+                "2024-01-10")
+  expect_lt(max(g$temp), 12)
+  expect_lt(max(g$gust, na.rm = TRUE), 40)
+  d <- noaa_daily("USW00094728", "2024-01-01", "2024-01-10", "TMAX")
+  # GSOD uses the UTC day, so compare the warmest day, not each day.
+  expect_equal(max(g$max), max(d$tmax), tolerance = 0.15)
+})
+
+test_that("live: the marine dataset works across the 180 degree line", {
+  local_live()
+  m <- quietly(noaa_get("global-marine", bbox = c(10, 170, 20, -170),
+                        start_date = "2010-01-01", end_date = "2010-01-02"))
+  expect_true(any(m$longitude > 170) && any(m$longitude < -170))
+  expect_true(all(abs(m$longitude) >= 170))
 })

@@ -18,7 +18,9 @@
 #' @param station Character. One or more station IDs (e.g.
 #'   `"USW00094728"` for Central Park, NYC).
 #' @param datatypes Optional character vector of data type codes to retrieve
-#'   (e.g. `c("TMAX", "TMIN")`). If `NULL`, all available types are returned.
+#'   (e.g. `c("TMAX", "TMIN")`), in upper or lower case. If `NULL`, all
+#'   available types are returned. A code with no data gives a column of `NA`
+#'   and a warning.
 #' @param units Character. `"metric"` (default, Celsius/mm) or `"standard"`
 #'   (Fahrenheit/inches).
 #' @param drop_empty Logical. Drop columns that contain no data at all.
@@ -58,6 +60,7 @@ noaa_daily <- function(station, start_date, end_date, datatypes = NULL,
   start_date <- validate_date(start_date, "start_date")
   end_date   <- validate_date(end_date, "end_date", end = TRUE)
   validate_date_range(start_date, end_date)
+  datatypes <- fold_datatypes(datatypes)
 
   chunks <- chunk_date_range(start_date, end_date)
 
@@ -79,6 +82,7 @@ noaa_daily <- function(station, start_date, end_date, datatypes = NULL,
   noaa_step_done()
 
   df <- rbind_chunks(dfs)
+  warn_if_empty(df, station, datatypes)
   if (drop_empty) df <- drop_empty_cols(df)
   order_by_station_date(df)
 }

@@ -8,10 +8,12 @@
 #'   `"YYYY-MM"` format. A month means its first day.
 #' @param end_date Character. End date in the same format. A month means its
 #'   last day.
-#' @param datatypes Optional character vector of data type codes.
+#' @param datatypes Optional character vector of data type codes, in upper or
+#'   lower case. A code with no data gives a column of `NA` and a warning.
 #' @param units Character. `"metric"` (default) or `"standard"`.
 #' @param include_flags Logical. Include data quality flags from NCEI
-#'   (default `FALSE`).
+#'   (default `FALSE`). Values that failed a quality check are returned either
+#'   way; only the flags show which they are.
 #' @param include_location Logical. Include station latitude, longitude,
 #'   and elevation columns (default `FALSE`).
 #' @param drop_empty Logical. Drop columns that contain no data at all.
@@ -46,6 +48,7 @@ noaa_monthly <- function(station, start_date, end_date, datatypes = NULL,
   start_date <- validate_date(start_date, "start_date")
   end_date   <- validate_date(end_date, "end_date", end = TRUE)
   validate_date_range(start_date, end_date)
+  datatypes <- fold_datatypes(datatypes)
 
   noaa_step("Fetching monthly summaries")
   df <- noaa_fetch(
@@ -62,6 +65,7 @@ noaa_monthly <- function(station, start_date, end_date, datatypes = NULL,
   )
   noaa_step_done()
 
+  warn_if_empty(df, station, datatypes)
   if (drop_empty) df <- drop_empty_cols(df)
   order_by_station_date(df)
 }

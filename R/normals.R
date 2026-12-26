@@ -87,6 +87,7 @@ noaa_normals <- function(station, period = "monthly", datatypes = NULL,
   window <- normals_window(period, start_date, end_date)
   start_date <- window$start_date
   end_date <- window$end_date
+  datatypes <- fold_datatypes(datatypes)
 
   noaa_step("Fetching {period} climate normals")
   # Standard units: a metric request converts some normals and not others
@@ -106,6 +107,7 @@ noaa_normals <- function(station, period = "monthly", datatypes = NULL,
   )
   noaa_step_done()
 
+  warn_if_empty(df, station, datatypes)
   if (drop_empty) df <- drop_empty_cols(df)
 
   if (nrow(df) > 0L && "station" %in% names(df)) {

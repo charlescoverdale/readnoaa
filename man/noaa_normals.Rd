@@ -23,14 +23,16 @@ noaa_normals(
 \item{period}{Character. One of \code{"monthly"}, \code{"daily"}, \code{"hourly"}, or
 \code{"annual"}.}
 
-\item{datatypes}{Optional character vector of data type codes.}
+\item{datatypes}{Optional character vector of data type codes, in upper or
+lower case. A code with no data gives a column of \code{NA} and a warning.}
 
 \item{start_date, end_date}{Optional character dates bounding the window
 for the \code{"daily"} and \code{"hourly"} periods. Ignored for \code{"monthly"} and
 \code{"annual"}, which cover the whole year by construction.}
 
 \item{include_flags}{Logical. Include data quality flags from NCEI
-(default \code{FALSE}).}
+(default \code{FALSE}). Values that failed a quality check are returned either
+way; only the flags show which they are.}
 
 \item{include_location}{Logical. Include station latitude, longitude,
 and elevation columns (default \code{FALSE}).}

@@ -264,7 +264,7 @@ noaa_fetch <- function(dataset, stations = NULL, start_date = NULL,
                        end_date = NULL, datatypes = NULL, units = "metric",
                        bbox = NULL, include_flags = FALSE,
                        include_location = FALSE, cache = TRUE,
-                       refresh = FALSE) {
+                       refresh = FALSE, keep_codes = FALSE) {
   units <- validate_units(units)
   # Requested without units, a dataset comes back as published.
   api_units <- if (dataset %in% converted_here) NULL else units
@@ -275,7 +275,7 @@ noaa_fetch <- function(dataset, stations = NULL, start_date = NULL,
   ))
 
   if (cache && !refresh && cache_is_fresh(cache_file, end_date)) {
-    return(parse_noaa_csv(read_cache(cache_file), dataset, units))
+    return(parse_noaa_csv(read_cache(cache_file), dataset, units, keep_codes))
   }
 
   params <- ncei_query_params(
@@ -283,7 +283,7 @@ noaa_fetch <- function(dataset, stations = NULL, start_date = NULL,
     include_flags, include_location
   )
   body <- ncei_check_response(ncei_perform(params), dataset)
-  df <- parse_noaa_csv(body, dataset, units)
+  df <- parse_noaa_csv(body, dataset, units, keep_codes)
 
   # Only cache responses that actually carry observations. A header-only or
   # partial response usually means the window runs past what NCEI has
@@ -429,6 +429,8 @@ ncei_check_response <- function(resp, dataset) {
 fetch_ghcnd_file <- function(url, label) {
   req <- noaa_request(url)
   req <- httr2::req_retry(req, max_tries = 3L, backoff = ~ 5)
+  # Report an HTTP error below, not as a lost connection.
+  req <- httr2::req_error(req, is_error = function(resp) FALSE)
 
   resp <- tryCatch(
     httr2::req_perform(req),

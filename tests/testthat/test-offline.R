@@ -220,7 +220,12 @@ test_that("a header-only response is returned but not cached", {
   local_noaa_mock(function(req) {
     mock_response('"STATION","NAME","DATE","TMAX"')
   })
-  df <- suppressMessages(noaa_daily("USW00094728", "2030-01-01", "2030-01-07"))
+  expect_warning(
+    df <- suppressMessages(
+      noaa_daily("USW00094728", "2030-01-01", "2030-01-07")
+    ),
+    "No data for station"
+  )
   expect_identical(nrow(df), 0L)
   expect_length(list.files(getOption("readnoaa.cache_dir")), 0L)
 })
@@ -318,7 +323,7 @@ test_that("noaa_datatypes falls back to a sample request", {
     "normals-monthly-1991-2020", "USW00094728",
     start_date = "2020-01-01", end_date = "2020-12-31"
   ))
-  expect_identical(types, c("MLY_TMAX_NORMAL", "MLY_TMIN_NORMAL"))
+  expect_identical(types, c("MLY-TMAX-NORMAL", "MLY-TMIN-NORMAL"))
 
   expect_warning(
     fallback <- suppressMessages(noaa_datatypes(

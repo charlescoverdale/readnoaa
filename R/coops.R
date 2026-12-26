@@ -605,6 +605,11 @@ coops_abort_http <- function(status, body, hint = NULL) {
   detail <- coops_error_detail(body)
   if (grepl("Datum", detail, fixed = TRUE)) {
     hint <- "Set {.arg datum} to one of the values listed."
+  } else if (grepl("^There is no .* for the station", detail)) {
+    hint <- paste(
+      "The station does not use this {.arg datum}. Great Lakes gauges use",
+      "{.val IGLD} (height above sea level) or {.val LWD} (chart datum)."
+    )
   }
   if (is.null(hint)) {
     hint <- "Check the station ID with {.fn noaa_tide_stations}."

@@ -163,18 +163,24 @@ clean_names <- function(x) {
 #'   missing codes to look for.
 #' @param units Character. Units to return, for the datasets readnoaa
 #'   converts itself.
+#' @param keep_codes Logical. Attach the service's own column names, which
+#'   are the only spelling it accepts as data types?
 #' @return A data frame.
 #' @noRd
-parse_noaa_csv <- function(csv_text, dataset = "", units = "metric") {
+parse_noaa_csv <- function(csv_text, dataset = "", units = "metric",
+                           keep_codes = FALSE) {
   df <- tryCatch(
     utils::read.csv(text = csv_text, colClasses = "character",
-                    check.names = TRUE),
+                    check.names = FALSE),
     error = function(e) NULL
   )
 
   if (is.null(df)) return(data.frame())
 
-  names(df) <- clean_names(names(df))
+  codes <- names(df)
+  # make.names() numbers repeated names, as LCD has.
+  names(df) <- clean_names(make.names(codes, unique = TRUE))
+  names(codes) <- names(df)
 
   # Lowercasing has to happen even for an empty result, otherwise callers
   # that sort on `station` or `date` see NULL and fail.
@@ -215,6 +221,7 @@ parse_noaa_csv <- function(csv_text, dataset = "", units = "metric") {
 
   warn_lost_values(lost)
   df <- convert_units(blank_missing_codes(df, dataset), dataset, units)
+  if (keep_codes) attr(df, "codes") <- codes
   df
 }
 
@@ -349,6 +356,51 @@ convert_units <- function(df, dataset, units) {
     apply_to(c("slp", "stp"), function(x) round(x / 33.86389, 2))
   }
   df
+}
+
+
+#' Warn about stations and data types that came back empty
+#'
+#' The Data Service answers a request for an unknown station with no rows,
+#' and for an unknown data type with an empty column, without saying so.
+#' @noRd
+warn_if_empty <- function(df, station = NULL, datatypes = NULL) {
+  absent <- station[!toupper(trimws(station)) %in% toupper(df$station)]
+  if (length(absent)) {
+    cli::cli_warn(c(
+      "No data for station{?s} {.val {absent}}.",
+      "i" = paste(
+        "Check the ID and the dates. {.fn noaa_coverage} shows what a",
+        "GHCN-Daily station has recorded."
+      )
+    ))
+  }
+  if (nrow(df) == 0L) return(invisible())
+  empty <- vapply(clean_names(datatypes), function(col) {
+    is.null(df[[col]]) || all(is.na(df[[col]]))
+  }, logical(1))
+  if (any(empty)) {
+    cli::cli_warn(c(
+      "No values for data type{?s} {.val {datatypes[empty]}}.",
+      "i" = "See {.fn noaa_datatypes} for the codes a station reports."
+    ))
+  }
+  invisible()
+}
+
+
+#' Fold data type codes to the case the Data Service expects
+#'
+#' Codes are matched exactly and are upper case, except in two datasets that
+#' use names such as `HourlyDryBulbTemperature`.
+#' @noRd
+fold_datatypes <- function(datatypes, dataset = "") {
+  if (is.null(datatypes) ||
+      dataset %in% c("local-climatological-data",
+                     "coop-hourly-precipitation")) {
+    return(datatypes)
+  }
+  toupper(trimws(datatypes))
 }
 
 

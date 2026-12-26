@@ -15,6 +15,10 @@
 #'   `"YYYY-MM"` format. A month means its first day.
 #' @param end_date Optional end date in the same format. A month means its
 #'   last day.
+#' @param datatypes Optional character vector of data type codes. Codes are
+#'   not case-sensitive, except for `local-climatological-data` and
+#'   `coop-hourly-precipitation`, which use names such as
+#'   `"HourlyDryBulbTemperature"`.
 #' @param bbox Optional numeric vector of length 4 defining a bounding box:
 #'   `c(south_lat, west_lon, north_lat, east_lon)`. Required by
 #'   `global-marine`. For a box across the 180 degree line, give a western
@@ -77,6 +81,7 @@ noaa_get <- function(dataset, station = NULL, start_date = NULL,
   }
   validate_date_range(start_date, end_date)
   if (!is.null(bbox)) bbox <- validate_bbox(bbox)
+  datatypes <- fold_datatypes(datatypes, dataset)
 
   # A metric request converts only some normals, and turns temperature
   # ranges negative, so request them in the units they are published in.
@@ -104,6 +109,7 @@ noaa_get <- function(dataset, station = NULL, start_date = NULL,
       "is labelled."
     ))
   }
+  warn_if_empty(df, station, datatypes)
   if (drop_empty) df <- drop_empty_cols(df)
   df
 }

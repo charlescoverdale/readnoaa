@@ -34,7 +34,10 @@ GHCN-Daily IDs such as \code{"USW00094728"}, while \code{global-hourly} and
 \item{end_date}{Optional end date in the same format. A month means its
 last day.}
 
-\item{datatypes}{Optional character vector of data type codes.}
+\item{datatypes}{Optional character vector of data type codes. Codes are
+not case-sensitive, except for \code{local-climatological-data} and
+\code{coop-hourly-precipitation}, which use names such as
+\code{"HourlyDryBulbTemperature"}.}
 
 \item{bbox}{Optional numeric vector of length 4 defining a bounding box:
 \code{c(south_lat, west_lon, north_lat, east_lon)}. Required by
@@ -47,7 +50,8 @@ asked for metric, the API converts only some of their variables, and
 converts temperature ranges as if they were temperatures.}
 
 \item{include_flags}{Logical. Include data quality flags from NCEI
-(default \code{FALSE}).}
+(default \code{FALSE}). Values that failed a quality check are returned either
+way; only the flags show which they are.}
 
 \item{include_location}{Logical. Include station latitude, longitude,
 and elevation columns (default \code{FALSE}).}

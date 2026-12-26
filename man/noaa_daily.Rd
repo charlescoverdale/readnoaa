@@ -28,13 +28,16 @@ noaa_daily(
 last day.}
 
 \item{datatypes}{Optional character vector of data type codes to retrieve
-(e.g. \code{c("TMAX", "TMIN")}). If \code{NULL}, all available types are returned.}
+(e.g. \code{c("TMAX", "TMIN")}), in upper or lower case. If \code{NULL}, all
+available types are returned. A code with no data gives a column of \code{NA}
+and a warning.}
 
 \item{units}{Character. \code{"metric"} (default, Celsius/mm) or \code{"standard"}
 (Fahrenheit/inches).}
 
 \item{include_flags}{Logical. Include data quality flags from NCEI
-(default \code{FALSE}).}
+(default \code{FALSE}). Values that failed a quality check are returned either
+way; only the flags show which they are.}
 
 \item{include_location}{Logical. Include station latitude, longitude,
 and elevation columns (default \code{FALSE}).}

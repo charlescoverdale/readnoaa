@@ -31,6 +31,7 @@ noaa_annual <- function(station, start_date, end_date, datatypes = NULL,
   start_date <- validate_date(start_date, "start_date")
   end_date   <- validate_date(end_date, "end_date", end = TRUE)
   validate_date_range(start_date, end_date)
+  datatypes <- fold_datatypes(datatypes)
 
   noaa_step("Fetching annual summaries")
   df <- noaa_fetch(
@@ -47,6 +48,7 @@ noaa_annual <- function(station, start_date, end_date, datatypes = NULL,
   )
   noaa_step_done()
 
+  warn_if_empty(df, station, datatypes)
   if (drop_empty) df <- drop_empty_cols(df)
   order_by_station_date(df)
 }

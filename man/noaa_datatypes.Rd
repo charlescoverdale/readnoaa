@@ -17,9 +17,9 @@ noaa_datatypes(
 
 \item{station}{Character. A station ID to query.}
 
-\item{start_date, end_date}{Optional character dates. For the daily
-datasets these restrict the result to elements recorded during the
-window; for other datasets they bound the sample request.}
+\item{start_date, end_date}{Optional character dates. For daily, monthly
+and annual summaries these restrict the result to elements recorded
+during the window; for other datasets they bound the sample request.}
 
 \item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
 }
@@ -30,10 +30,14 @@ A character vector of available data type codes.
 Reports the element codes a station actually records.
 }
 \details{
-For the daily datasets this reads the GHCN-Daily element inventory, which
+For daily summaries this reads the GHCN-Daily element inventory, which
 states exactly which elements a station reports and over what years. That
 inventory file is around 36 MB, downloaded on first use and cached
 thereafter.
+
+The monthly and annual summaries have codes of their own, such as \code{TAVG}
+and \code{HTDD}, so for those the station's record is requested and the
+columns that hold data are listed.
 
 For other datasets, where no such inventory exists, a short sample
 request is made and the columns that came back with data are reported.

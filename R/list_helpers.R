@@ -67,10 +67,14 @@ noaa_datasets <- function() {
 #'
 #' Reports the element codes a station actually records.
 #'
-#' For the daily datasets this reads the GHCN-Daily element inventory, which
+#' For daily summaries this reads the GHCN-Daily element inventory, which
 #' states exactly which elements a station reports and over what years. That
 #' inventory file is around 36 MB, downloaded on first use and cached
 #' thereafter.
+#'
+#' The monthly and annual summaries have codes of their own, such as `TAVG`
+#' and `HTDD`, so for those the station's record is requested and the
+#' columns that hold data are listed.
 #'
 #' For other datasets, where no such inventory exists, a short sample
 #' request is made and the columns that came back with data are reported.
@@ -84,9 +88,9 @@ noaa_datasets <- function() {
 #' @inheritParams noaa_monthly
 #' @param dataset Character. Dataset identifier (e.g. `"daily-summaries"`).
 #' @param station Character. A station ID to query.
-#' @param start_date,end_date Optional character dates. For the daily
-#'   datasets these restrict the result to elements recorded during the
-#'   window; for other datasets they bound the sample request.
+#' @param start_date,end_date Optional character dates. For daily, monthly
+#'   and annual summaries these restrict the result to elements recorded
+#'   during the window; for other datasets they bound the sample request.
 #'
 #' @return A character vector of available data type codes.
 #'
@@ -108,10 +112,9 @@ noaa_datasets <- function() {
 noaa_datatypes <- function(dataset, station, start_date = NULL,
                            end_date = NULL, cache = TRUE) {
 
-  # The daily datasets have a published inventory, which is both exact and
+  # Daily summaries have a published inventory, which is both exact and
   # cheaper than guessing from a sample request.
-  if (dataset %in% c("daily-summaries", "global-summary-of-the-month",
-                     "global-summary-of-the-year")) {
+  if (dataset == "daily-summaries") {
     found <- inventory_datatypes(station, start_date, end_date, cache)
     if (length(found)) return(found)
     cli::cli_warn(c(
@@ -126,7 +129,14 @@ noaa_datatypes <- function(dataset, station, start_date = NULL,
     end_date <- validate_date(end_date, "end_date", end = TRUE)
   }
   if (is.null(start_date)) {
-    start_date <- as.character(as.Date(end_date) - 30)
+    # A whole monthly or annual record is one small response, so read all of
+    # it. The earliest GHCN-Daily record starts in 1763.
+    start_date <- if (dataset %in% c("global-summary-of-the-month",
+                                     "global-summary-of-the-year")) {
+      "1750-01-01"
+    } else {
+      as.character(as.Date(end_date) - 30)
+    }
   } else {
     start_date <- validate_date(start_date, "start_date")
   }
@@ -138,7 +148,8 @@ noaa_datatypes <- function(dataset, station, start_date = NULL,
     stations = station,
     start_date = start_date,
     end_date = end_date,
-    cache = cache
+    cache = cache,
+    keep_codes = TRUE
   )
   noaa_step_done()
 
@@ -154,12 +165,13 @@ noaa_datatypes <- function(dataset, station, start_date = NULL,
   }
 
   # Report only columns that carried data, not the dataset's whole schema.
+  codes <- attr(df, "codes")
   df <- drop_empty_cols(df, keep = character())
   exclude <- c("station", "date", "name", "month", "day", "hour",
                "latitude", "longitude", "elevation")
   types <- setdiff(names(df), exclude)
   types <- types[!grepl("_attributes$", types)]
-  sort(toupper(types))
+  sort(unname(codes[types]))
 }
 
 

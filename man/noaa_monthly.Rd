@@ -26,12 +26,14 @@ noaa_monthly(
 \item{end_date}{Character. End date in the same format. A month means its
 last day.}
 
-\item{datatypes}{Optional character vector of data type codes.}
+\item{datatypes}{Optional character vector of data type codes, in upper or
+lower case. A code with no data gives a column of \code{NA} and a warning.}
 
 \item{units}{Character. \code{"metric"} (default) or \code{"standard"}.}
 
 \item{include_flags}{Logical. Include data quality flags from NCEI
-(default \code{FALSE}).}
+(default \code{FALSE}). Values that failed a quality check are returned either
+way; only the flags show which they are.}
 
 \item{include_location}{Logical. Include station latitude, longitude,
 and elevation columns (default \code{FALSE}).}

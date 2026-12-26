@@ -62,7 +62,11 @@ test_that("a window past the published record returns no rows", {
   future_start <- as.character(Sys.Date() + 30)
   future_end <- as.character(Sys.Date() + 40)
 
-  df <- noaa_daily("USW00094728", future_start, future_end, datatypes = "TMAX")
+  expect_warning(
+    df <- noaa_daily("USW00094728", future_start, future_end,
+                     datatypes = "TMAX"),
+    "No data for station"
+  )
   expect_s3_class(df, "data.frame")
   expect_identical(nrow(df), 0L)
 
