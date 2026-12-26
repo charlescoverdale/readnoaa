@@ -85,21 +85,26 @@ GHCN-Daily IDs such as <code>"USW00094728"</code>, while <code>global-hourly</co
 
 <dt id="arg-start-date">start_date<a class="anchor" aria-label="anchor" href="#arg-start-date"></a></dt>
 <dd><p>Optional start date in <code>"YYYY-MM-DD"</code> or
-<code>"YYYY-MM"</code> format.</p></dd>
+<code>"YYYY-MM"</code> format. A month means its first day.</p></dd>
 
 
 <dt id="arg-end-date">end_date<a class="anchor" aria-label="anchor" href="#arg-end-date"></a></dt>
-<dd><p>Optional end date in the same format.</p></dd>
+<dd><p>Optional end date in the same format. A month means its
+last day.</p></dd>
 
 
 <dt id="arg-datatypes">datatypes<a class="anchor" aria-label="anchor" href="#arg-datatypes"></a></dt>
-<dd><p>Optional character vector of data type codes.</p></dd>
+<dd><p>Optional character vector of data type codes. Codes are
+not case-sensitive, except for <code>local-climatological-data</code> and
+<code>coop-hourly-precipitation</code>, which use names such as
+<code>"HourlyDryBulbTemperature"</code>.</p></dd>
 
 
 <dt id="arg-bbox">bbox<a class="anchor" aria-label="anchor" href="#arg-bbox"></a></dt>
 <dd><p>Optional numeric vector of length 4 defining a bounding box:
 <code>c(south_lat, west_lon, north_lat, east_lon)</code>. Required by
-<code>global-marine</code>.</p></dd>
+<code>global-marine</code>. For a box across the 180 degree line, give a western
+longitude greater than the eastern one, or count up to 360.</p></dd>
 
 
 <dt id="arg-units">units<a class="anchor" aria-label="anchor" href="#arg-units"></a></dt>
@@ -111,7 +116,8 @@ converts temperature ranges as if they were temperatures.</p></dd>
 
 <dt id="arg-include-flags">include_flags<a class="anchor" aria-label="anchor" href="#arg-include-flags"></a></dt>
 <dd><p>Logical. Include data quality flags from NCEI
-(default <code>FALSE</code>).</p></dd>
+(default <code>FALSE</code>). Values that failed a quality check are returned either
+way; only the flags show which they are.</p></dd>
 
 
 <dt id="arg-include-location">include_location<a class="anchor" aria-label="anchor" href="#arg-include-location"></a></dt>
@@ -136,8 +142,34 @@ Defaults to <code>TRUE</code> when <code>datatypes</code> is <code>NULL</code>.<
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame. Columns vary by dataset. The <code>date</code> column is a
-<code>Date</code> for daily, monthly, and annual datasets, and a <code>POSIXct</code> in UTC
-for the hourly datasets, which publish ISO 8601 timestamps.</p>
+<code>Date</code> for daily, monthly, and annual datasets, and a <code>POSIXct</code> for the
+hourly datasets. Its times are UTC, except for
+<code>local-climatological-data</code> (see below).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="datasets-with-their-own-conventions">Datasets with their own conventions<a class="anchor" aria-label="anchor" href="#datasets-with-their-own-conventions"></a></h2>
+
+
+<p><code>local-climatological-data</code> gives times in the station's local standard
+time, without daylight saving. The <code>date</code> column holds those clock times
+although R labels them UTC, so convert them before comparing them with
+another dataset (Eastern Standard Time is five hours behind UTC). A trace
+of rain or snow (<code>"T"</code>) is returned as 0, as in GHCN-Daily, and the
+letters NCEI adds to a number (<code>"s"</code> for suspect, <code>"V"</code> for variable) are
+removed. Asked for metric units, NCEI converts most columns but leaves
+degree days, departures from normal and the short-duration rain maxima in
+Fahrenheit and inches.</p>
+<p><code>global-summary-of-the-day</code> is converted by readnoaa. Metric units are
+degrees Celsius, metres per second, kilometres, hectopascals, and
+millimetres for both rain and snow depth. Standard units are degrees
+Fahrenheit, knots, miles, inches of mercury, and inches. <code>frshtt</code> is six
+digits of text, 1 or 0 for fog, rain, snow, hail, thunder and tornado.
+NCEI publishes station pressure, <code>stp</code>, without its thousands digit, and
+readnoaa puts it back (11.1 becomes 1011.1). Its missing code then looks
+like a pressure of 999.9 hPa, so 999.9 is returned as <code>NA</code>, unless
+<code>include_flags = TRUE</code> shows that it was observed.</p>
+<p><code>coop-hourly-precipitation</code> is published in hundredths of an inch and
+returned in millimetres, or in inches for <code>units = "standard"</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -151,14 +183,14 @@ for the hourly datasets, which publish ISO 8601 timestamps.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>readnoaa.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>readnoaa.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"readnoaa"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="co"># Fetch daily data using the generic function</span></span></span>
 <span class="r-in"><span>  <span class="fu">noaa_get</span><span class="op">(</span><span class="st">"daily-summaries"</span>, station <span class="op">=</span> <span class="st">"USW00094728"</span>,</span></span>
 <span class="r-in"><span>  start_date <span class="op">=</span> <span class="st">"2024-01-01"</span>, end_date <span class="op">=</span> <span class="st">"2024-01-31"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Fetching daily-summaries data</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Fetching daily-summaries data <span style="color: #B2B2B2;">[6.7s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Fetching daily-summaries data <span style="color: #B2B2B2;">[423ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        station                        name       date  adpt   aslp   astp awbt</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-01  -1.1 1016.6 1011.5  2.8</span>

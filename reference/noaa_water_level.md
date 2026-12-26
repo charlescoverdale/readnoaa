@@ -31,7 +31,9 @@ noaa_water_level(
 
 - start_date, end_date:
 
-  Character. Start and end dates in `"YYYY-MM-DD"` format, inclusive.
+  Character. Start and end dates in `"YYYY-MM-DD"` or `"YYYY-MM"`
+  format, inclusive. A month means its first day as a start and its last
+  day as an end.
 
 - interval:
 
@@ -124,7 +126,7 @@ Other tides:
 
 ``` r
 # \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   # Hourly water level at San Francisco for January 2025
   noaa_water_level("9414290", "2025-01-01", "2025-01-31")
@@ -134,10 +136,10 @@ try({
                    interval = "monthly", datum = "MSL")
 })
 #> ℹ Fetching water levels for station 9414290
-#> ✔ Fetching water levels for station 9414290 [42ms]
+#> ✔ Fetching water levels for station 9414290 [57ms]
 #> 
 #> ℹ Fetching water levels for station 9414290
-#> ✔ Fetching water levels for station 9414290 [63ms]
+#> ✔ Fetching water levels for station 9414290 [49ms]
 #> 
 #>     station       date highest  mhhw   mhw    msl    mtl    mlw   mllw    dtl
 #> 1   9414290 2000-01-01   1.225 0.811 0.582 -0.071 -0.055 -0.693 -1.071 -0.130

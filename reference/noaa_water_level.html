@@ -75,7 +75,8 @@ Compare with <code><a href="noaa_tides.html">noaa_tides()</a></code> for the ast
 
 <dt id="arg-start-date-end-date">start_date, end_date<a class="anchor" aria-label="anchor" href="#arg-start-date-end-date"></a></dt>
 <dd><p>Character. Start and end dates in
-<code>"YYYY-MM-DD"</code> format, inclusive.</p></dd>
+<code>"YYYY-MM-DD"</code> or <code>"YYYY-MM"</code> format, inclusive. A month means its first
+day as a start and its last day as an end.</p></dd>
 
 
 <dt id="arg-interval">interval<a class="anchor" aria-label="anchor" href="#arg-interval"></a></dt>
@@ -162,7 +163,7 @@ times in local clock time instead.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>readnoaa.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>readnoaa.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"readnoaa"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="co"># Hourly water level at San Francisco for January 2025</span></span></span>
 <span class="r-in"><span>  <span class="fu">noaa_water_level</span><span class="op">(</span><span class="st">"9414290"</span>, <span class="st">"2025-01-01"</span>, <span class="st">"2025-01-31"</span><span class="op">)</span></span></span>
@@ -172,10 +173,10 @@ times in local clock time instead.</p>
 <span class="r-in"><span>                   interval <span class="op">=</span> <span class="st">"monthly"</span>, datum <span class="op">=</span> <span class="st">"MSL"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Fetching water levels for station 9414290</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Fetching water levels for station 9414290 <span style="color: #B2B2B2;">[42ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Fetching water levels for station 9414290 <span style="color: #B2B2B2;">[57ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Fetching water levels for station 9414290</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Fetching water levels for station 9414290 <span style="color: #B2B2B2;">[63ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Fetching water levels for station 9414290 <span style="color: #B2B2B2;">[49ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     station       date highest  mhhw   mhw    msl    mtl    mlw   mllw    dtl</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1   9414290 2000-01-01   1.225 0.811 0.582 -0.071 -0.055 -0.693 -1.071 -0.130</span>

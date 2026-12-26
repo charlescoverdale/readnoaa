@@ -39,21 +39,26 @@ noaa_get(
 
 - start_date:
 
-  Optional start date in `"YYYY-MM-DD"` or `"YYYY-MM"` format.
+  Optional start date in `"YYYY-MM-DD"` or `"YYYY-MM"` format. A month
+  means its first day.
 
 - end_date:
 
-  Optional end date in the same format.
+  Optional end date in the same format. A month means its last day.
 
 - datatypes:
 
-  Optional character vector of data type codes.
+  Optional character vector of data type codes. Codes are not
+  case-sensitive, except for `local-climatological-data` and
+  `coop-hourly-precipitation`, which use names such as
+  `"HourlyDryBulbTemperature"`.
 
 - bbox:
 
   Optional numeric vector of length 4 defining a bounding box:
   `c(south_lat, west_lon, north_lat, east_lon)`. Required by
-  `global-marine`.
+  `global-marine`. For a box across the 180 degree line, give a western
+  longitude greater than the eastern one, or count up to 360.
 
 - units:
 
@@ -65,6 +70,8 @@ noaa_get(
 - include_flags:
 
   Logical. Include data quality flags from NCEI (default `FALSE`).
+  Values that failed a quality check are returned either way; only the
+  flags show which they are.
 
 - include_location:
 
@@ -87,8 +94,34 @@ noaa_get(
 ## Value
 
 A data frame. Columns vary by dataset. The `date` column is a `Date` for
-daily, monthly, and annual datasets, and a `POSIXct` in UTC for the
-hourly datasets, which publish ISO 8601 timestamps.
+daily, monthly, and annual datasets, and a `POSIXct` for the hourly
+datasets. Its times are UTC, except for `local-climatological-data` (see
+below).
+
+## Datasets with their own conventions
+
+`local-climatological-data` gives times in the station's local standard
+time, without daylight saving. The `date` column holds those clock times
+although R labels them UTC, so convert them before comparing them with
+another dataset (Eastern Standard Time is five hours behind UTC). A
+trace of rain or snow (`"T"`) is returned as 0, as in GHCN-Daily, and
+the letters NCEI adds to a number (`"s"` for suspect, `"V"` for
+variable) are removed. Asked for metric units, NCEI converts most
+columns but leaves degree days, departures from normal and the
+short-duration rain maxima in Fahrenheit and inches.
+
+`global-summary-of-the-day` is converted by readnoaa. Metric units are
+degrees Celsius, metres per second, kilometres, hectopascals, and
+millimetres for both rain and snow depth. Standard units are degrees
+Fahrenheit, knots, miles, inches of mercury, and inches. `frshtt` is six
+digits of text, 1 or 0 for fog, rain, snow, hail, thunder and tornado.
+NCEI publishes station pressure, `stp`, without its thousands digit, and
+readnoaa puts it back (11.1 becomes 1011.1). Its missing code then looks
+like a pressure of 999.9 hPa, so 999.9 is returned as `NA`, unless
+`include_flags = TRUE` shows that it was observed.
+
+`coop-hourly-precipitation` is published in hundredths of an inch and
+returned in millimetres, or in inches for `units = "standard"`.
 
 ## See also
 
@@ -102,14 +135,14 @@ Other data access:
 
 ``` r
 # \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   # Fetch daily data using the generic function
   noaa_get("daily-summaries", station = "USW00094728",
   start_date = "2024-01-01", end_date = "2024-01-31")
 })
 #> ℹ Fetching daily-summaries data
-#> ✔ Fetching daily-summaries data [6.7s]
+#> ✔ Fetching daily-summaries data [423ms]
 #> 
 #>        station                        name       date  adpt   aslp   astp awbt
 #> 1  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-01  -1.1 1016.6 1011.5  2.8

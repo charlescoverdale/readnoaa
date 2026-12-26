@@ -27,7 +27,8 @@ noaa_nearby(
 
 - lon:
 
-  Numeric. Longitude of the target location.
+  Numeric. Longitude of the target location, from -180 to 180 or 0 to
+  360.
 
 - radius_km:
 
@@ -83,7 +84,7 @@ Other station discovery:
 
 ``` r
 # \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   # Stations within 25 km of central London
   noaa_nearby(51.5, -0.1, radius_km = 25)
@@ -93,10 +94,10 @@ try({
   datatypes = "TMAX", active_since = 2024)
 })
 #> ℹ Searching for nearby stations
-#> ✔ Searching for nearby stations [6.5s]
+#> ✔ Searching for nearby stations [1.9s]
 #> 
 #> ℹ Searching for nearby stations
-#> ✔ Searching for nearby stations [120ms]
+#> ✔ Searching for nearby stations [142ms]
 #> 
 #>  [1] station      latitude     longitude    elevation    state       
 #>  [6] name         gsn_flag     hcn_crn_flag wmo_id       distance_km 

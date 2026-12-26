@@ -32,7 +32,9 @@ noaa_water_temperature(
 
 - start_date, end_date:
 
-  Character. Start and end dates in `"YYYY-MM-DD"` format, inclusive.
+  Character. Start and end dates in `"YYYY-MM-DD"` or `"YYYY-MM"`
+  format, inclusive. A month means its first day as a start and its last
+  day as an end.
 
 - interval:
 
@@ -106,7 +108,7 @@ Other tides:
 
 ``` r
 # \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   # Hourly water temperature at Valdez, Alaska, for January 2025
   noaa_water_temperature("9454240", "2025-01-01", "2025-01-31")
@@ -117,10 +119,10 @@ try({
                          tz = "America/Los_Angeles")
 })
 #> ℹ Fetching water temperature for station 9454240
-#> ✔ Fetching water temperature for station 9454240 [41ms]
+#> ✔ Fetching water temperature for station 9454240 [91ms]
 #> 
 #> ℹ Fetching water temperature for station 9413450
-#> ✔ Fetching water temperature for station 9413450 [42ms]
+#> ✔ Fetching water temperature for station 9413450 [60ms]
 #> 
 #>     station            datetime water_temperature x n r
 #> 1   9413450 2025-06-30 17:00:00              54.1 0 0 0

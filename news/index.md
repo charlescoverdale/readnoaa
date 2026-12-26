@@ -2,6 +2,101 @@
 
 ## readnoaa (development version)
 
+### Bug fixes
+
+Most of these came from an audit of every exported function against
+NOAA’s own files.
+
+- [`noaa_normals()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_normals.md),
+  and
+  [`noaa_get()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_get.md)
+  for the normals datasets, return `NA` where NCEI publishes its missing
+  code. **Results change**: the code, -9999, was returned as a number,
+  so the mean of JFK’s daily median snowfall was -7,868 inches and is
+  now 0.8. The 1981-2010 normals (`noaa_get("normals-daily")` and so on)
+  also use -5555 and -6666, now `NA`, and -7777, now 0: NCEI uses it for
+  a value that rounds to zero.
+
+- An end date given as a month means the last day of that month, in
+  every function. **Results change**: it meant the first, so
+  [`noaa_daily()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_daily.md)
+  for Central Park from `"2024-01"` to `"2024-12"` stopped on 1
+  December. It returned 336 days and 1,062.9 mm of rain, and now returns
+  366 days and 1,178.0 mm. The new tide and water functions had the same
+  fault.
+
+- `noaa_get("global-summary-of-the-day")` returns metric units, and `NA`
+  for NCEI’s missing codes. **Results change**: NCEI’s service converts
+  only part of this dataset, codes included. Central Park on 1 January
+  2024 had a temperature of 42.5 and a gust of 514.4 m/s, and now has
+  5.8 C and `NA`. `frshtt` is text, so `"010000"` keeps its six
+  positions. NCEI drops the thousands digit of station pressure, `stp`:
+  11.1 is now 1011.1, and 999.9, almost always the missing code cut
+  short, is now `NA`.
+
+- `noaa_get("coop-hourly-precipitation")` returns millimetres, or inches
+  for `units = "standard"`, and `NA` for the missing code. **Results
+  change**: it returned hundredths of an inch whatever `units` said, so
+  31 is now 7.87.
+
+- `noaa_get("local-climatological-data")` returns 0 for a trace of rain
+  or snow, as GHCN-Daily does, and keeps numbers that carry a letter,
+  such as `"2.82V"`. **Results change**: they became `NA` without a word
+  (131 of 953 hourly rain readings at Central Park in January 2024). Its
+  times are the station’s local standard time, not UTC; the help and a
+  message now say so.
+
+- Any other text lost from a numeric column is counted in a warning. The
+  strings of flags in `global-marine`, such as `trim_flag`, stay as
+  text.
+
+- [`noaa_get()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_get.md)
+  takes `bbox` in the order its help gives, south, west, north, east.
+  The service refused that order, which made `global-marine` unusable as
+  documented.
+
+- [`noaa_nearby()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_nearby.md),
+  [`noaa_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_stations.md)
+  and
+  [`noaa_tide_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.md)
+  find stations across the 180 degree line, and accept longitudes up
+  to 360. **Results change** near the line: 300 km around Fiji
+  (longitude 179.9) gave 18 stations and now gives 22.
+  [`noaa_nearby()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_nearby.md)
+  could also miss stations close to the poles.
+
+- `datatypes` are matched in upper or lower case, and a code with no
+  data gives a warning. `"tmax"` returned a column of `NA`.
+
+- A station that returns no data is named in a warning.
+
+- [`noaa_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datatypes.md)
+  lists what the monthly and annual summaries hold, such as `TAVG` and
+  `HTDD`. It listed the daily codes. For the normals and
+  `local-climatological-data` it gives codes as the service spells them
+  (`"MLY-TMAX-NORMAL"`, not `"MLY_TMAX_NORMAL"`), so they can be
+  requested.
+
+- [`noaa_clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_clear_cache.md)
+  deletes only files readnoaa wrote. It deleted everything in the cache
+  folder, including your own files if the folder was one you use.
+  [`noaa_cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_cache_info.md)
+  lists the same files.
+
+- `units` must be `"metric"` or `"standard"`, in any case. Anything else
+  was accepted silently.
+
+- A Great Lakes gauge asked for a tidal datum gets a hint about the
+  datum, not the station ID. An HTTP error on the station list is
+  reported as such, not as a lost connection.
+
+- [`noaa_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_stations.md)
+  and
+  [`noaa_nearby()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_nearby.md)
+  now accept `active_since` as a date (`"2024-06-01"`, `"2024-06"` or a
+  `Date`) as well as a year. A date string used to coerce to `NA` and
+  silently return no stations; anything unparseable is now an error.
+
 ### Tides and water levels
 
 - Three new functions cover NOAA’s CO-OPS tides and currents service,
@@ -72,15 +167,6 @@
   [`noaa_nearby()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_nearby.md)
   and
   [`noaa_coverage()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_coverage.md).
-
-### Bug fixes
-
-- [`noaa_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_stations.md)
-  and
-  [`noaa_nearby()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_nearby.md)
-  now accept `active_since` as a date (`"2024-06-01"`, `"2024-06"` or a
-  `Date`) as well as a year. A date string used to coerce to `NA` and
-  silently return no stations; anything unparseable is now an error.
 
 ## readnoaa 0.2.2
 

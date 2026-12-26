@@ -28,15 +28,17 @@ noaa_annual(
 
 - start_date:
 
-  Character. Start date in `"YYYY-MM-DD"` or `"YYYY-MM"` format.
+  Character. Start date in `"YYYY-MM-DD"` or `"YYYY-MM"` format. A month
+  means its first day.
 
 - end_date:
 
-  Character. End date in the same format.
+  Character. End date in the same format. A month means its last day.
 
 - datatypes:
 
-  Optional character vector of data type codes.
+  Optional character vector of data type codes, in upper or lower case.
+  A code with no data gives a column of `NA` and a warning.
 
 - units:
 
@@ -45,6 +47,8 @@ noaa_annual(
 - include_flags:
 
   Logical. Include data quality flags from NCEI (default `FALSE`).
+  Values that failed a quality check are returned either way; only the
+  flags show which they are.
 
 - include_location:
 
@@ -95,12 +99,12 @@ Other weather data:
 
 ``` r
 # \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   noaa_annual("USW00094728", "2020-01-01", "2024-01-01")
 })
 #> ℹ Fetching annual summaries
-#> ✔ Fetching annual summaries [340ms]
+#> ✔ Fetching annual summaries [321ms]
 #> 
 #>       station                        name       date awnd  cdsd  cldd dp01 dp10
 #> 1 USW00094728 NY CITY CENTRAL PARK, NY US 2020-01-01   NA 725.4 725.4  127   83

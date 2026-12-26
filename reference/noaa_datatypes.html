@@ -67,9 +67,9 @@
 
 
 <dt id="arg-start-date-end-date">start_date, end_date<a class="anchor" aria-label="anchor" href="#arg-start-date-end-date"></a></dt>
-<dd><p>Optional character dates. For the daily
-datasets these restrict the result to elements recorded during the
-window; for other datasets they bound the sample request.</p></dd>
+<dd><p>Optional character dates. For daily, monthly
+and annual summaries these restrict the result to elements recorded
+during the window; for other datasets they bound the sample request.</p></dd>
 
 
 <dt id="arg-cache">cache<a class="anchor" aria-label="anchor" href="#arg-cache"></a></dt>
@@ -82,10 +82,13 @@ window; for other datasets they bound the sample request.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>For the daily datasets this reads the GHCN-Daily element inventory, which
+    <p>For daily summaries this reads the GHCN-Daily element inventory, which
 states exactly which elements a station reports and over what years. That
 inventory file is around 36 MB, downloaded on first use and cached
 thereafter.</p>
+<p>The monthly and annual summaries have codes of their own, such as <code>TAVG</code>
+and <code>HTDD</code>, so for those the station's record is requested and the
+columns that hold data are listed.</p>
 <p>For other datasets, where no such inventory exists, a short sample
 request is made and the columns that came back with data are reported.
 The sample window is taken from the end of the requested range, or from
@@ -107,7 +110,7 @@ only the elements whose record overlaps the period you care about.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>readnoaa.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>readnoaa.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"readnoaa"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="co"># Everything Central Park has ever recorded</span></span></span>
 <span class="r-in"><span>  <span class="fu">noaa_datatypes</span><span class="op">(</span><span class="st">"daily-summaries"</span>, <span class="st">"USW00094728"</span><span class="op">)</span></span></span>

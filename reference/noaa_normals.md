@@ -33,7 +33,8 @@ noaa_normals(
 
 - datatypes:
 
-  Optional character vector of data type codes.
+  Optional character vector of data type codes, in upper or lower case.
+  A code with no data gives a column of `NA` and a warning.
 
 - start_date, end_date:
 
@@ -44,6 +45,8 @@ noaa_normals(
 - include_flags:
 
   Logical. Include data quality flags from NCEI (default `FALSE`).
+  Values that failed a quality check are returned either way; only the
+  flags show which they are.
 
 - include_location:
 
@@ -102,6 +105,8 @@ verbatim in `date`, with integer `month`, `day`, and `hour` columns
 added alongside for filtering and joining. The annual and seasonal
 dataset has no date column at all.
 
+A normal NCEI could not compute is `NA` (it publishes -9999).
+
 ## Units
 
 The NCEI normals datasets are published in United States customary units
@@ -124,7 +129,7 @@ Other weather data:
 
 ``` r
 # \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   # Monthly normals: twelve rows, values in Fahrenheit and inches
   noaa_normals("USW00094728", "monthly")
@@ -134,10 +139,10 @@ try({
   start_date = "2020-01-01", end_date = "2020-01-31")
 })
 #> ℹ Fetching monthly climate normals
-#> ✔ Fetching monthly climate normals [3.6s]
+#> ✔ Fetching monthly climate normals [217ms]
 #> 
 #> ℹ Fetching daily climate normals
-#> ✔ Fetching daily climate normals [2.5s]
+#> ✔ Fetching daily climate normals [218ms]
 #> 
 #>        station                         name  date month day dly_cldd_base40
 #> 1  USW00094728 NEW YORK CNTRL PK TWR, NY US 01-01     1   1             1.8
@@ -492,12 +497,12 @@ try({
 #> 30                     3.2                     0.3                       0
 #> 31                     3.2                     0.2                       0
 #>    dly_prcp_pctall_ge600hi dly_snow_25pctl dly_snow_50pctl dly_snow_75pctl
-#> 1                        0         -9999.0         -9999.0         -9999.0
-#> 2                        0         -9999.0         -9999.0         -9999.0
-#> 3                        0         -9999.0         -9999.0         -9999.0
-#> 4                        0         -9999.0         -9999.0         -9999.0
-#> 5                        0         -9999.0         -9999.0         -9999.0
-#> 6                        0         -9999.0         -9999.0         -9999.0
+#> 1                        0              NA              NA              NA
+#> 2                        0              NA              NA              NA
+#> 3                        0              NA              NA              NA
+#> 4                        0              NA              NA              NA
+#> 5                        0              NA              NA              NA
+#> 6                        0              NA              NA              NA
 #> 7                        0             0.5             1.0             3.0
 #> 8                        0             0.5             1.0             3.0
 #> 9                        0             0.5             1.0             3.0

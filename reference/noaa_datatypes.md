@@ -26,9 +26,9 @@ noaa_datatypes(
 
 - start_date, end_date:
 
-  Optional character dates. For the daily datasets these restrict the
-  result to elements recorded during the window; for other datasets they
-  bound the sample request.
+  Optional character dates. For daily, monthly and annual summaries
+  these restrict the result to elements recorded during the window; for
+  other datasets they bound the sample request.
 
 - cache:
 
@@ -40,10 +40,14 @@ A character vector of available data type codes.
 
 ## Details
 
-For the daily datasets this reads the GHCN-Daily element inventory,
-which states exactly which elements a station reports and over what
-years. That inventory file is around 36 MB, downloaded on first use and
-cached thereafter.
+For daily summaries this reads the GHCN-Daily element inventory, which
+states exactly which elements a station reports and over what years.
+That inventory file is around 36 MB, downloaded on first use and cached
+thereafter.
+
+The monthly and annual summaries have codes of their own, such as `TAVG`
+and `HTDD`, so for those the station's record is requested and the
+columns that hold data are listed.
 
 For other datasets, where no such inventory exists, a short sample
 request is made and the columns that came back with data are reported.
@@ -70,7 +74,7 @@ Other data access:
 
 ``` r
 # \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   # Everything Central Park has ever recorded
   noaa_datatypes("daily-summaries", "USW00094728")

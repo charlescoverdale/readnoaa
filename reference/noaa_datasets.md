@@ -62,19 +62,19 @@ noaa_datasets()
 #> 10                    global-marine
 #> 11        local-climatological-data
 #> 12        coop-hourly-precipitation
-#>                                                  description
-#> 1  Daily weather observations (TMAX, TMIN, PRCP, SNOW, etc.)
-#> 2                               Monthly aggregated summaries
-#> 3                                Annual aggregated summaries
-#> 4                  30-year daily climate normals (1991-2020)
-#> 5                30-year monthly climate normals (1991-2020)
-#> 6    30-year annual and seasonal climate normals (1991-2020)
-#> 7                 30-year hourly climate normals (1991-2020)
-#> 8                          Hourly weather observations (ISD)
-#> 9                Daily summary of global observations (GSOD)
-#> 10                               Marine surface observations
-#> 11        Local climatological data (hourly, daily, monthly)
-#> 12                 Cooperative observer hourly precipitation
+#>                                                          description
+#> 1          Daily weather observations (TMAX, TMIN, PRCP, SNOW, etc.)
+#> 2                                       Monthly aggregated summaries
+#> 3                                        Annual aggregated summaries
+#> 4                          30-year daily climate normals (1991-2020)
+#> 5                        30-year monthly climate normals (1991-2020)
+#> 6            30-year annual and seasonal climate normals (1991-2020)
+#> 7                         30-year hourly climate normals (1991-2020)
+#> 8                                  Hourly weather observations (ISD)
+#> 9                        Daily summary of global observations (GSOD)
+#> 10                                       Marine surface observations
+#> 11 Local climatological data (hourly, daily, monthly), in local time
+#> 12                         Cooperative observer hourly precipitation
 #>               frequency requires
 #> 1                 Daily    dates
 #> 2               Monthly    dates

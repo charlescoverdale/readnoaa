@@ -25,7 +25,9 @@ noaa_stations(
 - bbox:
 
   Optional numeric vector of length 4 defining a bounding box:
-  `c(south_lat, west_lon, north_lat, east_lon)`.
+  `c(south_lat, west_lon, north_lat, east_lon)`. For a box across the
+  180 degree line, give a western longitude greater than the eastern
+  one, as in `c(-20, 177, -15, -178)`, or count up to 360.
 
 - text:
 
@@ -128,7 +130,7 @@ Other station discovery:
 
 ``` r
 # \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   # Search for stations in the London area
   noaa_stations(bbox = c(51.3, -0.5, 51.7, 0.3))
@@ -137,10 +139,10 @@ try({
   noaa_stations(text = "Heathrow")
 })
 #> ℹ Searching for stations
-#> ✔ Searching for stations [124ms]
+#> ✔ Searching for stations [148ms]
 #> 
 #> ℹ Searching for stations
-#> ✔ Searching for stations [153ms]
+#> ✔ Searching for stations [161ms]
 #> 
 #>       station latitude longitude elevation state     name gsn_flag hcn_crn_flag
 #> 1 UKE00107650  51.4789    0.4489      25.0  <NA> HEATHROW     <NA>         <NA>

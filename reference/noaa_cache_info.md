@@ -36,16 +36,12 @@ Other data access:
 
 ``` r
 # \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 noaa_cache_info()
 #>                                                                            file
-#> 1                                        bslib-212b6d9daf40e18d5f9f1b3279be9899
-#> 2                                                                       downlit
-#> 3 global-summary-of-the-year_USW00094728_2020-01-01_2024-01-01_c4a5428276a4.csv
+#> 1 global-summary-of-the-year_USW00094728_2020-01-01_2024-01-01_c4a5428276a4.csv
 #>   size_kb age_days
-#> 1     4.0        0
-#> 2     4.0        0
-#> 3     3.6        0
+#> 1     3.6        0
 options(op)
 # }
 ```

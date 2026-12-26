@@ -33,7 +33,9 @@ noaa_tides(
 
 - start_date, end_date:
 
-  Character. Start and end dates in `"YYYY-MM-DD"` format, inclusive.
+  Character. Start and end dates in `"YYYY-MM-DD"` or `"YYYY-MM"`
+  format, inclusive. A month means its first day as a start and its last
+  day as an end.
 
 - interval:
 
@@ -113,7 +115,7 @@ Other tides:
 
 ``` r
 # \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   # High and low tides at San Francisco for a week
   noaa_tides("9414290", "2026-01-01", "2026-01-07")
@@ -123,10 +125,10 @@ try({
              tz = "America/Los_Angeles")
 })
 #> ℹ Fetching tide predictions for station 9414290
-#> ✔ Fetching tide predictions for station 9414290 [38ms]
+#> ✔ Fetching tide predictions for station 9414290 [712ms]
 #> 
 #> ℹ Fetching tide predictions for station 9414290
-#> ✔ Fetching tide predictions for station 9414290 [39ms]
+#> ✔ Fetching tide predictions for station 9414290 [78ms]
 #> 
 #>    station            datetime prediction
 #> 1  9414290 2025-12-31 16:00:00     -0.227

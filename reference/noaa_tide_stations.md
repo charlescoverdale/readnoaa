@@ -43,7 +43,9 @@ noaa_tide_stations(
 - bbox:
 
   Optional numeric vector of length 4 defining a bounding box:
-  `c(south_lat, west_lon, north_lat, east_lon)`.
+  `c(south_lat, west_lon, north_lat, east_lon)`. For a box across the
+  180 degree line, give a western longitude greater than the eastern
+  one, as in `c(-20, 177, -15, -178)`, or count up to 360.
 
 - lat, lon:
 
@@ -141,7 +143,7 @@ Other tides:
 
 ``` r
 # \donttest{
-op <- options(readnoaa.cache_dir = tempdir())
+op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try({
   # Tide gauges in California
   noaa_tide_stations(state = "CA")
@@ -154,13 +156,13 @@ try({
   noaa_tide_stations("watertemp", state = "AK")
 })
 #> ℹ Fetching CO-OPS station list
-#> ✔ Fetching CO-OPS station list [290ms]
+#> ✔ Fetching CO-OPS station list [155ms]
 #> 
 #> ℹ Fetching CO-OPS station list
-#> ✔ Fetching CO-OPS station list [164ms]
+#> ✔ Fetching CO-OPS station list [147ms]
 #> 
 #> ℹ Fetching CO-OPS station list
-#> ✔ Fetching CO-OPS station list [88ms]
+#> ✔ Fetching CO-OPS station list [44ms]
 #> 
 #>    station                         name state latitude longitude utc_offset
 #> 1  9450460                    Ketchikan    AK 55.33194 -131.6261         -9

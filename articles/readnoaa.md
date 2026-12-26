@@ -218,7 +218,7 @@ expires after 30 days.
 [`noaa_cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_cache_info.md)
 shows what is stored,
 [`noaa_clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_clear_cache.md)
-empties it, and `refresh = TRUE` on any function forces a fresh
+deletes it, and `refresh = TRUE` on any function forces a fresh
 download.
 
 ## Coming from rnoaa

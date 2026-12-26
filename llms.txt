@@ -114,7 +114,7 @@ near[, c("station", "name", "latitude", "longitude", "distance_km")]
 #>  UKE00107650  HEATHROW  51.4789    0.4489    38.07617
 ```
 
-Not every station in the list is still reporting. Add `element` and
+Not every station in the list is still reporting. Add `datatypes` and
 `active_since` to keep only those that currently record the variable you
 need:
 
@@ -238,7 +238,9 @@ and water levels” vignette.
 reaches any NCEI dataset, including those without a dedicated function.
 Note that the hourly datasets use ISD station identifiers rather than
 the GHCN-Daily identifiers used elsewhere, and their `date` column is a
-`POSIXct` timestamp in UTC.
+`POSIXct` timestamp in UTC. The exception is
+`local-climatological-data`, whose times are the station’s local
+standard time.
 
 ``` r
 
@@ -348,8 +350,9 @@ a window the station never covered.
 
 [`noaa_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datatypes.md)
 reports what a particular station records, drawn from NOAA’s element
-inventory rather than the dataset schema. Supply a date window to see
-only what it still records:
+inventory (or, for datasets other than `daily-summaries`, from the
+station’s own data) rather than the dataset schema. Supply a date window
+to see only what it still records:
 
 ``` r
 
@@ -438,7 +441,8 @@ entirely with `cache = FALSE`.
 [`noaa_cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_cache_info.md)
 lists what is currently stored along with its age, and
 [`noaa_clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_clear_cache.md)
-empties it.
+deletes it (only files readnoaa wrote; anything else in the folder is
+left alone).
 
 Responses that contain no observations are never cached, so a request
 made while NCEI is still publishing a window will not freeze that gap in

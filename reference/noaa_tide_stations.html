@@ -86,7 +86,9 @@ codes, e.g. <code>c("CA", "OR")</code>.</p></dd>
 
 <dt id="arg-bbox">bbox<a class="anchor" aria-label="anchor" href="#arg-bbox"></a></dt>
 <dd><p>Optional numeric vector of length 4 defining a bounding box:
-<code>c(south_lat, west_lon, north_lat, east_lon)</code>.</p></dd>
+<code>c(south_lat, west_lon, north_lat, east_lon)</code>. For a box across the 180
+degree line, give a western longitude greater than the eastern one, as
+in <code>c(-20, 177, -15, -178)</code>, or count up to 360.</p></dd>
 
 
 <dt id="arg-lat-lon">lat, lon<a class="anchor" aria-label="anchor" href="#arg-lat-lon"></a></dt>
@@ -173,7 +175,7 @@ for <code><a href="noaa_water_temperature.html">noaa_water_temperature()</a></co
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>readnoaa.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>readnoaa.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"readnoaa"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="co"># Tide gauges in California</span></span></span>
 <span class="r-in"><span>  <span class="fu">noaa_tide_stations</span><span class="op">(</span>state <span class="op">=</span> <span class="st">"CA"</span><span class="op">)</span></span></span>
@@ -186,13 +188,13 @@ for <code><a href="noaa_water_temperature.html">noaa_water_temperature()</a></co
 <span class="r-in"><span>  <span class="fu">noaa_tide_stations</span><span class="op">(</span><span class="st">"watertemp"</span>, state <span class="op">=</span> <span class="st">"AK"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Fetching CO-OPS station list</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Fetching CO-OPS station list <span style="color: #B2B2B2;">[290ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Fetching CO-OPS station list <span style="color: #B2B2B2;">[155ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Fetching CO-OPS station list</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Fetching CO-OPS station list <span style="color: #B2B2B2;">[164ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Fetching CO-OPS station list <span style="color: #B2B2B2;">[147ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Fetching CO-OPS station list</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Fetching CO-OPS station list <span style="color: #B2B2B2;">[88ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Fetching CO-OPS station list <span style="color: #B2B2B2;">[44ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    station                         name state latitude longitude utc_offset</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  9450460                    Ketchikan    AK 55.33194 -131.6261         -9</span>

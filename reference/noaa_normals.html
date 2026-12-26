@@ -79,7 +79,8 @@ used as the baseline against which current weather is compared.</p>
 
 
 <dt id="arg-datatypes">datatypes<a class="anchor" aria-label="anchor" href="#arg-datatypes"></a></dt>
-<dd><p>Optional character vector of data type codes.</p></dd>
+<dd><p>Optional character vector of data type codes, in upper or
+lower case. A code with no data gives a column of <code>NA</code> and a warning.</p></dd>
 
 
 <dt id="arg-start-date-end-date">start_date, end_date<a class="anchor" aria-label="anchor" href="#arg-start-date-end-date"></a></dt>
@@ -90,7 +91,8 @@ for the <code>"daily"</code> and <code>"hourly"</code> periods. Ignored for <cod
 
 <dt id="arg-include-flags">include_flags<a class="anchor" aria-label="anchor" href="#arg-include-flags"></a></dt>
 <dd><p>Logical. Include data quality flags from NCEI
-(default <code>FALSE</code>).</p></dd>
+(default <code>FALSE</code>). Values that failed a quality check are returned either
+way; only the flags show which they are.</p></dd>
 
 
 <dt id="arg-include-location">include_location<a class="anchor" aria-label="anchor" href="#arg-include-location"></a></dt>
@@ -147,6 +149,7 @@ are meaningful.</p>
 verbatim in <code>date</code>, with integer <code>month</code>, <code>day</code>, and <code>hour</code> columns added
 alongside for filtering and joining. The annual and seasonal dataset has
 no date column at all.</p>
+<p>A normal NCEI could not compute is <code>NA</code> (it publishes -9999).</p>
     </div>
     <div class="section level2">
     <h2 id="units">Units<a class="anchor" aria-label="anchor" href="#units"></a></h2>
@@ -172,7 +175,7 @@ option. Convert after the fact if you need Celsius or millimetres.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>readnoaa.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>readnoaa.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"readnoaa"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="co"># Monthly normals: twelve rows, values in Fahrenheit and inches</span></span></span>
 <span class="r-in"><span>  <span class="fu">noaa_normals</span><span class="op">(</span><span class="st">"USW00094728"</span>, <span class="st">"monthly"</span><span class="op">)</span></span></span>
@@ -182,10 +185,10 @@ option. Convert after the fact if you need Celsius or millimetres.</p>
 <span class="r-in"><span>  start_date <span class="op">=</span> <span class="st">"2020-01-01"</span>, end_date <span class="op">=</span> <span class="st">"2020-01-31"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Fetching monthly climate normals</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Fetching monthly climate normals <span style="color: #B2B2B2;">[3.6s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Fetching monthly climate normals <span style="color: #B2B2B2;">[217ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Fetching daily climate normals</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Fetching daily climate normals <span style="color: #B2B2B2;">[2.5s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Fetching daily climate normals <span style="color: #B2B2B2;">[218ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        station                         name  date month day dly_cldd_base40</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  USW00094728 NEW YORK CNTRL PK TWR, NY US 01-01     1   1             1.8</span>
@@ -540,12 +543,12 @@ option. Convert after the fact if you need Celsius or millimetres.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 30                     3.2                     0.3                       0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 31                     3.2                     0.2                       0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    dly_prcp_pctall_ge600hi dly_snow_25pctl dly_snow_50pctl dly_snow_75pctl</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                        0         -9999.0         -9999.0         -9999.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                        0         -9999.0         -9999.0         -9999.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                        0         -9999.0         -9999.0         -9999.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                        0         -9999.0         -9999.0         -9999.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                        0         -9999.0         -9999.0         -9999.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                        0         -9999.0         -9999.0         -9999.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                        0              NA              NA              NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                        0              NA              NA              NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                        0              NA              NA              NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                        0              NA              NA              NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                        0              NA              NA              NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                        0              NA              NA              NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7                        0             0.5             1.0             3.0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 8                        0             0.5             1.0             3.0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 9                        0             0.5             1.0             3.0</span>

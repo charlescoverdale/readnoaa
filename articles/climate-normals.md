@@ -180,7 +180,7 @@ against daily normals, matched on month and day, as in
 |---------|-------------------------------|------------------|
 | Monthly | `noaa_normals(id, "monthly")` | 12               |
 | Daily   | `noaa_normals(id, "daily")`   | 366              |
-| Hourly  | `noaa_normals(id, "hourly")`  | 8,784            |
+| Hourly  | `noaa_normals(id, "hourly")`  | 8,760            |
 | Annual  | `noaa_normals(id, "annual")`  | 1                |
 
 Variable codes start with the period (`MLY`, `DLY`, `HLY`, `ANN`).
@@ -197,10 +197,10 @@ Common ones:
 | `YTD-PRCP-NORMAL` | Normal precipitation so far this year | inches |
 | `ANN-PRCP-NORMAL` | Annual total precipitation | inches |
 
-`noaa_datatypes("normals-monthly", "USW00094728")` lists every variable
-a station has. Normals exist only for stations with a long and complete
-enough record, most of them in the United States, so check before
-building an analysis around one.
+`noaa_datatypes("normals-monthly-1991-2020", "USW00094728")` lists every
+variable a station has. Normals exist only for stations with a long and
+complete enough record, most of them in the United States, so check
+before building an analysis around one.
 
 Chart styling is hidden from this page to keep it readable. The full
 source is [on
