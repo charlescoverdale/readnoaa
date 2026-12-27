@@ -342,6 +342,18 @@ ncei_query_params <- function(dataset, stations, start_date, end_date,
 }
 
 
+#' Is a failure worth waiting out?
+#'
+#' httr2 sleeps for as long as the server asks, which can be an hour. A wait of
+#' over 20 seconds is reported instead.
+#' @noRd
+noaa_worth_a_wait <- function(resp) {
+  wait <- httr2::resp_retry_after(resp)
+  httr2::resp_status(resp) %in% c(429L, 500L, 502L, 503L, 504L) &&
+    (is.na(wait) || wait <= 20)
+}
+
+
 #' Send a Data Service request with throttling and retries
 #'
 #' HTTP error statuses are returned rather than raised, so that
@@ -351,12 +363,10 @@ ncei_query_params <- function(dataset, stations, start_date, end_date,
 ncei_perform <- function(params) {
   req <- noaa_request(noaa_data_url)
   req <- httr2::req_url_query(req, !!!params)
-  req <- httr2::req_throttle(req, rate = 3 / 10)
+  req <- httr2::req_throttle(req, capacity = 3, fill_time_s = 10)
   req <- httr2::req_retry(
     req, max_tries = 3L, backoff = ~ 5,
-    is_transient = function(resp) {
-      httr2::resp_status(resp) %in% c(429L, 500L, 502L, 503L, 504L)
-    }
+    is_transient = noaa_worth_a_wait
   )
   req <- httr2::req_error(req, is_error = function(resp) FALSE)
 
@@ -428,7 +438,8 @@ ncei_check_response <- function(resp, dataset) {
 #' @noRd
 fetch_ghcnd_file <- function(url, label) {
   req <- noaa_request(url)
-  req <- httr2::req_retry(req, max_tries = 3L, backoff = ~ 5)
+  req <- httr2::req_retry(req, max_tries = 3L, backoff = ~ 5,
+                          is_transient = noaa_worth_a_wait)
   # Report an HTTP error below, not as a lost connection.
   req <- httr2::req_error(req, is_error = function(resp) FALSE)
 

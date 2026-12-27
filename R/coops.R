@@ -526,12 +526,10 @@ coops_hint <- function(params) {
 coops_perform <- function(url, query = list()) {
   req <- noaa_request(url)
   if (length(query)) req <- httr2::req_url_query(req, !!!query)
-  req <- httr2::req_throttle(req, rate = 5 / 10)
+  req <- httr2::req_throttle(req, capacity = 5, fill_time_s = 10)
   req <- httr2::req_retry(
     req, max_tries = 3L, backoff = ~ 5,
-    is_transient = function(resp) {
-      httr2::resp_status(resp) %in% c(429L, 500L, 502L, 503L, 504L)
-    }
+    is_transient = noaa_worth_a_wait
   )
   req <- httr2::req_error(req, is_error = function(resp) FALSE)
 

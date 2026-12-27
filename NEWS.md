@@ -111,6 +111,11 @@ NOAA's own files.
 
 ## Other changes
 
+* Requests are limited to three (NCEI) or five (tides) in ten seconds, as
+  intended; the first 18 or 30 used to go at once. If NOAA asks for a wait of
+  over 20 seconds, that is an error and not a pause that could last an hour.
+  readnoaa now needs httr2 1.2.2 or later.
+
 * Requests to NCEI now time out instead of hanging. httr2 sets no transfer
   timeout, so a server that accepted the connection and then stalled froze
   the R session indefinitely. Every request now gives up if the connection

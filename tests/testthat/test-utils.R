@@ -218,3 +218,10 @@ test_that("a stalled transfer surfaces as the informative connection error", {
     "Failed to download the GHCN-Daily station list"
   )
 })
+
+test_that("a wait of an hour is reported, not slept through", {
+  busy <- function(...) httr2::response(503L, headers = list(...))
+  expect_true(noaa_worth_a_wait(busy()))
+  expect_true(noaa_worth_a_wait(busy(`Retry-After` = "5")))
+  expect_false(noaa_worth_a_wait(busy(`Retry-After` = "3600")))
+})
