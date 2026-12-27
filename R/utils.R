@@ -356,27 +356,28 @@ converted_here <- c("global-summary-of-the-day", "coop-hourly-precipitation")
 #' @noRd
 convert_units <- function(df, dataset, units) {
   if (!dataset %in% converted_here) return(df)
-  apply_to <- function(cols, f) {
+  apply_to <- function(df, cols, f) {
     for (col in intersect(cols, names(df))) {
-      if (is.numeric(df[[col]])) df[[col]] <<- f(df[[col]])
+      if (is.numeric(df[[col]])) df[[col]] <- f(df[[col]])
     }
+    df
   }
   metric <- units == "metric"
   if (dataset == "coop-hourly-precipitation") {
     # Published in hundredths of an inch.
-    apply_to(coop_value_cols(df), function(x) {
+    df <- apply_to(df, coop_value_cols(df), function(x) {
       if (metric) round(x * 0.254, 2) else x / 100
     })
   } else if (metric) {
-    apply_to(c("temp", "dewp", "max", "min"),
-             function(x) round((x - 32) * 5 / 9, 1))
-    apply_to("visib", function(x) round(x * 1.609344, 1))
-    apply_to(c("wdsp", "mxspd", "gust"),
-             function(x) round(x * 1852 / 3600, 1))
-    apply_to("prcp", function(x) round(x * 25.4, 2))
-    apply_to("sndp", function(x) round(x * 25.4, 1))
+    df <- apply_to(df, c("temp", "dewp", "max", "min"),
+                   function(x) round((x - 32) * 5 / 9, 1))
+    df <- apply_to(df, "visib", function(x) round(x * 1.609344, 1))
+    df <- apply_to(df, c("wdsp", "mxspd", "gust"),
+                   function(x) round(x * 1852 / 3600, 1))
+    df <- apply_to(df, "prcp", function(x) round(x * 25.4, 2))
+    df <- apply_to(df, "sndp", function(x) round(x * 25.4, 1))
   } else {
-    apply_to(c("slp", "stp"), function(x) round(x / 33.86389, 2))
+    df <- apply_to(df, c("slp", "stp"), function(x) round(x / 33.86389, 2))
   }
   df
 }
