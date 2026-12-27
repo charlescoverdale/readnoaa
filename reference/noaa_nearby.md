@@ -94,10 +94,10 @@ try({
   datatypes = "TMAX", active_since = 2024)
 })
 #> ℹ Searching for nearby stations
-#> ✔ Searching for nearby stations [1.9s]
+#> ✔ Searching for nearby stations [2.5s]
 #> 
 #> ℹ Searching for nearby stations
-#> ✔ Searching for nearby stations [142ms]
+#> ✔ Searching for nearby stations [181ms]
 #> 
 #>  [1] station      latitude     longitude    elevation    state       
 #>  [6] name         gsn_flag     hcn_crn_flag wmo_id       distance_km 

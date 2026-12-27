@@ -125,10 +125,10 @@ try({
              tz = "America/Los_Angeles")
 })
 #> ℹ Fetching tide predictions for station 9414290
-#> ✔ Fetching tide predictions for station 9414290 [712ms]
+#> ✔ Fetching tide predictions for station 9414290 [111ms]
 #> 
 #> ℹ Fetching tide predictions for station 9414290
-#> ✔ Fetching tide predictions for station 9414290 [78ms]
+#> ✔ Fetching tide predictions for station 9414290 [97ms]
 #> 
 #>    station            datetime prediction
 #> 1  9414290 2025-12-31 16:00:00     -0.227

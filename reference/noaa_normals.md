@@ -142,7 +142,7 @@ try({
 #> ✔ Fetching monthly climate normals [217ms]
 #> 
 #> ℹ Fetching daily climate normals
-#> ✔ Fetching daily climate normals [218ms]
+#> ✔ Fetching daily climate normals [214ms]
 #> 
 #>        station                         name  date month day dly_cldd_base40
 #> 1  USW00094728 NEW YORK CNTRL PK TWR, NY US 01-01     1   1             1.8

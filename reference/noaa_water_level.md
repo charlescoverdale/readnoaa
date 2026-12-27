@@ -136,10 +136,10 @@ try({
                    interval = "monthly", datum = "MSL")
 })
 #> ℹ Fetching water levels for station 9414290
-#> ✔ Fetching water levels for station 9414290 [57ms]
+#> ✔ Fetching water levels for station 9414290 [121ms]
 #> 
 #> ℹ Fetching water levels for station 9414290
-#> ✔ Fetching water levels for station 9414290 [49ms]
+#> ✔ Fetching water levels for station 9414290 [97ms]
 #> 
 #>     station       date highest  mhhw   mhw    msl    mtl    mlw   mllw    dtl
 #> 1   9414290 2000-01-01   1.225 0.811 0.582 -0.071 -0.055 -0.693 -1.071 -0.130
