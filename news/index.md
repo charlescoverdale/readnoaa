@@ -105,8 +105,9 @@ These faults are in version 0.2.2:
   [`noaa_tide_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.md)
   finds the station.
 - `noaa_get("local-climatological-data-v2")` has hourly weather since
-  August 2025, in metric units throughout. The help said that there was
-  none.
+  August 2025, in metric units throughout. It is mostly for stations in
+  the United States. For a station that it does not have you get no
+  rows, and a warning that says so.
 - If NOAA’s website is down, an old saved copy is used, with a warning
   that gives its date. It was an error.
 - [`noaa_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datasets.md)
