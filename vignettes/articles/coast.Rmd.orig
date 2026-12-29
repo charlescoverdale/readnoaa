@@ -162,6 +162,7 @@ hm$neighbours <- mapply(function(s, m) {
 hm$outlier <- !is.na(hm$smooth) & !is.na(hm$neighbours) &
   abs(hm$smooth - hm$neighbours) > 2
 screened <- mean(hm$outlier[!is.na(hm$smooth)])
+all_months <- hm
 hm <- hm[!is.na(hm$smooth) & !hm$outlier, ]
 
 hm$label <- sub(",.*", "", hm$name)
@@ -210,7 +211,8 @@ ggplot(hm, aes(date, label, fill = smooth)) +
          "three-month running mean. The Blob, a marine heatwave, warmed the ",
          "whole Pacific coast from 2014 to 2016. Grey marks gaps in the ",
          "record, or months where a gauge disagreed with its neighbours by ",
-         "more than 2\u00b0C.")),
+         "more than 2\u00b0C. Differences of more than 2.5\u00b0C have the ",
+         "strongest colour.")),
        caption = "Source: NOAA CO-OPS, via readnoaa::noaa_water_temperature() and noaa_tide_stations()") +
   theme_coast() +
   theme(panel.grid = element_blank(),
@@ -264,7 +266,7 @@ trends <- sapply(split(msl, msl$place),
 round(sort(trends), 1)
 ```
 
-```{r msl-chart, echo = FALSE, fig.height = 4.4, fig.alt = "Four small charts of monthly mean sea level since 1900. Juneau falls 13.5 mm a year, San Francisco rises 2.0, New York 3.2 and Galveston 6.6."}
+```{r msl-chart, echo = FALSE, fig.height = 4.4, fig.alt = sprintf("Four small charts of monthly mean sea level since 1900. Juneau falls %.1f mm a year, San Francisco rises %.1f, New York %.1f and Galveston %.1f.", -trends[["Juneau"]], trends[["San Francisco"]], trends[["New York"]], trends[["Galveston"]])}
 tr <- data.frame(place = names(trends), mm = unname(trends))
 lv <- tr$place[order(tr$mm)]
 msl$place <- factor(msl$place, levels = lv)
@@ -278,7 +280,7 @@ ggplot(msl, aes(year, msl)) +
   geom_line(colour = "#c3ccd6", linewidth = 0.25) +
   geom_smooth(aes(colour = place), method = "lm", formula = y ~ x,
               se = FALSE, linewidth = 1.2) +
-  geom_text(data = tr, aes(x = 2025, y = -0.9, label = lab, colour = place),
+  geom_text(data = tr, aes(x = 2025, y = min(msl$msl, -0.9, na.rm = TRUE), label = lab, colour = place),
             hjust = 1, vjust = 0, family = "Lato", fontface = "bold",
             size = 3.5) +
   scale_colour_manual(values = cols, guide = "none") +
@@ -286,7 +288,7 @@ ggplot(msl, aes(year, msl)) +
   scale_y_continuous(labels = function(x) minus(paste0(x, " m")),
                      breaks = seq(-1, 1, 0.5)) +
   scale_x_continuous(breaks = c(1925, 1975, 2025)) +
-  coord_cartesian(ylim = c(-0.9, 1.05)) +
+  coord_cartesian(ylim = range(c(-0.9, 1.05, msl$msl), na.rm = TRUE)) +
   labs(x = NULL, y = NULL, title = "Sea level is falling in Alaska",
        subtitle = wrap(paste0(
          "Monthly mean sea level at four tide gauges, with linear trends. ",
@@ -324,6 +326,26 @@ sandy$surge <- sandy$water_level - sandy$prediction
 
 sandy[which.max(sandy$water_level),
       c("datetime", "water_level", "prediction", "surge")]
+```
+
+```{r text-checks, include = FALSE}
+# The text says these things about the first three sections.
+faulty <- table(all_months$name[all_months$outlier])
+stopifnot(sum(sort(faulty, decreasing = TRUE)[1:2]) / sum(faulty) > 0.4,
+          all(grepl("Bulk Terminal|Shell Beach", names(sort(faulty, decreasing = TRUE)[1:2]))))
+juneau <- msl[msl$place == "Juneau" & !is.na(msl$msl), ]
+stopifnot(min(juneau$year) < 1940,
+          trends[["Juneau"]] * diff(range(juneau$year)) < -1000,
+          trends[["Galveston"]] > 3 * trends[["San Francisco"]])
+top <- sandy[which.max(sandy$water_level), ]
+night <- noaa_tides("8518750", "2012-10-29", "2012-10-30", tz = "America/New_York")
+high <- night[night$type == "H", ]
+high <- high[which.min(abs(high$datetime - top$datetime)), ]
+lows <- night$prediction[night$type == "L"]
+stopifnot(format(top$datetime, "%Y-%m-%d %H:%M", tz = "America/New_York") == "2012-10-29 21:00",
+          round(top$surge, 1) == 2.8, round(top$water_level, 2) == 4.26,
+          format(high$datetime, "%H:%M", tz = "America/New_York") == "20:48",
+          round(high$prediction - mean(lows), 1) == 1.4)
 ```
 
 ```{r sandy-chart, echo = FALSE, fig.alt = "Hourly water level at the Battery, New York, 25 October to 2 November 2012. Observed water tracks the predicted tide until Hurricane Sandy, peaking at 4.26 m at 9pm on 29 October, 2.8 m above the prediction."}
@@ -429,7 +451,7 @@ the tide", is visible in every cycle above.
 ## 5. The sea smooths the seasons
 
 Valdez sits at the head of a fjord off Prince William Sound. The tide gauge
-logs the harbour's temperature; a weather station 1.4 km away logs the air.
+logs the harbour's temperature; a weather station 1.3 km away logs the air.
 `noaa_water_temperature()` and `noaa_daily()` put them side by side.
 
 ```{r valdez-data}
@@ -443,6 +465,26 @@ air$air_temperature <- (air$tmax + air$tmin) / 2
 
 range(water_daily$water_temperature)
 range(air$air_temperature, na.rm = TRUE)
+```
+
+```{r valdez-checks, include = FALSE}
+place <- noaa_stations(text = "VALDEZ", limit = Inf)
+place <- place[place$station == "USC00509687", ]
+gauge <- noaa_tide_stations("watertemp", lat = place$latitude, lon = place$longitude, radius_km = 5)
+# The day on which a yearly wave fitted to the temperatures is highest.
+peak <- function(value, date) {
+  angle <- 2 * pi * as.integer(format(date, "%j")) / 365.25
+  wave <- coef(lm(value ~ cos(angle) + sin(angle)))
+  (atan2(wave[[3]], wave[[2]]) %% (2 * pi)) / (2 * pi) * 365.25
+}
+warmest <- as.Date("2022-12-31") + c(water = peak(water_daily$water_temperature, water_daily$date),
+                                     air = peak(air$air_temperature, air$date))
+stopifnot(round(gauge$distance_km[gauge$station == "9454240"], 1) == 1.3,
+          format(warmest, "%m") == c("08", "07"), min(water_daily$water_temperature) > 3.5,
+          round(min(air$air_temperature, na.rm = TRUE)) == -19,
+          round(max(daily_range), 1) == 10.7, round(min(daily_range)) == 5,
+          abs(diff(range(water_daily$water_temperature)) /
+                diff(range(air$air_temperature, na.rm = TRUE)) - 1 / 3) < 0.05)
 ```
 
 ```{r valdez-chart, echo = FALSE, fig.height = 4.4, fig.alt = "Daily mean air and harbour water temperature at Valdez, Alaska, 2023 to 2025. Air swings from about minus 19 to 17 degrees Celsius; the water stays between about 3.5 and 14 degrees and peaks a month later."}

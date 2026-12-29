@@ -152,6 +152,8 @@ sandy[which.max(sandy$water_level),
 ```
 
 
+
+
 <img src="figures/coast-sandy-chart-1.png" alt="Hourly water level at the Battery, New York, 25 October to 2 November 2012. Observed water tracks the predicted tide until Hurricane Sandy, peaking at 4.26 m at 9pm on 29 October, 2.8 m above the prediction." width="100%" />
 
 Sandy's timing was the worst case: the predicted high tide was at 8:48pm
@@ -185,7 +187,7 @@ the tide", is visible in every cycle above.
 ## 5. The sea smooths the seasons
 
 Valdez sits at the head of a fjord off Prince William Sound. The tide gauge
-logs the harbour's temperature; a weather station 1.4 km away logs the air.
+logs the harbour's temperature; a weather station 1.3 km away logs the air.
 `noaa_water_temperature()` and `noaa_daily()` put them side by side.
 
 
@@ -203,6 +205,8 @@ range(water_daily$water_temperature)
 range(air$air_temperature, na.rm = TRUE)
 #> [1] -19.15  17.20
 ```
+
+
 
 
 <img src="figures/coast-valdez-chart-1.png" alt="Daily mean air and harbour water temperature at Valdez, Alaska, 2023 to 2025. Air swings from about minus 19 to 17 degrees Celsius; the water stays between about 3.5 and 14 degrees and peaks a month later." width="100%" />
