@@ -103,7 +103,7 @@ differs from the version on CRAN.
 ## Examples
 
 Five questions about New York. The same code works elsewhere, though
-tides are for the United States only.
+tides are mostly for the United States.
 
 ### 1. Which weather station is nearest?
 
@@ -257,7 +257,7 @@ charts](https://charlescoverdale.github.io/readnoaa/articles/coast.html).
 
 | Function | Description |
 |----|----|
-| `noaa_get()` | Any other dataset in the same NOAA service, such as hourly weather or reports from ships |
+| `noaa_get()` | Any other dataset in the same NOAA service, such as reports from ships, or hourly weather up to August 2025 |
 | `noaa_datasets()` | The common datasets |
 | `noaa_datatypes()` | The codes of what a station measures |
 | `noaa_clear_cache()` | Delete the files that the package has saved |
@@ -267,9 +267,10 @@ charts](https://charlescoverdale.github.io/readnoaa/articles/coast.html).
 - **Missing days.** A day on which a station reported nothing has no
   row. A day with some readings has `NA` for the others. Count the rows
   before you add up a year
-- **How recent.** Stations in the United States are a few days behind.
-  Others can be months behind, or closed. `noaa_coverage()` shows the
-  last year of each
+- **How recent.** Stations in the United States are a few days to a week
+  behind. Others can be months behind, or closed. `noaa_coverage()`
+  shows the last year of each. The hourly weather in `noaa_get()` ends
+  in August 2025, when NOAA replaced those datasets
 - **Doubtful values.** NOAA checks every daily value and marks the ones
   that fail, but publishes them all. So does `noaa_daily()`:
   `include_flags = TRUE` adds the marks, and its help page shows how to
@@ -288,8 +289,8 @@ charts](https://charlescoverdale.github.io/readnoaa/articles/coast.html).
 - **When NOAA is down,** you get the saved copy and a warning with its
   date
 - **Speed.** The package sends about one request every two seconds.
-  Fifty years of daily weather take two minutes, and fifty years of
-  monthly weather take a moment
+  Fifty years of daily weather take a minute and a half, and fifty years
+  of monthly weather take a moment
 
 ## Academic references
 
@@ -320,7 +321,7 @@ charts](https://charlescoverdale.github.io/readnoaa/articles/coast.html).
 | Package | What it adds |
 |----|----|
 | [climatekit](https://github.com/charlescoverdale/climatekit) | Climate indices, such as frost days and heatwaves, from daily weather |
-| [carbondata](https://github.com/charlescoverdale/carbondata) | Prices and volumes from carbon markets |
+| [carbondata](https://github.com/charlescoverdale/carbondata) | Emissions, allowances and auction prices from carbon markets |
 | [worldmet](https://CRAN.R-project.org/package=worldmet) | Hourly weather around the world |
 | [GSODR](https://CRAN.R-project.org/package=GSODR) | The Global Summary of the Day up to August 2025, with measures of humidity |
 | [rtide](https://CRAN.R-project.org/package=rtide) | Tide predictions without the internet |
@@ -333,6 +334,12 @@ domain](https://tidesandcurrents.noaa.gov/disclaimers.html) unless
 marked otherwise. For the weather, NOAA asks you to [cite the
 dataset](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncdc:C00861),
 with the date on which you downloaded it.
+
+Records from outside the United States come with a condition. [NOAA’s
+documentation](https://www.ncei.noaa.gov/data/daily-summaries/doc/GHCND_documentation.pdf)
+says that they are for research, education and other non-commercial use,
+and that neither they nor anything derived from them may be provided to
+other users.
 
 Please report problems at [GitHub
 Issues](https://github.com/charlescoverdale/readnoaa/issues).

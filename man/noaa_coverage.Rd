@@ -34,7 +34,7 @@ A data frame with one row for each station and variable:
 \describe{
 \item{station}{Station ID.}
 \item{element}{Code of the variable, such as \code{"TMAX"}.}
-\item{first_year, last_year}{First and last year with data.}
+\item{first_year, last_year}{First and last year with data that passed the checks.}
 \item{years}{Number of years from the first to the last.}
 }
 }
@@ -45,7 +45,8 @@ want.
 }
 \details{
 The years come from NOAA's inventory, a file of 36 MB that is downloaded once and
-saved. A year is listed if it has any data at all, so there can be gaps.
+saved. They are the first and last with a value that passed NOAA's checks, so there
+can be gaps between them.
 }
 \examples{
 \donttest{

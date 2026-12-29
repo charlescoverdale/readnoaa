@@ -23,7 +23,8 @@ noaa_daily(
 }
 \arguments{
 \item{station}{One or more station IDs, such as \code{"USW00094728"} for Central Park
-in New York. Find them with \code{\link[=noaa_stations]{noaa_stations()}} or \code{\link[=noaa_nearby]{noaa_nearby()}}.}
+in New York. NOAA allows 100 at a time. Find them with \code{\link[=noaa_stations]{noaa_stations()}} or
+\code{\link[=noaa_nearby]{noaa_nearby()}}.}
 
 \item{start_date, end_date}{First and last day, as \code{"2024-01-31"} or a \code{Date}. A
 month, such as \code{"2024-01"}, means its first day in \code{start_date} and its last
@@ -99,8 +100,19 @@ lists the flags. Monthly and annual summaries leave these values out.
 \section{What a day is}{
 
 A day is 24 hours in local time, up to midnight or to the hour at which the
-station is read. Values from the Global Summary of the Day (source flag \code{S}) are
-generally for a day that ends at midnight UTC.
+station is read. Outside the United States many values come from the Global
+Summary of the Day (source flag \code{S}, or \code{2} for its successor), which is made from
+hourly reports, generally for a day that ends at midnight UTC. NOAA says that
+values with the flag \code{S} may differ a lot from the true daily value, above all for
+rain.
+}
+
+\section{Records from other countries}{
+
+For places outside the United States,
+\href{https://www.ncei.noaa.gov/data/daily-summaries/doc/GHCND_documentation.pdf}{NOAA's documentation}
+says that the data are for research, education and other non-commercial use, and
+that neither they nor anything derived from them may be provided to other users.
 }
 
 \examples{

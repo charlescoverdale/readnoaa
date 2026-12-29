@@ -109,10 +109,14 @@ has_rows <- function(text) {
 read_saved <- function(path) {
   if (!file.exists(path)) return(NULL)
   tryCatch({
-    if (endsWith(path, ".rds")) return(readRDS(path))
+    if (endsWith(path, ".rds")) {
+      x <- readRDS(path)
+      return(if (is.data.frame(x)) x)
+    }
     text <- rawToChar(readBin(path, "raw", file.size(path)))
     Encoding(text) <- "UTF-8"
-    if (nzchar(text)) text
+    # save_copy() ends every copy with a new line, so one without it was cut short.
+    if (nzchar(trimws(text)) && endsWith(text, "\n")) text
   }, error = function(e) NULL)
 }
 
@@ -122,7 +126,11 @@ save_copy <- function(x, path) {
   part <- paste0(path, ".part")
   on.exit(unlink(part))
   ok <- tryCatch({
-    if (endsWith(path, ".rds")) saveRDS(x, part) else writeBin(charToRaw(x), part)
+    if (endsWith(path, ".rds")) {
+      saveRDS(x, part)
+    } else {
+      writeBin(charToRaw(if (endsWith(x, "\n")) x else paste0(x, "\n")), part)
+    }
     file.rename(part, path)
   }, error = function(e) FALSE, warning = function(w) FALSE)
   if (!ok) {

@@ -7,7 +7,7 @@
 #' There are three lists:
 #' - `"waterlevels"`: stations with a gauge, for [noaa_water_level()].
 #' - `"tidepredictions"`: places with a tide table, for [noaa_tides()]. There are
-#'   many more of these. A `"harmonic"` station has predictions of its own. A
+#'   many more of these, some of them in the Caribbean, Mexico and the Pacific. A `"harmonic"` station has predictions of its own. A
 #'   `"subordinate"` one has high and low tides only, worked out from those of its
 #'   `reference_station`.
 #' - `"watertemp"`: stations with a thermometer in the water, for
@@ -17,6 +17,8 @@
 #' @inheritParams noaa_nearby
 #' @param type `"waterlevels"`, `"tidepredictions"` or `"watertemp"`.
 #' @param state One or more codes of a state or territory, such as `c("CA", "OR")`.
+#'   The list has no code for some, such as the gauge on Guam: find those by name or
+#'   place.
 #' @param lat,lon A point, in degrees, to find the stations within `radius_km` of it,
 #'   nearest first.
 #' @param limit The most stations to return.
@@ -83,7 +85,8 @@ noaa_tide_stations <- function(type = "waterlevels", text = NULL, state = NULL, 
 #' or future. This is what a tide table shows. Wind and air pressure also move the
 #' water: [noaa_water_level()] gives the level that was measured.
 #'
-#' A long period is split into several requests, about one every two seconds.
+#' A long period is split into several requests, about one every two seconds: one for
+#' each two years of high and low tides, and one for each year of the rest.
 #'
 #' @param station One station ID, such as `"9414290"` for San Francisco. Find it with
 #'   [noaa_tide_stations()].
@@ -128,9 +131,11 @@ noaa_tide_stations <- function(type = "waterlevels", text = NULL, state = NULL, 
 noaa_tides <- function(station, start_date, end_date, interval = "hilo", datum = "MLLW",
                        units = "metric", tz = "UTC", cache = TRUE, refresh = FALSE) {
   interval <- check_choice(interval, c("hilo", "h", "6"), "interval")
+  # NOAA allows ten years of high and low tides at a time, but needs about a second
+  # for each, and its server gives up after ten (HTTP 504).
   coops_table(
     station, start_date, end_date, list(product = "predictions", datum = datum),
-    interval = if (interval != "6") interval, max_days = if (interval == "hilo") 3650 else 365,
+    interval = if (interval != "6") interval, max_days = if (interval == "hilo") 730 else 365,
     column = "prediction", what = "tide predictions", units, tz, cache, refresh
   )
 }
@@ -169,9 +174,10 @@ noaa_tides <- function(station, start_date, end_date, interval = "hilo", datum =
 #'     fast, or went beyond the expected highest or lowest level.}
 #'   \item{quality}{`"p"` or `"v"`, for six-minute data.}
 #' }
-#' With `interval = "monthly"` there is one row for each month, with `date` (its
-#' first day), the highest and lowest level, and averages such as `msl` (mean sea
-#' level), `mhhw` and `mllw` (mean higher high and lower low water).
+#' With `interval = "monthly"` there is one row for each month that NOAA has, with
+#' `date` (its first day), the highest and lowest level, and averages such as `msl`
+#' (mean sea level), `mhhw` and `mllw` (mean higher high and lower low water).
+#' `inferred` is `TRUE` if NOAA inferred the values.
 #' @inherit noaa_tides source
 #' @family tides
 #' @export
@@ -180,7 +186,7 @@ noaa_tides <- function(station, start_date, end_date, interval = "hilo", datum =
 #' op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 #' try(noaa_water_level("9414290", "2025-01-01", "2025-01-02"))
 #' try(
-#'   noaa_water_level("9414290", "2024-01", "2024-12", interval = "monthly", datum = "MSL")
+#'   noaa_water_level("9414290", "2025-01", "2025-12", interval = "monthly", datum = "MSL")
 #' )
 #' options(op)
 #' }
@@ -243,7 +249,7 @@ noaa_water_temperature <- function(station, start_date, end_date, interval = "h"
 
 # Requests ----------------------------------------------------------------------
 
-# The three functions above in one. NOAA refuses more than `max_days` at a time.
+# The three functions above in one. A request is for `max_days` at most.
 # `column` is the one that must be in the reply.
 coops_table <- function(station, start_date, end_date, params, interval, max_days, column,
                         what, units, tz, cache, refresh) {
@@ -374,7 +380,7 @@ read_coops <- function(text, station) {
 
   if (is.null(x$date_time)) {
     time <- data.frame(date = as.Date(sprintf("%04.0f-%02.0f-01", x$year, x$month), format = "%Y-%m-%d"))
-    if (!is.null(x$inferred)) x$inferred <- x$inferred == 1
+    if (!is.null(x$inferred)) x$inferred <- x$inferred != 0  # 1, and 11 in a few months
   } else {
     time <- data.frame(datetime = as.POSIXct(x$date_time, format = "%Y-%m-%d %H:%M", tz = "UTC"))
   }

@@ -23,7 +23,8 @@ noaa_normals(
 }
 \arguments{
 \item{station}{One or more station IDs, such as \code{"USW00094728"} for Central Park
-in New York. Find them with \code{\link[=noaa_stations]{noaa_stations()}} or \code{\link[=noaa_nearby]{noaa_nearby()}}.}
+in New York. NOAA allows 100 at a time. Find them with \code{\link[=noaa_stations]{noaa_stations()}} or
+\code{\link[=noaa_nearby]{noaa_nearby()}}.}
 
 \item{period}{\code{"monthly"} (12 rows), \code{"daily"} (366), \code{"hourly"} (8,760) or
 \code{"annual"} (one row, with figures for the year and the seasons).}
@@ -58,10 +59,10 @@ What is usual at a station for each hour, day or month: NOAA's averages for the
 thirty years from 1991 to 2020. Most of the stations are in the United States.
 }
 \details{
-\strong{Normals are in degrees Fahrenheit and inches}, as NOAA publishes them. There
-is no metric option, because NOAA's service converts some columns and not
-others, and turns temperature ranges negative. Celsius is \code{(x - 32) * 5 / 9},
-and millimetres are \code{x * 25.4}.
+\strong{Normals are in degrees Fahrenheit and inches}, as NOAA publishes them, with
+wind in miles per hour and pressure in hectopascals. There is no metric option,
+because NOAA's service gets some columns wrong: it turns temperature ranges
+negative. Celsius is \code{(x - 32) * 5 / 9}, and millimetres are \code{x * 25.4}.
 
 A normal has no year, so \code{date} is text, such as \code{"01-31"}. Use the columns
 \code{month}, \code{day} and \code{hour} to match normals to observations. A normal that NOAA

@@ -106,6 +106,11 @@ test_that("data types come from the inventory, or from a sample", {
   expect_warning(none <- noaa_datatypes("daily-summaries", "ASN00066062", start_date = "2024-01-01"), "Nothing found")
   expect_identical(none, character())
   expect_identical(noaa_datatypes("global-summary-of-the-month", NY), c("PRCP", "TAVG"))
+  # NOAA stopped updating three datasets in August 2025: the sample is from before.
+  log <- local_reply(c('"STATION","DATE","TMP"', '"72505394728","2025-08-20T00:51:00","+0200,5"'))
+  expect_identical(noaa_datatypes("global-hourly", "72505394728"), "TMP")
+  expect_match(log$urls, "startDate=2025-07-21&endDate=2025-08-20")
+  local_noaa()
   # In the spelling that the service accepts
   expect_identical(noaa_datatypes("normals-monthly-1991-2020", NY), c("MLY-TMAX-NORMAL", "MLY-TMIN-NORMAL"))
 })

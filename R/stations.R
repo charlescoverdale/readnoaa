@@ -107,7 +107,8 @@ noaa_nearby <- function(lat, lon, radius_km = 50, datatypes = NULL, active_since
 #' want.
 #'
 #' The years come from NOAA's inventory, a file of 36 MB that is downloaded once and
-#' saved. A year is listed if it has any data at all, so there can be gaps.
+#' saved. They are the first and last with a value that passed NOAA's checks, so there
+#' can be gaps between them.
 #'
 #' @inheritParams noaa_stations
 #' @param station One or more station IDs, such as `"USW00094728"`. Only the IDs of
@@ -118,7 +119,7 @@ noaa_nearby <- function(lat, lon, radius_km = 50, datatypes = NULL, active_since
 #' \describe{
 #'   \item{station}{Station ID.}
 #'   \item{element}{Code of the variable, such as `"TMAX"`.}
-#'   \item{first_year, last_year}{First and last year with data.}
+#'   \item{first_year, last_year}{First and last year with data that passed the checks.}
 #'   \item{years}{Number of years from the first to the last.}
 #' }
 #' @source NOAA National Centers for Environmental Information,

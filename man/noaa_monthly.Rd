@@ -24,7 +24,8 @@ noaa_monthly(
 }
 \arguments{
 \item{station}{One or more station IDs, such as \code{"USW00094728"} for Central Park
-in New York. Find them with \code{\link[=noaa_stations]{noaa_stations()}} or \code{\link[=noaa_nearby]{noaa_nearby()}}.}
+in New York. NOAA allows 100 at a time. Find them with \code{\link[=noaa_stations]{noaa_stations()}} or
+\code{\link[=noaa_nearby]{noaa_nearby()}}.}
 
 \item{start_date, end_date}{First and last day, as \code{"2024-01-31"} or a \code{Date}. A
 month, such as \code{"2024-01"}, means its first day in \code{start_date} and its last
@@ -62,9 +63,18 @@ from NOAA's Global Summary of the Month.
 \details{
 NOAA works these out from \code{\link[=noaa_daily]{noaa_daily()}}. It leaves out values that failed a
 quality check, and gives no average temperature for a month with more than five
-days missing, or more than three in a row. With \code{include_flags = TRUE}, the
-columns ending in \verb{_attributes} show how many days were missing.
+days missing, or more than three in a row. A total, such as rain, can leave out up
+to five days. With \code{include_flags = TRUE}, the columns ending in \verb{_attributes} show
+how many days were missing.
 }
+\section{Records from other countries}{
+
+For places outside the United States,
+\href{https://www.ncei.noaa.gov/data/daily-summaries/doc/GHCND_documentation.pdf}{NOAA's documentation}
+says that the data are for research, education and other non-commercial use, and
+that neither they nor anything derived from them may be provided to other users.
+}
+
 \examples{
 \donttest{
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))

@@ -67,6 +67,11 @@ observations from ships. \code{\link[=noaa_datasets]{noaa_datasets()}} lists the
 needs.
 }
 \details{
+\strong{Three of them have ended.} NOAA stopped adding to \code{global-hourly},
+\code{global-summary-of-the-day} and \code{local-climatological-data} on 29 August 2025. For
+hourly weather since then, use the
+\href{https://CRAN.R-project.org/package=worldmet}{worldmet} package.
+
 Station IDs differ between datasets. The daily, monthly and annual summaries and
 the normals use IDs such as \code{"USW00094728"}. The hourly ones and
 \code{global-summary-of-the-day} use IDs such as \code{"72505394728"}.
@@ -91,7 +96,17 @@ pressure of exactly 999.9 looks like the missing code and is \code{NA}, unless
 \code{include_flags = TRUE} shows that it was measured.
 \item \strong{\code{coop-hourly-precipitation}} is in millimetres, or inches in standard units.
 \item \strong{Normals} are always in degrees Fahrenheit and inches. See \code{\link[=noaa_normals]{noaa_normals()}}.
+Avoid the older \code{normals-hourly} (1981 to 2010): NOAA's service sends its
+pressure as 1.0 and its percentages ten times too high.
 }
+}
+
+\section{Records from other countries}{
+
+For places outside the United States,
+\href{https://www.ncei.noaa.gov/data/daily-summaries/doc/GHCND_documentation.pdf}{NOAA's documentation}
+says that the data are for research, education and other non-commercial use, and
+that neither they nor anything derived from them may be provided to other users.
 }
 
 \examples{

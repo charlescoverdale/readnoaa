@@ -56,7 +56,7 @@ test_that("if the website is down, an old copy is used with a warning", {
 
 test_that("without a copy, one message says what, where and why", {
   local_noaa(down)
-  expect_error(week(), "daily-summaries, 2024-01-01 to 2024-01-07.*ncei.noaa.gov.*Could not resolve host.*internet connection")
+  expect_error(week(), "daily-summaries \\(2024-01-01 to 2024-01-07\\).*ncei.noaa.gov.*Could not resolve host.*internet connection")
   expect_error(noaa_stations(), "list of weather stations")
   expect_error(noaa_coverage(NY), "inventory of weather stations")
   expect_error(noaa_tides(SF, "2024-01-01", "2024-01-02"), "tide predictions")
@@ -91,6 +91,14 @@ test_that("a damaged copy is replaced, and a folder that cannot be used is repor
   writeLines("not a table", file.path(getOption("readnoaa.cache_dir"), "ghcnd_stations.rds"))
   expect_identical(nrow(noaa_stations()), 5L)
   expect_length(log$urls, 1L)
+  # Cut short in the middle of a line, or blank
+  x <- week()
+  copy <- list.files(getOption("readnoaa.cache_dir"), "^daily", full.names = TRUE)
+  for (text in c(substr(fixture("daily.csv"), 1, 200), "\n")) {
+    writeBin(charToRaw(text), copy)
+    expect_identical(week(), x)
+  }
+  expect_length(log$urls, 4L)
   file <- withr::local_tempfile(lines = "a file, not a folder")
   withr::local_options(readnoaa.cache_dir = file)
   expect_warning(x <- week(), "Could not save a copy")
@@ -110,8 +118,8 @@ test_that("noaa_clear_cache() deletes only what readnoaa saved", {
   mine <- file.path(dir, c("thesis.csv", "coops_notes.csv", "stations.rds"))
   file.create(mine)
   withr::local_options(readnoaa.quiet = FALSE)
-  expect_message(n <- noaa_clear_cache(), "Deleted 8 saved files")
-  expect_identical(n, 8L)
+  expect_message(n <- noaa_clear_cache(), "Deleted 9 saved files")
+  expect_identical(n, 9L)
   expect_setequal(list.files(dir), basename(mine))
 })
 

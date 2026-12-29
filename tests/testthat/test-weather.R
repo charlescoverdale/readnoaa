@@ -83,8 +83,30 @@ test_that("normals are asked for as published, and have a month", {
   x <- noaa_normals(NY)
   expect_identical(x$month, 1:12)
   expect_identical(x$mly_tmax_normal[1:2], c(39.5, 42.2))
-  expect_match(log$urls, "units=standard")
+  # NOAA sends pressure in atmospheres if asked for units.
+  expect_no_match(log$urls, "units=")
   expect_warning(noaa_normals(NY, "monthly", start_date = "2020-01-01"), "ignored")
+})
+
+test_that("normals that the service leaves out are asked for by name", {
+  # Central Park: January and February, with a gap to test the match by month.
+  log <- local_noaa(function(req) {
+    respond(if (grepl("TAVG", req$url)) {
+      c('"STATION","DATE","MLY-TAVG-NORMAL"', '"USW00094728","02","    35.9"')
+    } else {
+      c('"STATION","DATE","MLY-TMAX-NORMAL"', '"USW00094728","01","    39.5"', '"USW00094728","02","    42.2"')
+    })
+  })
+  x <- noaa_normals(NY)
+  expect_identical(x$mly_tmax_normal, c(39.5, 42.2))
+  expect_identical(x$mly_tavg_normal, c(NA, 35.9))
+  expect_length(log$urls, 2L)
+  expect_match(log$urls[2], "MLY-TAVG-NORMAL")
+  expect_identical(noaa_datatypes("normals-monthly-1991-2020", NY), c("MLY-TAVG-NORMAL", "MLY-TMAX-NORMAL"))
+  # Asked for by name, one request is enough.
+  before <- length(log$urls)
+  expect_identical(noaa_normals(NY, datatypes = "MLY-TMAX-NORMAL")$mly_tmax_normal, c(39.5, 42.2))
+  expect_length(log$urls, before + 1L)
 })
 
 test_that("missing codes in the normals are NA, and 'rounds to zero' is 0", {

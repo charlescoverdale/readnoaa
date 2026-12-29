@@ -24,7 +24,8 @@ noaa_annual(
 }
 \arguments{
 \item{station}{One or more station IDs, such as \code{"USW00094728"} for Central Park
-in New York. Find them with \code{\link[=noaa_stations]{noaa_stations()}} or \code{\link[=noaa_nearby]{noaa_nearby()}}.}
+in New York. NOAA allows 100 at a time. Find them with \code{\link[=noaa_stations]{noaa_stations()}} or
+\code{\link[=noaa_nearby]{noaa_nearby()}}.}
 
 \item{start_date, end_date}{First and last day, as \code{"2024-01-31"} or a \code{Date}. A
 month, such as \code{"2024-01"}, means its first day in \code{start_date} and its last
@@ -67,6 +68,14 @@ The figures are not adjusted for changes at the station, such as a new
 thermometer, a move, or a city that grew around it. A trend can come from any of
 these.
 }
+\section{Records from other countries}{
+
+For places outside the United States,
+\href{https://www.ncei.noaa.gov/data/daily-summaries/doc/GHCND_documentation.pdf}{NOAA's documentation}
+says that the data are for research, education and other non-commercial use, and
+that neither they nor anything derived from them may be provided to other users.
+}
+
 \examples{
 \donttest{
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))

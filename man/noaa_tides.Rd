@@ -64,7 +64,8 @@ or future. This is what a tide table shows. Wind and air pressure also move the
 water: \code{\link[=noaa_water_level]{noaa_water_level()}} gives the level that was measured.
 }
 \details{
-A long period is split into several requests, about one every two seconds.
+A long period is split into several requests, about one every two seconds: one for
+each two years of high and low tides, and one for each year of the rest.
 }
 \examples{
 \donttest{

@@ -17,7 +17,7 @@ about <- function(type, to) format(round(nrow(noaa_tide_stations(type)), to), bi
 
 NOAA's Center for Operational Oceanographic Products and Services (CO-OPS)
 runs about `r about("waterlevels", -1)` tide gauges and publishes tide predictions for about `r about("tidepredictions", -2)`
-places on the coasts of the United States, the Great Lakes and the Pacific
+places, most of them on the coasts of the United States, some in the Pacific
 territories. readnoaa covers it with four functions:
 
 * `noaa_tide_stations()` finds stations.
@@ -256,7 +256,10 @@ Fahrenheit):
 
 ```{r water-temp}
 wt <- noaa_water_temperature("8670870", "2020-01-01", "2025-12-31")
-mean(is.na(wt$water_temperature))
+
+# The share of hours without a reading
+hours <- 24 * (as.numeric(as.Date("2025-12-31") - as.Date("2020-01-01")) + 1)
+1 - sum(!is.na(wt$water_temperature)) / hours
 
 wt$date <- as.Date(wt$datetime)
 daily <- aggregate(water_temperature ~ date, data = wt, FUN = mean)
@@ -267,7 +270,7 @@ daily[c(which.min(daily$water_temperature),
 ```{r water-temp-check, include = FALSE}
 ex <- daily[c(which.min(daily$water_temperature), which.max(daily$water_temperature)), ]
 swing <- tapply(daily$water_temperature, format(daily$date, "%Y"), function(x) diff(range(x)))
-stopifnot(format(ex$date, "%Y") == "2025", mean(is.na(wt$water_temperature)) < 0.015)
+stopifnot(format(ex$date, "%Y") == "2025", 1 - sum(!is.na(wt$water_temperature)) / hours < 0.02)
 swing <- swing[["2025"]]
 ```
 
@@ -307,10 +310,11 @@ ggplot(daily, aes(doy, water_temperature, group = yr)) +
 
 Sensors fail and are pulled for maintenance, so gaps are common at some
 stations, sometimes for months; Fort Pulaski's record is unusually complete,
-with about 1% of hours missing. Missing readings come back as `NA` rather
-than being dropped, and the `x`, `n` and `r` columns carry NOAA's quality
-flags (maximum, minimum and rate-of-change checks). The sensors sit in
-shallow water by the gauge, so they track the estuary, not the open sea.
+with under 2% of hours missing. A missing reading is `NA`, or has no row, as in
+the second half of December 2022, so count the hours and not only the `NA`s.
+The `x`, `n` and `r` columns carry NOAA's quality flags (maximum, minimum and
+rate-of-change checks). The sensors sit in shallow water by the gauge, so they
+track the estuary, not the open sea.
 
 For more from the coastal gauges, see the showcase article
 [The US coast in five charts](https://charlescoverdale.github.io/readnoaa/articles/coast.html).

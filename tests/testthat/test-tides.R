@@ -30,7 +30,7 @@ test_that("each interval and unit is asked for in NOAA's words", {
   expect_identical(attr(x, "datum"), "MSL")
   expect_match(log$urls[4], "begin_date=20200101&end_date=20200331")
   x <- noaa_water_temperature("9454240", "2025-11-12", "2025-11-12")
-  expect_identical(x$water_temperature, c(5.4, 5.3, NA, 5.1))
+  expect_identical(x$water_temperature, c(9.4, 9.6, NA, 9.4))
   expect_identical(x$x, c(0, 0, 1, 0))
   expect_no_match(log$urls[5], "datum")
 })
@@ -41,10 +41,21 @@ test_that("long periods are split at NOAA's limits, without gaps or repeats", {
   expect_match(log$urls[1], "begin_date=20250101&end_date=20250131")
   expect_match(log$urls[2], "begin_date=20250201&end_date=20250303")
   expect_match(log$urls[3], "begin_date=20250304&end_date=20250315")
+  # NOAA's server gives up on more than about nine years of high and low tides.
+  noaa_tides(SF, "2020-01-01", "2022-12-31")
+  expect_match(log$urls[4], "begin_date=20200101&end_date=20211230")
+  expect_match(log$urls[5], "begin_date=20211231&end_date=20221231")
   # 2024 had 366 days.
   x <- noaa_water_level(SF, "2024-01-01", "2024-12-31")
-  expect_match(log$urls[5], "begin_date=20241231&end_date=20241231")
+  expect_match(log$urls[7], "begin_date=20241231&end_date=20241231")
   expect_false(anyDuplicated(x$datetime) > 0)
+})
+
+test_that("any mark but 0 means that a monthly level was inferred", {
+  # San Francisco, October and November 1962, above the station's zero
+  local_reply(c("Year, Month, MSL, Inferred ", "1962,10,2.798,0", "1962,11,2.697,11", "1962,12,2.7,1"))
+  x <- noaa_water_level(SF, "1962-10", "1962-12", "monthly", datum = "STND")
+  expect_identical(x$inferred, c(FALSE, TRUE, TRUE))
 })
 
 test_that("no data is an error, and a gap is a warning", {

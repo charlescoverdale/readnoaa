@@ -244,8 +244,8 @@ two Gulf gauges, Bulk Terminal and Shell Beach, whose sensors went astray.
 
 ## 2. Sea level is falling in Alaska
 
-Monthly mean sea level goes back to 1900 at the oldest gauges. Four of them
-tell four different stories, because a tide gauge is bolted to land, and
+Monthly mean sea level goes back to the 1850s at the oldest gauges. The four
+here, from 1900 on, tell four different stories, because a tide gauge is bolted to land, and
 land moves too.
 
 ```{r msl-data}
@@ -383,10 +383,11 @@ ggplot(s, aes(datetime)) +
   theme_coast()
 ```
 
-Sandy's timing was the worst case: the predicted high tide was at 8:48pm
-and the surge peaked twelve minutes later. Six hours either way, at low
-tide, the same surge would have topped out about 1.4 metres lower. For any
-gauge and any storm, the same three lines measure the surge.
+Sandy's timing was the worst case: the predicted high tide was at 8:48pm,
+and the water was highest at 9:24pm, by the gauge's six-minute readings. Six
+hours either way, at low tide, the same surge would have topped out about 1.4
+metres lower. For any gauge and any storm, the same three lines measure the
+surge.
 
 ## 4. The moon's pull on Cook Inlet
 
@@ -406,7 +407,7 @@ range(daily_range)
 a <- anc
 a$t <- as.POSIXct(format(a$datetime, tz = "America/Anchorage"), tz = "UTC")
 
-# New and full moons from the mean synodic month, good to a few hours.
+# New and full moons from the mean synodic month, good to about half a day.
 new_moon <- as.POSIXct("2000-01-06 18:14", tz = "UTC")
 syn <- 29.530588853
 k <- ceiling(as.numeric(difftime(min(a$datetime), new_moon, units = "days")) / syn) + (-1:3)
@@ -437,14 +438,14 @@ ggplot(a, aes(t, prediction)) +
        subtitle = wrap(sprintf(paste0(
          "Predicted hourly tide at Anchorage, Alaska, March and April 2026, ",
          "metres above mean lower low water. The daily range peaks at %.1f m ",
-         "a day or two after each new and full moon, when sun and moon pull ",
+         "one to three days after each new and full moon, when sun and moon pull ",
          "together, and falls to %.1f m between them."),
          max(daily_range), min(daily_range))),
        caption = "Source: NOAA CO-OPS station 9455920, via readnoaa::noaa_tides(). Moon phases from the mean synodic month.") +
   theme_coast()
 ```
 
-The spring tides arrive a day or two after the new and full moons, not on
+The spring tides arrive one to three days after the new and full moons, not on
 them: the ocean takes time to respond to the pull. That lag, the "age of
 the tide", is visible in every cycle above.
 
@@ -487,7 +488,7 @@ stopifnot(round(gauge$distance_km[gauge$station == "9454240"], 1) == 1.3,
                 diff(range(air$air_temperature, na.rm = TRUE)) - 1 / 3) < 0.05)
 ```
 
-```{r valdez-chart, echo = FALSE, fig.height = 4.4, fig.alt = "Daily mean air and harbour water temperature at Valdez, Alaska, 2023 to 2025. Air swings from about minus 19 to 17 degrees Celsius; the water stays between about 3.5 and 14 degrees and peaks a month later."}
+```{r valdez-chart, echo = FALSE, fig.height = 4.4, fig.alt = "Daily mean air and harbour water temperature at Valdez, Alaska, 2023 to 2025. Air swings from about minus 19 to 17 degrees Celsius; the water stays between about 3.5 and 14 degrees and on average peaks a month later."}
 d <- rbind(
   data.frame(date = water_daily$date, temp = water_daily$water_temperature,
              what = "Harbour water"),
@@ -512,7 +513,7 @@ ggplot(d, aes(date, temp, colour = what)) +
   labs(x = NULL, y = NULL, title = "The sea smooths the seasons",
        subtitle = wrap(paste0(
          "Daily mean temperature at Valdez, Alaska, 2023 to 2025. The ",
-         "harbour's seasonal swing is a third of the air's, and it peaks a ",
+         "harbour's seasonal swing is a third of the air's, and on average it peaks a ",
          "month later, in late August rather than late July. Its daily mean ",
          "never fell below 3.5°C.")),
        caption = "Source: NOAA CO-OPS station 9454240 (water) and GHCN-Daily station USC00509687 (air), via readnoaa::noaa_water_temperature() and noaa_daily()") +

@@ -33,12 +33,18 @@ test_that("normals", {
   x <- noaa_normals(NY, datatypes = c("MLY-TAVG-NORMAL", "MLY-PRCP-NORMAL"))
   expect_identical(x$month, 1:12)
   expect_identical(c(x$mly_tavg_normal[1], x$mly_prcp_normal[1]), c(33.7, 3.64))
+  # The service leaves some out unless they are named.
+  expect_identical(noaa_normals(NY)$mly_tavg_normal, x$mly_tavg_normal)
+  expect_identical(noaa_normals(NY, "annual")$ann_tmax_avgnds_grth032, 352.1)
   # Leap days have no median snowfall: the code -9999 must not be left in.
   x <- noaa_normals("USW00094789", "daily")
   expect_identical(nrow(x), 366L)
   expect_gt(min(vapply(x[vapply(x, is.numeric, NA)], min, 0, na.rm = TRUE)), -500)
   expect_identical(nrow(noaa_normals(NY, "annual")), 1L)
-  expect_identical(nrow(noaa_normals("USW00094789", "hourly", start_date = "2020-01-01", end_date = "2020-01-01")), 24L)
+  # Kennedy airport at midnight on 1 January: 34.4 F and 1018.2 hectopascals
+  x <- noaa_normals("USW00094789", "hourly", start_date = "2020-01-01", end_date = "2020-01-01")
+  expect_identical(nrow(x), 24L)
+  expect_identical(c(x$hly_temp_normal[1], x$hly_pres_normal[1]), c(34.4, 1018.2))
 })
 
 test_that("the summary of the day agrees with the daily weather", {
@@ -78,6 +84,7 @@ test_that("tides", {
   x <- noaa_tides(SF, "2025-01-01", "2025-01-02")
   expect_equal(x$prediction[1:2], c(-0.35, 1.457), tolerance = 0.01)
   expect_identical(nrow(noaa_tides(SF, days_ago(-365), days_ago(-365), "h")), 24L)
+  expect_gt(nrow(noaa_tides(SF, "2010-01-01", "2021-12-31")), 16000)
   x <- noaa_water_level(SF, "2025-01-01", "2025-01-01")
   expect_identical(x$water_level[1], 0.035)
   expect_identical(noaa_water_level(SF, "2020-01", "2020-01", "monthly", "MSL")$msl, 0.017)

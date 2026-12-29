@@ -21,9 +21,9 @@ warning.
 These faults are in version 0.2.2:
 
 * `list_datatypes()` gave the codes of daily data for the monthly and annual
-  summaries, so `TAVG` and `HTDD` were missing. For the normals and
-  `local-climatological-data` it gave codes in a spelling that NOAA refuses, such
-  as `"MLY_TMAX_NORMAL"` for `"MLY-TMAX-NORMAL"`.
+  summaries, so `HTDD` was missing, and at most stations `TAVG`. For the normals and
+  `local-climatological-data` it gave codes in a spelling for which NOAA sends an
+  empty column, such as `"MLY_TMAX_NORMAL"` for `"MLY-TMAX-NORMAL"`.
 * `clear_cache()` deleted everything in its folder. If
   `options(readnoaa.cache_dir = )` pointed at a folder with your own work in it, it
   deleted that too. The usual folder was never affected.
@@ -34,6 +34,11 @@ These faults are in version 0.2.2:
   first, so `noaa_daily()` for Central Park from `"2024-01"` to `"2024-12"` stopped
   on 1 December: 336 days and 1,062.9 mm of rain, which are now 366 days and
   1,178.0 mm.
+* `noaa_normals()` includes the average temperature of each month
+  (`mly_tavg_normal`) and the number of hot and cold days if you ask for everything.
+  NOAA's service leaves them out unless they are named.
+* Pressure in the hourly normals was 1.0 in every hour. It is now in hectopascals,
+  such as 1018.2.
 * `noaa_normals()` gives `NA` for a normal that NOAA could not work out. It gave
   -9999, so the average of the daily median snowfall at JFK airport was -7,868
   inches, and is now 0.8. The 1981 to 2010 normals in `noaa_get()` have more such
@@ -73,6 +78,8 @@ These faults are in version 0.2.2:
   `noaa_tide_stations()` finds the station.
 * If NOAA's website is down, an old saved copy is used, with a warning that gives
   its date. It was an error.
+* `noaa_datasets()` says which three datasets NOAA stopped updating in August 2025,
+  the hourly weather among them.
 * A web page, or a file that NOAA has changed, is never taken for data. The message
   says what could not be fetched, from where, and what to do.
 * A wrong input stops at once, with a message that names the argument.
@@ -91,6 +98,7 @@ These faults are in version 0.2.2:
 * Requests are spaced out, at about one every two seconds. The first 18 used to go
   at once.
 * `noaa_clear_cache()` deletes only files that the package saved.
+* A saved copy that was cut short is downloaded again.
 * The package needs httr2 1.2.2 or later, and rlang.
 
 # readnoaa 0.2.2

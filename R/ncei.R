@@ -4,9 +4,14 @@
 ncei_text <- function(dataset, station = NULL, period = list(), datatypes = NULL,
                       units = "metric", bbox = NULL, include_flags = FALSE,
                       include_location = FALSE, cache = TRUE, refresh = FALSE) {
-  # Without units, the service sends a dataset as published.
-  if (dataset %in% CONVERTED_HERE) units <- NULL
-  if (startsWith(dataset, "normals-")) units <- "standard"
+  # Without units, the service sends a dataset as published. The normals are
+  # published in Fahrenheit and inches, and asking for those spoils the pressure: it
+  # comes in atmospheres, as 1.0. The older normals are published in tenths.
+  if (dataset %in% CONVERTED_HERE || grepl("^normals-.*-1991-2020$", dataset)) {
+    units <- NULL
+  } else if (startsWith(dataset, "normals-")) {
+    units <- "standard"
+  }
   list_of <- function(x) paste(x, collapse = ",")
 
   request <- paste(dataset, list_of(station), period$start, period$end, list_of(datatypes),
@@ -40,9 +45,34 @@ ncei_text <- function(dataset, station = NULL, period = list(), datatypes = NULL
   noaa_download(
     NCEI_DATA, query[lengths(query) > 0L & query != ""], cache_name(prefix, request, ".csv"), max_age,
     check = function(reply) check_ncei(reply, dataset),
-    what  = paste0(dataset, if (!is.null(period$start)) paste0(", ", period$start, " to ", period$end, ",")),
+    what  = paste0(dataset, if (!is.null(period$start)) paste0(" (", period$start, " to ", period$end, ")")),
     cache = cache, refresh = refresh, keep = has_rows
   )
+}
+
+# Asked for every normal, the service leaves out some of those it has, the average
+# temperature of a month among them. It sends them if they are named.
+LEFT_OUT <- list(
+  "normals-monthly-1991-2020" = c(
+    "MLY-TAVG-NORMAL", "MLY-TMAX-AVGNDS-LSTH032",
+    paste0("MLY-TMAX-AVGNDS-GRTH", c("032", "040", "050", "060", "070", "080", "090", "100"))
+  ),
+  "normals-annualseasonal-1991-2020" = paste0(c("ANN", "DJF", "MAM", "JJA", "SON"), "-TMAX-AVGNDS-GRTH032")
+)
+
+# The rows for one period, with the columns that the service leaves out.
+ncei_rows <- function(dataset, station, period, datatypes, units, ...) {
+  ask <- function(codes) {
+    read_ncei(ncei_text(dataset, station, period, codes, units, ...), dataset, units)
+  }
+  x <- ask(datatypes)
+  if (is.null(datatypes) && dataset %in% names(LEFT_OUT)) {
+    more <- ask(LEFT_OUT[[dataset]])
+    key  <- function(d) do.call(paste, d[names(d) %in% c("station", "date")])
+    new  <- setdiff(names(more), names(x))
+    x[new] <- more[match(key(x), key(more)), new]
+  }
+  x
 }
 
 # NCEI explains a request it cannot answer in JSON, such as
@@ -280,8 +310,8 @@ ncei_table <- function(dataset, station, periods, datatypes, units, bbox = NULL,
   check_flags(include_flags = include_flags, include_location = include_location,
               drop_empty = drop_empty, cache = cache, refresh = refresh)
   x <- stack(lapply(periods, function(period) {
-    read_ncei(ncei_text(dataset, station, period, datatypes, units, bbox, include_flags,
-                        include_location, cache, refresh), dataset, units)
+    ncei_rows(dataset, station, period, datatypes, units, bbox, include_flags,
+              include_location, cache, refresh)
   }))
   warn_if_empty(x, station, datatypes)
   if (drop_empty) x <- drop_empty_columns(x)

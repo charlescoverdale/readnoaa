@@ -24,14 +24,18 @@ noaa_datasets <- function() {
     "normals-monthly-1991-2020", "30-year monthly climate normals (1991-2020)", "Monthly", "",
     "normals-annualseasonal-1991-2020", "30-year annual and seasonal climate normals (1991-2020)", "Annual", "",
     "normals-hourly-1991-2020", "30-year hourly climate normals (1991-2020)", "Hourly", "dates",
-    "global-hourly", "Hourly weather observations (ISD)", "Hourly", "dates",
-    "global-summary-of-the-day", "Daily summary of global observations (GSOD)", "Daily", "dates",
+    "global-hourly", "Hourly weather observations (ISD), up to August 2025", "Hourly", "dates",
+    "global-summary-of-the-day", "Daily summary of global observations (GSOD), up to August 2025", "Daily", "dates",
     "global-marine", "Marine surface observations", "Variable", "bbox",
-    "local-climatological-data", "Local climatological data (hourly, daily, monthly), in local time", "Hourly/Daily/Monthly", "dates",
+    "local-climatological-data", "Local climatological data (hourly, daily, monthly), in local time, up to August 2025", "Hourly/Daily/Monthly", "dates",
     "coop-hourly-precipitation", "Cooperative observer hourly precipitation", "Hourly", "dates"
   ), ncol = 4L, byrow = TRUE)
   stats::setNames(as.data.frame(x), c("dataset", "description", "frequency", "requires"))
 }
+
+
+# NOAA replaced these on 29 August 2025, and adds nothing to them.
+ENDED <- c("global-hourly", "global-summary-of-the-day", "local-climatological-data")
 
 
 #' What a station measures
@@ -45,8 +49,9 @@ noaa_datasets <- function() {
 #'
 #' For other datasets, a sample of the station's data is downloaded and the columns
 #' with data in them are listed. The sample is the whole record for the monthly and
-#' annual summaries, and otherwise the 31 days up to `end_date`, or up to ten days
-#' ago.
+#' annual summaries, and otherwise the 31 days up to `end_date`. Without one, they are
+#' the 31 days up to ten days ago, or up to 20 August 2025 for the datasets that
+#' ended that month.
 #'
 #' @inheritParams noaa_daily
 #' @param dataset Name of the dataset, such as `"daily-summaries"`. See
@@ -81,16 +86,25 @@ noaa_datatypes <- function(dataset, station, start_date = NULL, end_date = NULL,
     codes <- sort(unique(inventory$element))
   } else {
     whole <- dataset %in% c("global-summary-of-the-month", "global-summary-of-the-year")
-    if (is.null(period$end)) period$end <- format(max(Sys.Date() - 10, as.Date(period$start)))
+    if (is.null(period$end)) {
+      last <- if (dataset %in% ENDED) as.Date("2025-08-20") else Sys.Date() - 10
+      period$end <- max(format(last), period$start)
+    }
     # The earliest daily records are from the 18th century.
     if (is.null(period$start)) period$start <- if (whole) "1750-01-01" else format(as.Date(period$end) - 30)
-    text   <- ncei_text(dataset, station, period, cache = cache)
-    x      <- read_ncei(text, dataset)
-    header <- names(utils::read.csv(text = text, nrows = 1L, check.names = FALSE))
-    names(header) <- column_name(make.names(header, unique = TRUE))
-    filled <- names(x)[!vapply(x, is_empty, NA)]
-    filled <- setdiff(filled, c("station", "date", "name", "month", "day", "hour", "latitude", "longitude", "elevation"))
-    codes  <- sort(unname(header[filled]))
+    found <- function(datatypes) {
+      text   <- ncei_text(dataset, station, period, datatypes, cache = cache)
+      # What it warns of is lost from the values, and only the names are used here.
+      x      <- suppressWarnings(read_ncei(text, dataset))
+      header <- names(utils::read.csv(text = text, nrows = 1L, check.names = FALSE))
+      names(header) <- column_name(make.names(header, unique = TRUE))
+      filled <- names(x)[!vapply(x, is_empty, NA)]
+      filled <- setdiff(filled, c("station", "date", "name", "month", "day", "hour", "latitude", "longitude", "elevation"))
+      unname(header[filled])
+    }
+    codes <- found(NULL)
+    if (dataset %in% names(LEFT_OUT)) codes <- c(codes, found(LEFT_OUT[[dataset]]))
+    codes <- sort(unique(codes))
   }
   if (length(codes) == 0L) {
     cli::cli_warn(c(

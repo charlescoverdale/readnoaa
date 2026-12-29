@@ -62,9 +62,10 @@ value.}
 fast, or went beyond the expected highest or lowest level.}
 \item{quality}{\code{"p"} or \code{"v"}, for six-minute data.}
 }
-With \code{interval = "monthly"} there is one row for each month, with \code{date} (its
-first day), the highest and lowest level, and averages such as \code{msl} (mean sea
-level), \code{mhhw} and \code{mllw} (mean higher high and lower low water).
+With \code{interval = "monthly"} there is one row for each month that NOAA has, with
+\code{date} (its first day), the highest and lowest level, and averages such as \code{msl}
+(mean sea level), \code{mhhw} and \code{mllw} (mean higher high and lower low water).
+\code{inferred} is \code{TRUE} if NOAA inferred the values.
 }
 \description{
 The height of the water at a tide gauge, including storm surges and everything
@@ -88,7 +89,7 @@ no row. If NOAA has nothing for a whole part of the period, a warning says which
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try(noaa_water_level("9414290", "2025-01-01", "2025-01-02"))
 try(
-  noaa_water_level("9414290", "2024-01", "2024-12", interval = "monthly", datum = "MSL")
+  noaa_water_level("9414290", "2025-01", "2025-12", interval = "monthly", datum = "MSL")
 )
 options(op)
 }

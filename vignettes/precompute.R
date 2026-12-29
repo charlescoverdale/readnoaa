@@ -16,5 +16,6 @@ knit <- function(folder, guide) {
 }
 rmarkdown::render("README.Rmd", quiet = TRUE)
 unlink("README.html")
+options(width = 80)  # the README's is 100
 knit("vignettes", "tides")
 knit("vignettes/articles", "coast")

@@ -180,7 +180,7 @@
           "familyName": "Coverdale"
         }
       ],
-      "name": "readnoaa: Access NOAA Climate and Weather Data",
+      "name": "readnoaa: Download Weather, Climate and Tide Data from NOAA",
       "url": "https://github.com/charlescoverdale/readnoaa",
       "description": "R package version 0.2.2.9000"
     }

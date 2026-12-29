@@ -42,8 +42,9 @@ ago: give \code{start_date} to leave those out. \code{\link[=noaa_coverage]{noaa
 
 For other datasets, a sample of the station's data is downloaded and the columns
 with data in them are listed. The sample is the whole record for the monthly and
-annual summaries, and otherwise the 31 days up to \code{end_date}, or up to ten days
-ago.
+annual summaries, and otherwise the 31 days up to \code{end_date}. Without one, they are
+the 31 days up to ten days ago, or up to 20 August 2025 for the datasets that
+ended that month.
 }
 \examples{
 \donttest{

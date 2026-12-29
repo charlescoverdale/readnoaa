@@ -38,7 +38,7 @@ noaa_annual(
 
 **Arguments**
 
-- `station`: One or more station IDs, such as `"USW00094728"` for Central Park in New York. Find them with `noaa_stations()` or `noaa_nearby()`.
+- `station`: One or more station IDs, such as `"USW00094728"` for Central Park in New York. NOAA allows 100 at a time. Find them with `noaa_stations()` or `noaa_nearby()`.
 - `start_date, end_date`: First and last day, as `"2024-01-31"` or a `Date`. A month, such as `"2024-01"`, means its first day in `start_date` and its last in `end_date`.
 - `datatypes`: Codes of the variables you want, such as `c("TMAX", "PRCP")`. The default, `NULL`, gives everything the station has. A code without data gives a column of `NA` and a warning. See `noaa_datatypes()`.
 - `units`: `"metric"` (the default: degrees Celsius, millimetres, metres per second) or `"standard"` (degrees Fahrenheit, inches, miles per hour).
@@ -122,7 +122,7 @@ A data frame with one row for each station and variable:
 
 - `station`: Station ID.
 - `element`: Code of the variable, such as `"TMAX"`.
-- `first_year, last_year`: First and last year with data.
+- `first_year, last_year`: First and last year with data that passed the checks.
 - `years`: Number of years from the first to the last.
 
 **Example**
@@ -160,7 +160,7 @@ noaa_daily(
 
 **Arguments**
 
-- `station`: One or more station IDs, such as `"USW00094728"` for Central Park in New York. Find them with `noaa_stations()` or `noaa_nearby()`.
+- `station`: One or more station IDs, such as `"USW00094728"` for Central Park in New York. NOAA allows 100 at a time. Find them with `noaa_stations()` or `noaa_nearby()`.
 - `start_date, end_date`: First and last day, as `"2024-01-31"` or a `Date`. A month, such as `"2024-01"`, means its first day in `start_date` and its last in `end_date`.
 - `datatypes`: Codes of the variables you want, such as `c("TMAX", "PRCP")`. The default, `NULL`, gives everything the station has. A code without data gives a column of `NA` and a warning. See `noaa_datatypes()`.
 - `units`: `"metric"` (the default: degrees Celsius, millimetres, metres per second) or `"standard"` (degrees Fahrenheit, inches, miles per hour).
@@ -342,7 +342,7 @@ noaa_monthly(
 
 **Arguments**
 
-- `station`: One or more station IDs, such as `"USW00094728"` for Central Park in New York. Find them with `noaa_stations()` or `noaa_nearby()`.
+- `station`: One or more station IDs, such as `"USW00094728"` for Central Park in New York. NOAA allows 100 at a time. Find them with `noaa_stations()` or `noaa_nearby()`.
 - `start_date, end_date`: First and last day, as `"2024-01-31"` or a `Date`. A month, such as `"2024-01"`, means its first day in `start_date` and its last in `end_date`.
 - `datatypes`: Codes of the variables you want, such as `c("TMAX", "PRCP")`. The default, `NULL`, gives everything the station has. A code without data gives a column of `NA` and a warning. See `noaa_datatypes()`.
 - `units`: `"metric"` (the default: degrees Celsius, millimetres, metres per second) or `"standard"` (degrees Fahrenheit, inches, miles per hour).
@@ -440,7 +440,7 @@ noaa_normals(
 
 **Arguments**
 
-- `station`: One or more station IDs, such as `"USW00094728"` for Central Park in New York. Find them with `noaa_stations()` or `noaa_nearby()`.
+- `station`: One or more station IDs, such as `"USW00094728"` for Central Park in New York. NOAA allows 100 at a time. Find them with `noaa_stations()` or `noaa_nearby()`.
 - `period`: `"monthly"` (12 rows), `"daily"` (366), `"hourly"` (8,760) or `"annual"` (one row, with figures for the year and the seasons).
 - `datatypes`: Codes of the normals you want, such as `"MLY-TAVG-NORMAL"`. The default, `NULL`, gives everything the station has.
 - `start_date, end_date`: For daily and hourly normals, the part of the year you want, as dates in any one year. The default is the whole year.
@@ -552,7 +552,7 @@ noaa_tide_stations(
 
 - `type`: `"waterlevels"`, `"tidepredictions"` or `"watertemp"`.
 - `text`: Part of a station's name, in upper or lower case.
-- `state`: One or more codes of a state or territory, such as `c("CA", "OR")`.
+- `state`: One or more codes of a state or territory, such as `c("CA", "OR")`. The list has no code for some, such as the gauge on Guam: find those by name or place.
 - `bbox`: An area, as `c(south, west, north, east)` in degrees. For an area across the 180 degree line, west is greater than east, as in `c(-20, 177, -15, -178)`.
 - `lat, lon`: A point, in degrees, to find the stations within `radius_km` of it, nearest first.
 - `radius_km`: How far to look, in kilometres.
@@ -683,7 +683,7 @@ A data frame with one row for each measurement. The attributes `datum` and `unit
 - `f, r, l`: 1 if the water did not move at all for too long, changed too fast, or went beyond the expected highest or lowest level.
 - `quality`: `"p"` or `"v"`, for six-minute data.
 
-With `interval = "monthly"` there is one row for each month, with `date` (its first day), the highest and lowest level, and averages such as `msl` (mean sea level), `mhhw` and `mllw` (mean higher high and lower low water).
+With `interval = "monthly"` there is one row for each month that NOAA has, with `date` (its first day), the highest and lowest level, and averages such as `msl` (mean sea level), `mhhw` and `mllw` (mean higher high and lower low water). `inferred` is `TRUE` if NOAA inferred the values.
 
 **Example**
 
@@ -691,7 +691,7 @@ With `interval = "monthly"` there is one row for each month, with `date` (its fi
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try(noaa_water_level("9414290", "2025-01-01", "2025-01-02"))
 try(
-  noaa_water_level("9414290", "2024-01", "2024-12", interval = "monthly", datum = "MSL")
+  noaa_water_level("9414290", "2025-01", "2025-12", interval = "monthly", datum = "MSL")
 )
 options(op)
 ```

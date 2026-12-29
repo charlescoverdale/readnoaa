@@ -33,11 +33,21 @@
 #'
 #' @section What a day is:
 #' A day is 24 hours in local time, up to midnight or to the hour at which the
-#' station is read. Values from the Global Summary of the Day (source flag `S`) are
-#' generally for a day that ends at midnight UTC.
+#' station is read. Outside the United States many values come from the Global
+#' Summary of the Day (source flag `S`, or `2` for its successor), which is made from
+#' hourly reports, generally for a day that ends at midnight UTC. NOAA says that
+#' values with the flag `S` may differ a lot from the true daily value, above all for
+#' rain.
+#'
+#' @section Records from other countries:
+#' For places outside the United States,
+#' [NOAA's documentation](https://www.ncei.noaa.gov/data/daily-summaries/doc/GHCND_documentation.pdf)
+#' says that the data are for research, education and other non-commercial use, and
+#' that neither they nor anything derived from them may be provided to other users.
 #'
 #' @param station One or more station IDs, such as `"USW00094728"` for Central Park
-#'   in New York. Find them with [noaa_stations()] or [noaa_nearby()].
+#'   in New York. NOAA allows 100 at a time. Find them with [noaa_stations()] or
+#'   [noaa_nearby()].
 #' @param start_date,end_date First and last day, as `"2024-01-31"` or a `Date`. A
 #'   month, such as `"2024-01"`, means its first day in `start_date` and its last
 #'   in `end_date`.
@@ -105,9 +115,11 @@ calendar_years <- function(period) {
 #'
 #' NOAA works these out from [noaa_daily()]. It leaves out values that failed a
 #' quality check, and gives no average temperature for a month with more than five
-#' days missing, or more than three in a row. With `include_flags = TRUE`, the
-#' columns ending in `_attributes` show how many days were missing.
+#' days missing, or more than three in a row. A total, such as rain, can leave out up
+#' to five days. With `include_flags = TRUE`, the columns ending in `_attributes` show
+#' how many days were missing.
 #'
+#' @inheritSection noaa_daily Records from other countries
 #' @inheritParams noaa_daily
 #' @return A data frame like that of [noaa_daily()], with one row for each station
 #'   and month. `date` is the first day of the month. A month that NOAA has nothing
@@ -149,6 +161,7 @@ noaa_monthly <- function(station, start_date, end_date, datatypes = NULL, units 
 #' thermometer, a move, or a city that grew around it. A trend can come from any of
 #' these.
 #'
+#' @inheritSection noaa_daily Records from other countries
 #' @inheritParams noaa_daily
 #' @return A data frame like that of [noaa_daily()], with one row for each station
 #'   and year. `date` is 1 January. A year that NOAA has nothing for has no row.
@@ -179,10 +192,10 @@ noaa_annual <- function(station, start_date, end_date, datatypes = NULL, units =
 #' What is usual at a station for each hour, day or month: NOAA's averages for the
 #' thirty years from 1991 to 2020. Most of the stations are in the United States.
 #'
-#' **Normals are in degrees Fahrenheit and inches**, as NOAA publishes them. There
-#' is no metric option, because NOAA's service converts some columns and not
-#' others, and turns temperature ranges negative. Celsius is `(x - 32) * 5 / 9`,
-#' and millimetres are `x * 25.4`.
+#' **Normals are in degrees Fahrenheit and inches**, as NOAA publishes them, with
+#' wind in miles per hour and pressure in hectopascals. There is no metric option,
+#' because NOAA's service gets some columns wrong: it turns temperature ranges
+#' negative. Celsius is `(x - 32) * 5 / 9`, and millimetres are `x * 25.4`.
 #'
 #' A normal has no year, so `date` is text, such as `"01-31"`. Use the columns
 #' `month`, `day` and `hour` to match normals to observations. A normal that NOAA
@@ -241,6 +254,11 @@ noaa_normals <- function(station, period = "monthly", datatypes = NULL, start_da
 #' observations from ships. [noaa_datasets()] lists the common ones, and what each
 #' needs.
 #'
+#' **Three of them have ended.** NOAA stopped adding to `global-hourly`,
+#' `global-summary-of-the-day` and `local-climatological-data` on 29 August 2025. For
+#' hourly weather since then, use the
+#' [worldmet](https://CRAN.R-project.org/package=worldmet) package.
+#'
 #' Station IDs differ between datasets. The daily, monthly and annual summaries and
 #' the normals use IDs such as `"USW00094728"`. The hourly ones and
 #' `global-summary-of-the-day` use IDs such as `"72505394728"`.
@@ -263,7 +281,10 @@ noaa_normals <- function(station, period = "monthly", datatypes = NULL, start_da
 #'   `include_flags = TRUE` shows that it was measured.
 #' - **`coop-hourly-precipitation`** is in millimetres, or inches in standard units.
 #' - **Normals** are always in degrees Fahrenheit and inches. See [noaa_normals()].
+#'   Avoid the older `normals-hourly` (1981 to 2010): NOAA's service sends its
+#'   pressure as 1.0 and its percentages ten times too high.
 #'
+#' @inheritSection noaa_daily Records from other countries
 #' @inheritParams noaa_daily
 #' @param dataset Name of the dataset, such as `"global-hourly"`.
 #' @param station One or more station IDs, or `NULL` for datasets that go by area.

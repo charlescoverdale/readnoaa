@@ -56,4 +56,8 @@ test_that("dates may be text, months or Date, and units in any case", {
   log <- local_noaa()
   noaa_daily(NY, as.Date("2024-01-01"), "2024-01", units = "Metric")
   expect_match(log$urls, "units=metric.*startDate=2024-01-01&endDate=2024-01-31")
+  # A time counts as the day it shows, wherever it is.
+  late <- as.POSIXct("2024-01-31 23:30", tz = "America/New_York")
+  noaa_daily(NY, as.POSIXct("2024-01-01 00:30", tz = "Europe/Paris"), late, "TMAX")
+  expect_match(log$urls[2], "startDate=2024-01-01&endDate=2024-01-31")
 })

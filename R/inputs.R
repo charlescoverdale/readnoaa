@@ -51,7 +51,8 @@ check_number <- function(x, arg, from, to) {
 check_date <- function(x, arg, end = FALSE) {
   day <- as.Date(NA)
   if (length(x) == 1L && inherits(x, c("Date", "POSIXt"))) {
-    day <- as.Date(x)
+    # The day that the time shows, not the day in UTC.
+    day <- as.Date(format(x, "%Y-%m-%d"))
   } else if (is.character(x) && length(x) == 1L) {
     x <- trimws(x)
     if (grepl("^\\d{4}-\\d{2}-\\d{2}$", x)) {

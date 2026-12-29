@@ -25,7 +25,9 @@ noaa_tide_stations(
 
 \item{text}{Part of a station's name, in upper or lower case.}
 
-\item{state}{One or more codes of a state or territory, such as \code{c("CA", "OR")}.}
+\item{state}{One or more codes of a state or territory, such as \code{c("CA", "OR")}.
+The list has no code for some, such as the gauge on Guam: find those by name or
+place.}
 
 \item{bbox}{An area, as \code{c(south, west, north, east)} in degrees. For an area
 across the 180 degree line, west is greater than east, as in
@@ -67,7 +69,7 @@ There are three lists:
 \itemize{
 \item \code{"waterlevels"}: stations with a gauge, for \code{\link[=noaa_water_level]{noaa_water_level()}}.
 \item \code{"tidepredictions"}: places with a tide table, for \code{\link[=noaa_tides]{noaa_tides()}}. There are
-many more of these. A \code{"harmonic"} station has predictions of its own. A
+many more of these, some of them in the Caribbean, Mexico and the Pacific. A \code{"harmonic"} station has predictions of its own. A
 \code{"subordinate"} one has high and low tides only, worked out from those of its
 \code{reference_station}.
 \item \code{"watertemp"}: stations with a thermometer in the water, for
