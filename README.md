@@ -12,6 +12,8 @@ downloads](https://cranlogs.r-pkg.org/badges/readnoaa)](https://CRAN.R-project.o
 [![Total
 Downloads](https://cranlogs.r-pkg.org/badges/grand-total/readnoaa)](https://CRAN.R-project.org/package=readnoaa)
 [![R-CMD-check](https://github.com/charlescoverdale/readnoaa/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/readnoaa/actions/workflows/R-CMD-check.yaml)
+[![Lifecycle:
+stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 [![License:
 MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
@@ -19,33 +21,25 @@ MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/
 Download weather records from around the world, and tides on the coasts
 of the United States, into R from NOAA, the US weather and ocean agency.
 
-## A diary that began in 1869
+## About the data
 
-On 1 January 1869 the temperature in New York’s Central Park reached
-−1.7°C and fell to −7.2°C. We know because somebody wrote it down. The
-diary has gone on ever since, and its latest entries are from this year.
+The National Oceanic and Atmospheric Administration (NOAA) collects
+daily weather records from [more than 100,000
+stations](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily)
+in 180 countries and territories. Some go back more than 175 years. It
+also measures sea level around the United States and publishes tide
+tables. All of it is free, and you don’t need a key.
 
-It is one of [more than
-100,000](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily),
-from 180 countries and territories, that the National Oceanic and
-Atmospheric Administration (NOAA) has collected. Some go back more than
-175 years. NOAA also measures the height of the sea around the United
-States, and can tell you when high tide will be next year.
+`readnoaa` has functions for finding a station and downloading its
+records as a data frame. It handles these steps:
 
-All of this is free, and needs no key. Getting at it takes some care:
-
-- **Every place has a code.** Central Park is `USW00094728`. The codes
-  are in one very long file, and what each station has measured is in
-  another
-- **Mistakes get no answer.** Ask for a station that does not exist, or
-  misspell the code for temperature, and you get an empty table or an
-  empty column, not an error
-- **Missing values can look like numbers.** Some datasets write -9999 or
-  99.99 for a value that they do not have
-- **Tides are a service of their own,** with other codes, other rules,
-  and a limit on how much you may ask for at once
-
-`readnoaa` handles this and gives you a data frame.
+- Each station has a code, which you can look up by name or place
+- NOAA returns an empty table if a station or a variable doesn’t exist.
+  The package gives you an error
+- Some datasets use numbers such as -9999 for a missing value. These
+  become `NA`
+- Long requests for tides are split up, because NOAA limits how much you
+  can ask for at once
 
 ## How is this different from what already exists?
 
@@ -132,15 +126,12 @@ lists everything that one station has measured, and for which years.
 
 ``` r
 year <- noaa_annual("USW00094728", "1870-01-01", "2025-12-31", "TAVG")
-
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(year$date, year$tavg, type = "l", col = "grey60", xlab = "", ylab = "Degrees Celsius")
-title("Average temperature in Central Park", adj = 0, font.main = 1)
-lines(year$date, stats::filter(year$tavg, rep(1 / 10, 10), sides = 1), lwd = 3, col = "#c4442f")
-legend("topleft", c("Each year", "Ten years to date"), col = c("grey60", "#c4442f"), lwd = c(1, 3), bty = "n")
 ```
 
 <img src="man/figures/README-warmer-1.png" alt="Line chart of the average temperature in Central Park in each year since 1870, with ten-year averages"  />
+
+<sub>The code for the charts on this page is in
+[README.Rmd](https://github.com/charlescoverdale/readnoaa/blob/main/README.Rmd).</sub>
 
 Yes. The ten years to 2025 were 2.7°C warmer on average than the 1870s.
 But not all of that need be the climate. NOAA [does not
@@ -209,13 +200,6 @@ and what is left is the storm:
 ``` r
 sea <- noaa_water_level("8518750", "2012-10-28", "2012-10-31", tz = "America/New_York")
 tide <- noaa_tides("8518750", "2012-10-28", "2012-10-31", interval = "h", tz = "America/New_York")
-
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(sea$datetime, sea$water_level, type = "l", lwd = 3, col = "#1f4e79", ylim = c(-1, 5), yaxs = "i",
-     xlab = "", ylab = "Metres above MLLW")
-title("The sea at the Battery, New York, October 2012", adj = 0, font.main = 1)
-lines(tide$datetime, tide$prediction, lwd = 2, col = "grey60")
-legend("topright", c("Measured", "Tide table"), col = c("#1f4e79", "grey60"), lwd = c(3, 2), bty = "n")
 ```
 
 <img src="man/figures/README-sandy-1.png" alt="Line chart of the measured and predicted height of the sea at the southern tip of Manhattan from 28 to 31 October 2012"  />
