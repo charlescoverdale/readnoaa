@@ -10,12 +10,12 @@
 Source:
 [`inst/CITATION`](https://github.com/charlescoverdale/readnoaa/blob/main/inst/CITATION)
 
-Coverdale C (2026). *readnoaa: Access NOAA Climate and Weather Data*. R
-package version 0.2.2.9000,
+Coverdale C (2026). *readnoaa: Download Weather, Climate and Tide Data
+from NOAA*. R package version 0.2.2.9000,
 <https://github.com/charlescoverdale/readnoaa>.
 
     @Manual{,
-      title = {readnoaa: Access NOAA Climate and Weather Data},
+      title = {readnoaa: Download Weather, Climate and Tide Data from NOAA},
       author = {Charles Coverdale},
       year = {2026},
       note = {R package version 0.2.2.9000},

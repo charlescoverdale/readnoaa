@@ -1,7 +1,9 @@
-# List common NCEI datasets
+# Common datasets
 
-Returns a curated table of the most commonly used NCEI datasets. No
-network call is made.
+The datasets that
+[`noaa_get()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_get.md)
+is most often used for. The list comes with the package, so nothing is
+downloaded.
 
 ## Usage
 
@@ -11,39 +13,30 @@ noaa_datasets()
 
 ## Value
 
-A data frame with columns:
+A data frame with one row for each dataset:
 
 - dataset:
 
-  Character. Dataset identifier for use with
+  The name to use in
   [`noaa_get()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_get.md).
 
 - description:
 
-  Character. Brief description.
+  What it holds.
 
 - frequency:
 
-  Character. Temporal resolution.
+  How often.
 
 - requires:
 
-  Character. Arguments the API requires, or `""`.
-
-## Details
-
-The `requires` column records constraints the API enforces: some
-datasets reject requests that carry no date window, and `global-marine`
-is organised by area rather than by station, so it requires a bounding
-box.
+  What NOAA needs besides a station: `"dates"`, or `"bbox"` for an area
+  in place of a station.
 
 ## See also
 
-Other data access:
-[`noaa_cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_cache_info.md),
-[`noaa_clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_clear_cache.md),
-[`noaa_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datatypes.md),
-[`noaa_get()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_get.md)
+Other datasets:
+[`noaa_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datatypes.md)
 
 ## Examples
 
@@ -62,19 +55,19 @@ noaa_datasets()
 #> 10                    global-marine
 #> 11        local-climatological-data
 #> 12        coop-hourly-precipitation
-#>                                                          description
-#> 1          Daily weather observations (TMAX, TMIN, PRCP, SNOW, etc.)
-#> 2                                       Monthly aggregated summaries
-#> 3                                        Annual aggregated summaries
-#> 4                          30-year daily climate normals (1991-2020)
-#> 5                        30-year monthly climate normals (1991-2020)
-#> 6            30-year annual and seasonal climate normals (1991-2020)
-#> 7                         30-year hourly climate normals (1991-2020)
-#> 8                                  Hourly weather observations (ISD)
-#> 9                        Daily summary of global observations (GSOD)
-#> 10                                       Marine surface observations
-#> 11 Local climatological data (hourly, daily, monthly), in local time
-#> 12                         Cooperative observer hourly precipitation
+#>                                                                             description
+#> 1                             Daily weather observations (TMAX, TMIN, PRCP, SNOW, etc.)
+#> 2                                                          Monthly aggregated summaries
+#> 3                                                           Annual aggregated summaries
+#> 4                                             30-year daily climate normals (1991-2020)
+#> 5                                           30-year monthly climate normals (1991-2020)
+#> 6                               30-year annual and seasonal climate normals (1991-2020)
+#> 7                                            30-year hourly climate normals (1991-2020)
+#> 8                                  Hourly weather observations (ISD), up to August 2025
+#> 9                        Daily summary of global observations (GSOD), up to August 2025
+#> 10                                                          Marine surface observations
+#> 11 Local climatological data (hourly, daily, monthly), in local time, up to August 2025
+#> 12                                            Cooperative observer hourly precipitation
 #>               frequency requires
 #> 1                 Daily    dates
 #> 2               Monthly    dates

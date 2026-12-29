@@ -15,12 +15,11 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/readnoaa.html">Get started</a></li>
-<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/coast.html">The US coast in five charts</a></li>
+    <li><a class="dropdown-item" href="../articles/tides.html">Tides and water levels</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -41,39 +40,80 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="readnoaa-development-version">readnoaa (development version)<a class="anchor" aria-label="anchor" href="#readnoaa-development-version"></a></h2>
 <div class="section level3">
-<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<p>Most of these came from an audit of every exported function against NOAA’s own files.</p>
-<ul><li><p><code><a href="../reference/noaa_normals.html">noaa_normals()</a></code>, and <code><a href="../reference/noaa_get.html">noaa_get()</a></code> for the normals datasets, return <code>NA</code> where NCEI publishes its missing code. <strong>Results change</strong>: the code, -9999, was returned as a number, so the mean of JFK’s daily median snowfall was -7,868 inches and is now 0.8. The 1981-2010 normals (<code>noaa_get("normals-daily")</code> and so on) also use -5555 and -6666, now <code>NA</code>, and -7777, now 0: NCEI uses it for a value that rounds to zero.</p></li>
-<li><p>An end date given as a month means the last day of that month, in every function. <strong>Results change</strong>: it meant the first, so <code><a href="../reference/noaa_daily.html">noaa_daily()</a></code> for Central Park from <code>"2024-01"</code> to <code>"2024-12"</code> stopped on 1 December. It returned 336 days and 1,062.9 mm of rain, and now returns 366 days and 1,178.0 mm. The new tide and water functions had the same fault.</p></li>
-<li><p><code>noaa_get("global-summary-of-the-day")</code> returns metric units, and <code>NA</code> for NCEI’s missing codes. <strong>Results change</strong>: NCEI’s service converts only part of this dataset, codes included. Central Park on 1 January 2024 had a temperature of 42.5 and a gust of 514.4 m/s, and now has 5.8 C and <code>NA</code>. <code>frshtt</code> is text, so <code>"010000"</code> keeps its six positions. NCEI drops the thousands digit of station pressure, <code>stp</code>: 11.1 is now 1011.1, and 999.9, almost always the missing code cut short, is now <code>NA</code>.</p></li>
-<li><p><code>noaa_get("coop-hourly-precipitation")</code> returns millimetres, or inches for <code>units = "standard"</code>, and <code>NA</code> for the missing code. <strong>Results change</strong>: it returned hundredths of an inch whatever <code>units</code> said, so 31 is now 7.87.</p></li>
-<li><p><code>noaa_get("local-climatological-data")</code> returns 0 for a trace of rain or snow, as GHCN-Daily does, and keeps numbers that carry a letter, such as <code>"2.82V"</code>. <strong>Results change</strong>: they became <code>NA</code> without a word (131 of 953 hourly rain readings at Central Park in January 2024). Its times are the station’s local standard time, not UTC; the help and a message now say so.</p></li>
-<li><p>Any other text lost from a numeric column is counted in a warning. The strings of flags in <code>global-marine</code>, such as <code>trim_flag</code>, stay as text.</p></li>
-<li><p><code><a href="../reference/noaa_get.html">noaa_get()</a></code> takes <code>bbox</code> in the order its help gives, south, west, north, east. The service refused that order, which made <code>global-marine</code> unusable as documented.</p></li>
-<li><p><code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code>, <code><a href="../reference/noaa_stations.html">noaa_stations()</a></code> and <code><a href="../reference/noaa_tide_stations.html">noaa_tide_stations()</a></code> find stations across the 180 degree line, and accept longitudes up to 360. <strong>Results change</strong> near the line: 300 km around Fiji (longitude 179.9) gave 18 stations and now gives 22. <code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> could also miss stations close to the poles.</p></li>
-<li><p><code>datatypes</code> are matched in upper or lower case, and a code with no data gives a warning. <code>"tmax"</code> returned a column of <code>NA</code>.</p></li>
-<li><p>A station that returns no data is named in a warning.</p></li>
-<li><p><code><a href="../reference/noaa_datatypes.html">noaa_datatypes()</a></code> lists what the monthly and annual summaries hold, such as <code>TAVG</code> and <code>HTDD</code>. It listed the daily codes. For the normals and <code>local-climatological-data</code> it gives codes as the service spells them (<code>"MLY-TMAX-NORMAL"</code>, not <code>"MLY_TMAX_NORMAL"</code>), so they can be requested.</p></li>
-<li><p><code><a href="../reference/noaa_clear_cache.html">noaa_clear_cache()</a></code> deletes only files readnoaa wrote. It deleted everything in the cache folder, including your own files if the folder was one you use. <code><a href="../reference/noaa_cache_info.html">noaa_cache_info()</a></code> lists the same files.</p></li>
-<li><p><code>units</code> must be <code>"metric"</code> or <code>"standard"</code>, in any case. Anything else was accepted silently.</p></li>
-<li><p>A Great Lakes gauge asked for a tidal datum gets a hint about the datum, not the station ID. An HTTP error on the station list is reported as such, not as a lost connection.</p></li>
-<li><p><code><a href="../reference/noaa_stations.html">noaa_stations()</a></code> and <code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> now accept <code>active_since</code> as a date (<code>"2024-06-01"</code>, <code>"2024-06"</code> or a <code>Date</code>) as well as a year. A date string used to coerce to <code>NA</code> and silently return no stations; anything unparseable is now an error.</p></li>
+<h3 id="cut-to-fifteen-functions-development-version">Cut to fifteen functions<a class="anchor" aria-label="anchor" href="#cut-to-fifteen-functions-development-version"></a></h3>
+<p>The functions that download data are all here, with four new ones for tides and the sea. What went are old names and a list of saved files.</p>
+<table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
+<th>Use instead</th>
+</tr></thead><tbody><tr><td><code>list_datasets()</code></td>
+<td><code><a href="../reference/noaa_datasets.html">noaa_datasets()</a></code></td>
+</tr><tr><td><code>list_datatypes()</code></td>
+<td><code><a href="../reference/noaa_datatypes.html">noaa_datatypes()</a></code></td>
+</tr><tr><td><code>clear_cache()</code></td>
+<td><code><a href="../reference/noaa_clear_cache.html">noaa_clear_cache()</a></code></td>
+</tr><tr><td>
+<code>cache_info()</code>, <code>noaa_cache_info()</code>
+</td>
+<td><code>list.files(tools::R_user_dir("readnoaa", "cache"))</code></td>
+</tr></tbody></table><p>In <code><a href="../reference/noaa_stations.html">noaa_stations()</a></code>, <code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> and <code><a href="../reference/noaa_coverage.html">noaa_coverage()</a></code> the argument <code>element</code> is now <code>datatypes</code>, as in the other functions. The old name still works, with a warning.</p>
+</div>
+<div class="section level3">
+<h3 id="if-you-used-a-removed-function-development-version">If you used a removed function<a class="anchor" aria-label="anchor" href="#if-you-used-a-removed-function-development-version"></a></h3>
+<p>These faults are in version 0.2.2:</p>
+<ul><li>
+<code>list_datatypes()</code> gave the codes of daily data for the monthly and annual summaries, so <code>HTDD</code> was missing, and at most stations <code>TAVG</code>. For the normals and <code>local-climatological-data</code> it gave codes in a spelling for which NOAA sends an empty column, such as <code>"MLY_TMAX_NORMAL"</code> for <code>"MLY-TMAX-NORMAL"</code>.</li>
+<li>
+<code>clear_cache()</code> deleted everything in its folder. If <code>options(readnoaa.cache_dir = )</code> pointed at a folder with your own work in it, it deleted that too. The usual folder was never affected.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="tides-and-water-levels-development-version">Tides and water levels<a class="anchor" aria-label="anchor" href="#tides-and-water-levels-development-version"></a></h3>
-<ul><li><p>Three new functions cover NOAA’s CO-OPS tides and currents service, which no maintained CRAN package wrapped since rnoaa was archived: <code><a href="../reference/noaa_tides.html">noaa_tides()</a></code> returns tide predictions (high/low, hourly or six-minute, past or future), <code><a href="../reference/noaa_water_level.html">noaa_water_level()</a></code> returns observed water levels from tide gauges (six-minute, hourly or monthly means), and <code><a href="../reference/noaa_tide_stations.html">noaa_tide_stations()</a></code> finds stations by name, state, bounding box or distance from a point. Long requests are split to fit NOAA’s per-call limits, times are returned in UTC with an optional display time zone, and predictions are cached permanently while recent preliminary observations are never cached. A new vignette, “Tides and water levels”, walks through spring tides, storm surge and sea-level trends.</p></li>
-<li><p><code><a href="../reference/noaa_water_temperature.html">noaa_water_temperature()</a></code> returns hourly or six-minute water temperature from the CO-OPS sensors, most of them on tide gauges, with NOAA’s quality flags and gaps as <code>NA</code>. Find the roughly 240 sensors with <code>noaa_tide_stations(type = "watertemp")</code>. Until now readnoaa had no water temperature at all: GHCN-Daily records air temperature on land.</p></li>
+<h3 id="corrections-results-change-development-version">Corrections: results change<a class="anchor" aria-label="anchor" href="#corrections-results-change-development-version"></a></h3>
+<ul><li>An end date given as a month means the last day of that month. It meant the first, so <code><a href="../reference/noaa_daily.html">noaa_daily()</a></code> for Central Park from <code>"2024-01"</code> to <code>"2024-12"</code> stopped on 1 December: 336 days and 1,062.9 mm of rain, which are now 366 days and 1,178.0 mm.</li>
+<li>
+<code><a href="../reference/noaa_normals.html">noaa_normals()</a></code> includes the average temperature of each month (<code>mly_tavg_normal</code>) and the number of hot and cold days if you ask for everything. NOAA’s service leaves them out unless they are named.</li>
+<li>Pressure in the hourly normals was 1.0 in every hour. It is now in hectopascals, such as 1018.2.</li>
+<li>
+<code><a href="../reference/noaa_normals.html">noaa_normals()</a></code> gives <code>NA</code> for a normal that NOAA could not work out. It gave -9999, so the average of the daily median snowfall at JFK airport was -7,868 inches, and is now 0.8. The 1981 to 2010 normals in <code><a href="../reference/noaa_get.html">noaa_get()</a></code> have more such codes, which are <code>NA</code> too, and -7777, which NOAA uses for a value that rounds to zero and is now 0.</li>
+<li>
+<code><a href="../reference/noaa_daily.html">noaa_daily()</a></code> for more than a year turned a column of numbers into text if one of the years had no reading, such as wind speed at Central Park before 1984. It is a column of numbers.</li>
+<li>If nothing matches, you get a table with the usual columns and no rows, and a warning that names the stations. It had no columns either, and there was no warning.</li>
+<li>
+<code>noaa_get("global-summary-of-the-day")</code> is in metric units, with <code>NA</code> for a missing value. NOAA’s service converts only some columns, and the missing codes too: Central Park on 1 January 2024 had a temperature of 42.5 and gusts of 514.4 metres a second, and now has 5.8 and <code>NA</code>. Station pressure (<code>stp</code>) has the thousands digit that NOAA leaves out: 11.1 is now 1011.1. <code>frshtt</code> is text, so <code>"010000"</code> keeps its six digits.</li>
+<li>
+<code>noaa_get("coop-hourly-precipitation")</code> is in millimetres, or inches if you ask. It was in hundredths of an inch whatever <code>units</code> said: 31 is now 7.87.</li>
+<li>
+<code>noaa_get("local-climatological-data")</code> gives 0 for a trace of rain or snow, as the daily data do, and keeps numbers that have a letter after them, such as <code>"2.82V"</code>. Both were <code>NA</code>: 131 of the 953 hourly readings of rain at Central Park in January 2024. Its times are local, not UTC, and a message says so.</li>
+<li>
+<code><a href="../reference/noaa_get.html">noaa_get()</a></code> takes <code>bbox</code> in the order that its help page gives. NOAA refused that order, so <code>global-marine</code> could not be used.</li>
+<li>
+<code><a href="../reference/noaa_stations.html">noaa_stations()</a></code> and <code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> find stations on both sides of the 180 degree line, and near the poles. Within 300 km of Fiji (longitude 179.9) there are 22, not 18.</li>
+<li>
+<code>active_since</code> may be a date. <code>"2024-06-01"</code> used to give no stations.</li>
+<li>Codes may be in upper or lower case. <code>"tmax"</code> gave a column of <code>NA</code>.</li>
+<li>Columns that are blank in every row are left out, such as <code>station_info</code>.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="renamed-functions-development-version">Renamed functions<a class="anchor" aria-label="anchor" href="#renamed-functions-development-version"></a></h3>
-<ul><li><p>Four exports gain the <code>noaa_</code> prefix so that every function in the package shares it and none clashes with functions in other packages: <code><a href="../reference/readnoaa-deprecated.html">cache_info()</a></code> is now <code><a href="../reference/noaa_cache_info.html">noaa_cache_info()</a></code>, <code><a href="../reference/readnoaa-deprecated.html">clear_cache()</a></code> is now <code><a href="../reference/noaa_clear_cache.html">noaa_clear_cache()</a></code>, <code><a href="../reference/readnoaa-deprecated.html">list_datasets()</a></code> is now <code><a href="../reference/noaa_datasets.html">noaa_datasets()</a></code>, and <code><a href="../reference/readnoaa-deprecated.html">list_datatypes()</a></code> is now <code><a href="../reference/noaa_datatypes.html">noaa_datatypes()</a></code>. The old names still work but give a deprecation warning, and will be removed in a later release.</p></li>
-<li><p><code><a href="../reference/noaa_stations.html">noaa_stations()</a></code>, <code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> and <code><a href="../reference/noaa_coverage.html">noaa_coverage()</a></code> take <code>datatypes</code> instead of <code>element</code>, matching the data functions. <code>element</code> still works but gives a deprecation warning.</p></li>
-<li><p>Set <code>options(readnoaa.quiet = TRUE)</code> to silence progress and status messages. Warnings and errors still show.</p></li>
+<h3 id="new-development-version">New<a class="anchor" aria-label="anchor" href="#new-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/noaa_tides.html">noaa_tides()</a></code> gives tide predictions, <code><a href="../reference/noaa_water_level.html">noaa_water_level()</a></code> and <code><a href="../reference/noaa_water_temperature.html">noaa_water_temperature()</a></code> what NOAA’s gauges measured, and <code><a href="../reference/noaa_tide_stations.html">noaa_tide_stations()</a></code> finds the station.</li>
+<li>If NOAA’s website is down, an old saved copy is used, with a warning that gives its date. It was an error.</li>
+<li>
+<code><a href="../reference/noaa_datasets.html">noaa_datasets()</a></code> says which three datasets NOAA stopped updating in August 2025, the hourly weather among them.</li>
+<li>A web page, or a file that NOAA has changed, is never taken for data. The message says what could not be fetched, from where, and what to do.</li>
+<li>A wrong input stops at once, with a message that names the argument.</li>
+<li>A code or a station without data is named in a warning, and so is text that was lost from a column of numbers.</li>
+<li>
+<code><a href="../reference/noaa_stations.html">noaa_stations()</a></code> and <code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> say how many stations there were if they show only the first 25.</li>
+<li>The help pages say how to find values that failed NOAA’s checks, what a missing day looks like, and which times are local.</li>
+<li>
+<code>options(readnoaa.quiet = TRUE)</code> turns off the messages.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="other-changes-development-version">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-development-version"></a></h3>
-<ul><li><p>Requests are limited to three (NCEI) or five (tides) in ten seconds, as intended; the first 18 or 30 used to go at once. If NOAA asks for a wait of over 20 seconds, that is an error and not a pause that could last an hour. readnoaa now needs httr2 1.2.2 or later.</p></li>
-<li><p>Requests to NCEI now time out instead of hanging. httr2 sets no transfer timeout, so a server that accepted the connection and then stalled froze the R session indefinitely. Every request now gives up if the connection takes more than 20 seconds to open or the transfer stalls for 60 seconds, and reports the usual “Failed to connect” error. Slow but progressing downloads, such as the ~36 MB GHCN-Daily element inventory, still finish. Set <code>options(readnoaa.timeout = &lt;seconds&gt;)</code> for a hard cap on the whole request. This affected every data function, <code><a href="../reference/noaa_stations.html">noaa_stations()</a></code>, <code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> and <code><a href="../reference/noaa_coverage.html">noaa_coverage()</a></code>.</p></li>
+<h3 id="fixes-development-version">Fixes<a class="anchor" aria-label="anchor" href="#fixes-development-version"></a></h3>
+<ul><li>A request that hangs stops after a minute without data. It could freeze R for good.</li>
+<li>Requests are spaced out, at about one every two seconds. The first 18 used to go at once.</li>
+<li>
+<code><a href="../reference/noaa_clear_cache.html">noaa_clear_cache()</a></code> deletes only files that the package saved.</li>
+<li>A saved copy that was cut short is downloaded again.</li>
+<li>The package needs httr2 1.2.2 or later, and rlang.</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -112,7 +152,7 @@
 <li><p>Missing elevations are <code>NA</code> rather than <code>-999.9</code>. The GHCN-Daily sentinel value was returned as though it were a real measurement for 4,619 stations.</p></li>
 <li><p><code>noaa_stations(text = )</code> matches literally. The search string was passed straight to <code><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl()</a></code> as a regular expression, so a name containing punctuation such as <code>"ST. LOUIS ("</code> raised an invalid-regex error, and metacharacters silently matched more than intended. Pass <code>regex = TRUE</code> for the old behaviour.</p></li>
 <li><p>API errors report what actually went wrong. A failed request reported only its status code, discarding the explanation NCEI returns in the response body, such as <code>boundingBox: A bounding box is required.</code></p></li>
-<li><p><code><a href="../reference/readnoaa-deprecated.html">list_datasets()</a></code> no longer advertises <code>noaa-global-surface-temperature</code>, which the data service rejects as an unsupported dataset. A <code>requires</code> column records the datasets that need a date window or a bounding box.</p></li>
+<li><p><code>list_datasets()</code> no longer advertises <code>noaa-global-surface-temperature</code>, which the data service rejects as an unsupported dataset. A <code>requires</code> column records the datasets that need a date window or a bounding box.</p></li>
 <li><p>Column names containing hyphens now use underscores rather than dots, so a normals column matches the code that was requested: <code>MLY-TAVG-NORMAL</code> returns as <code>mly_tavg_normal</code>.</p></li>
 <li><p>Retries now cover HTTP 500, 502, and 504 alongside 429 and 503.</p></li>
 </ul></div>
@@ -120,7 +160,7 @@
 <h3 id="new-features-0-2-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-2-0"></a></h3>
 <ul><li><p><code><a href="../reference/noaa_coverage.html">noaa_coverage()</a></code> reports the first and last year of data for every element a station records, from the GHCN-Daily element inventory. This answers how current a station is before you request data from it, which matters because coverage varies from a few days for US stations to over a year for some international ones, and some listed stations stopped reporting years ago.</p></li>
 <li><p><code><a href="../reference/noaa_stations.html">noaa_stations()</a></code> and <code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> accept <code>element</code> and <code>active_since</code> to return only stations that record a given variable, or that were still reporting in a given year.</p></li>
-<li><p><code><a href="../reference/readnoaa-deprecated.html">cache_info()</a></code> lists cached responses with their size and age.</p></li>
+<li><p><code>cache_info()</code> lists cached responses with their size and age.</p></li>
 <li><p>All data functions accept <code>refresh</code> to bypass the cache for a single call.</p></li>
 </ul></div>
 <div class="section level3">
@@ -131,7 +171,7 @@
 <div class="section level3">
 <h3 id="other-changes-0-2-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-0-2-0"></a></h3>
 <ul><li><p>Requests that do not name <code>datatypes</code> now drop columns containing no data at all. An unfiltered <code>daily-summaries</code> request returned 152 columns of which around 130 were entirely empty. Pass <code>drop_empty = FALSE</code> to keep them.</p></li>
-<li><p><code><a href="../reference/readnoaa-deprecated.html">list_datatypes()</a></code> reports what a station actually records, read from the element inventory, rather than the dataset’s full column schema. It previously reported 149 codes for a station recording about 20. It also accepts <code>start_date</code> and <code>end_date</code> to show only elements recorded during a window, and no longer probes a hard-coded week in 2024.</p></li>
+<li><p><code>list_datatypes()</code> reports what a station actually records, read from the element inventory, rather than the dataset’s full column schema. It previously reported 149 codes for a station recording about 20. It also accepts <code>start_date</code> and <code>end_date</code> to show only elements recorded during a window, and no longer probes a hard-coded week in 2024.</p></li>
 <li><p><code><a href="../reference/noaa_stations.html">noaa_stations()</a></code> and <code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> return the station metadata that was previously discarded when parsing: <code>state</code>, <code>gsn_flag</code>, <code>hcn_crn_flag</code>, and <code>wmo_id</code>.</p></li>
 <li><p>Multi-year daily requests union their column sets across chunks rather than assuming every year returns the same elements.</p></li>
 <li><p><code><a href="../reference/noaa_normals.html">noaa_normals()</a></code> documents that the NCEI normals datasets are published in US customary units and ignore the <code>units</code> parameter.</p></li>

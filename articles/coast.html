@@ -30,13 +30,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../articles/readnoaa.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
+<li><a class="dropdown-item" href="../articles/coast.html">The US coast in five charts</a></li>
+    <li><a class="dropdown-item" href="../articles/tides.html">Tides and water levels</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -144,9 +143,9 @@ astray.</p>
 <div class="section level2">
 <h2 id="sea-level-is-falling-in-alaska">2. Sea level is falling in Alaska<a class="anchor" aria-label="anchor" href="#sea-level-is-falling-in-alaska"></a>
 </h2>
-<p>Monthly mean sea level goes back to 1900 at the oldest gauges. Four
-of them tell four different stories, because a tide gauge is bolted to
-land, and land moves too.</p>
+<p>Monthly mean sea level goes back to the 1850s at the oldest gauges.
+The four here, from 1900 on, tell four different stories, because a tide
+gauge is bolted to land, and land moves too.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gauges</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Juneau <span class="op">=</span> <span class="st">"9452210"</span>, `San Francisco` <span class="op">=</span> <span class="st">"9414290"</span>,</span>
 <span>            `New York` <span class="op">=</span> <span class="st">"8518750"</span>, Galveston <span class="op">=</span> <span class="st">"8771450"</span><span class="op">)</span></span>
@@ -196,10 +195,10 @@ so the surge is a subtraction.</p>
 <span><span class="co">#&gt; 122 2012-10-29 21:00:00       4.263      1.473  2.79</span></span></code></pre></div>
 <p><img src="figures/coast-sandy-chart-1.png" alt="Hourly water level at the Battery, New York, 25 October to 2 November 2012. Observed water tracks the predicted tide until Hurricane Sandy, peaking at 4.26 m at 9pm on 29 October, 2.8 m above the prediction." width="100%"></p>
 <p>Sandy’s timing was the worst case: the predicted high tide was at
-8:48pm and the surge peaked twelve minutes later. Six hours either way,
-at low tide, the same surge would have topped out about 1.4 metres
-lower. For any gauge and any storm, the same three lines measure the
-surge.</p>
+8:48pm, and the water was highest at 9:24pm, by the gauge’s six-minute
+readings. Six hours either way, at low tide, the same surge would have
+topped out about 1.4 metres lower. For any gauge and any storm, the same
+three lines measure the surge.</p>
 </div>
 <div class="section level2">
 <h2 id="the-moons-pull-on-cook-inlet">4. The moon’s pull on Cook Inlet<a class="anchor" aria-label="anchor" href="#the-moons-pull-on-cook-inlet"></a>
@@ -216,15 +215,15 @@ world.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">daily_range</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1]  5.070 10.681</span></span></code></pre></div>
 <p><img src="figures/coast-anc-chart-1.png" alt="Predicted hourly tide at Anchorage for March and April 2026. The daily range swells to about 10.7 m shortly after each new and full moon and shrinks to about 5 m between them." width="100%"></p>
-<p>The spring tides arrive a day or two after the new and full moons,
-not on them: the ocean takes time to respond to the pull. That lag, the
-“age of the tide”, is visible in every cycle above.</p>
+<p>The spring tides arrive one to three days after the new and full
+moons, not on them: the ocean takes time to respond to the pull. That
+lag, the “age of the tide”, is visible in every cycle above.</p>
 </div>
 <div class="section level2">
 <h2 id="the-sea-smooths-the-seasons">5. The sea smooths the seasons<a class="anchor" aria-label="anchor" href="#the-sea-smooths-the-seasons"></a>
 </h2>
 <p>Valdez sits at the head of a fjord off Prince William Sound. The tide
-gauge logs the harbour’s temperature; a weather station 1.4 km away logs
+gauge logs the harbour’s temperature; a weather station 1.3 km away logs
 the air. <code><a href="../reference/noaa_water_temperature.html">noaa_water_temperature()</a></code> and
 <code><a href="../reference/noaa_daily.html">noaa_daily()</a></code> put them side by side.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -240,7 +239,7 @@ the air. <code><a href="../reference/noaa_water_temperature.html">noaa_water_tem
 <span><span class="co">#&gt; [1]  3.508333 13.895833</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">air</span><span class="op">$</span><span class="va">air_temperature</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] -19.15  17.20</span></span></code></pre></div>
-<p><img src="figures/coast-valdez-chart-1.png" alt="Daily mean air and harbour water temperature at Valdez, Alaska, 2023 to 2025. Air swings from about minus 19 to 17 degrees Celsius; the water stays between about 3.5 and 14 degrees and peaks a month later." width="100%"></p>
+<p><img src="figures/coast-valdez-chart-1.png" alt="Daily mean air and harbour water temperature at Valdez, Alaska, 2023 to 2025. Air swings from about minus 19 to 17 degrees Celsius; the water stays between about 3.5 and 14 degrees and on average peaks a month later." width="100%"></p>
 <p>Water holds heat far better than air, so the harbour lags the weather
 and never follows it to extremes. Through the coldest snaps of the past
 three winters, when the air’s daily mean fell to −19°C, the harbour’s

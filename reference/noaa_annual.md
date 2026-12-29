@@ -1,7 +1,7 @@
-# Annual weather summaries
+# Annual weather
 
-Returns annual summary data from the NCEI Global Summary of the Year
-dataset.
+Average temperature, total rain and other summaries for each year, from
+NOAA's Global Summary of the Year.
 
 ## Usage
 
@@ -20,78 +20,95 @@ noaa_annual(
 )
 ```
 
+## Source
+
+NOAA National Centers for Environmental Information, Global Summary of
+the Month and Global Summary of the Year. How they are made is in the
+[description](https://www.ncei.noaa.gov/data/global-summary-of-the-month/doc/GSOM_GSOY_Description_Document_v1.0.2_20200219.pdf).
+
 ## Arguments
 
 - station:
 
-  Character. One or more station IDs.
+  One or more station IDs, such as `"USW00094728"` for Central Park in
+  New York. NOAA allows 100 at a time. Find them with
+  [`noaa_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_stations.md)
+  or
+  [`noaa_nearby()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_nearby.md).
 
-- start_date:
+- start_date, end_date:
 
-  Character. Start date in `"YYYY-MM-DD"` or `"YYYY-MM"` format. A month
-  means its first day.
-
-- end_date:
-
-  Character. End date in the same format. A month means its last day.
+  First and last day, as `"2024-01-31"` or a `Date`. A month, such as
+  `"2024-01"`, means its first day in `start_date` and its last in
+  `end_date`.
 
 - datatypes:
 
-  Optional character vector of data type codes, in upper or lower case.
-  A code with no data gives a column of `NA` and a warning.
+  Codes of the variables you want, such as `c("TMAX", "PRCP")`. The
+  default, `NULL`, gives everything the station has. A code without data
+  gives a column of `NA` and a warning. See
+  [`noaa_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datatypes.md).
 
 - units:
 
-  Character. `"metric"` (default) or `"standard"`.
+  `"metric"` (the default: degrees Celsius, millimetres, metres per
+  second) or `"standard"` (degrees Fahrenheit, inches, miles per hour).
 
 - include_flags:
 
-  Logical. Include data quality flags from NCEI (default `FALSE`).
-  Values that failed a quality check are returned either way; only the
-  flags show which they are.
+  If `TRUE`, add NOAA's flags for each variable.
 
 - include_location:
 
-  Logical. Include station latitude, longitude, and elevation columns
-  (default `FALSE`).
+  If `TRUE`, add the station's latitude, longitude and elevation in
+  metres.
 
 - drop_empty:
 
-  Logical. Drop columns that contain no data at all. Defaults to `TRUE`
-  when `datatypes` is `NULL`.
+  If `TRUE`, leave out variables without any data. This is the default
+  unless you name `datatypes`.
 
 - cache:
 
-  Logical. Use cached data if available (default `TRUE`).
+  If `TRUE` (the default), save each download and use it again. See
+  [readnoaa-package](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-package.md)
+  for how long.
 
 - refresh:
 
-  Logical. Ignore any cached copy and refetch (default `FALSE`).
+  If `TRUE`, download again even if there is a saved copy.
 
 ## Value
 
-A data frame with columns including:
+A data frame like that of
+[`noaa_daily()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_daily.md),
+with one row for each station and year. `date` is 1 January. A year that
+NOAA has nothing for has no row.
 
-- station:
+## Details
 
-  Character. Station identifier.
+NOAA works these out from the months in
+[`noaa_monthly()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_monthly.md).
+The average for a year gives every month the same weight, and is missing
+if a month is missing. Values that failed a quality check are left out.
 
-- date:
+The figures are not adjusted for changes at the station, such as a new
+thermometer, a move, or a city that grew around it. A trend can come
+from any of these.
 
-  Date. First day of the year.
+## Records from other countries
 
-- name:
-
-  Character. Station name.
-
-- ...:
-
-  Numeric. Data columns vary by station and request.
+For places outside the United States, [NOAA's
+documentation](https://www.ncei.noaa.gov/data/daily-summaries/doc/GHCND_documentation.pdf)
+says that the data are for research, education and other non-commercial
+use, and that neither they nor anything derived from them may be
+provided to other users.
 
 ## See also
 
-Other weather data:
+Other weather:
 [`noaa_daily()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_daily.md),
+[`noaa_get()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_get.md),
 [`noaa_monthly()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_monthly.md),
 [`noaa_normals()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_normals.md)
 
@@ -100,36 +117,21 @@ Other weather data:
 ``` r
 # \donttest{
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  noaa_annual("USW00094728", "2020-01-01", "2024-01-01")
-})
-#> ℹ Fetching annual summaries
-#> ✔ Fetching annual summaries [444ms]
-#> 
-#>       station                        name       date awnd  cdsd  cldd dp01 dp10
-#> 1 USW00094728 NY CITY CENTRAL PARK, NY US 2020-01-01   NA 725.4 725.4  127   83
-#> 2 USW00094728 NY CITY CENTRAL PARK, NY US 2021-01-01   NA 716.6 716.6  140   85
-#> 3 USW00094728 NY CITY CENTRAL PARK, NY US 2022-01-01  2.4 749.6 749.6  122   85
-#> 4 USW00094728 NY CITY CENTRAL PARK, NY US 2023-01-01  2.1 671.6 671.6  123   84
-#> 5 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-01  2.2 741.3 741.3  125   78
-#>   dp1x dsnd dsnw dt00 dt32 dx32 dx70 dx90 dyfg dyhf dyts  emnt emsd emsn  emxp
-#> 1   10    9    3    0   41    6  147   20  153    8   27  -9.9  230  165  64.5
-#> 2   12   24    6    0   58    8  158   17  145   13   30  -9.9  360  376 181.1
-#> 3    9   11    4    0   74   18  157   25  129   15   25 -13.8  180  185  47.0
-#> 4   15    2    0    0   28    1  152   12  143    9   34 -16.0   50   23 139.2
-#> 5   11   18    5    0   50    8  164   21  130   15   24 -10.5   50   81  93.0
-#>   emxt fzf0 fzf1  fzf2  fzf3  fzf4 fzf5 fzf6 fzf7  fzf8  fzf9   hdsd   htdd
-#> 1 35.6  0.0 -4.3  -6.6    NA    NA -3.8 -3.8 -6.6  -9.9  -9.9 2407.0 2407.0
-#> 2 36.7  0.0 -3.8    NA    NA    NA  0.0 -4.3 -4.9  -8.2  -9.9 2379.0 2379.0
-#> 3 36.1 -0.5 -2.7 -13.2 -13.2 -13.2 -1.6 -4.3 -4.9  -8.8 -11.0 2380.9 2380.9
-#> 4 33.9 -1.0 -2.7    NA    NA    NA -0.5 -4.9 -4.9 -16.0 -16.0 2165.2 2165.2
-#> 5 35.0 -1.0 -2.7  -7.1  -7.1 -10.5 -0.5 -4.9 -4.9  -7.7    NA 2168.1 2168.1
-#>     prcp snow tavg tmax tmin wdf2 wdf5 wsf2 wsf5
-#> 1 1152.8  325 14.1 17.9 10.2   NA   NA   NA   NA
-#> 2 1518.2  718 13.8 17.6 10.0   NA   NA   NA   NA
-#> 3 1175.8  448 13.5 17.6  9.4  240  270 13.0 21.9
-#> 4 1506.6   59 14.4 18.2 10.5  310  210 13.0 30.4
-#> 5 1178.0  261 14.4 18.3 10.5   60   40 14.8 26.4
+try(
+  noaa_annual("USW00094728", "2015-01-01", "2024-12-31", "TAVG")
+)
+#> Downloading global-summary-of-the-year (2015-01-01 to 2024-12-31) from NOAA.
+#>        station                        name       date tavg
+#> 1  USW00094728 NY CITY CENTRAL PARK, NY US 2015-01-01 13.7
+#> 2  USW00094728 NY CITY CENTRAL PARK, NY US 2016-01-01 14.0
+#> 3  USW00094728 NY CITY CENTRAL PARK, NY US 2017-01-01 13.5
+#> 4  USW00094728 NY CITY CENTRAL PARK, NY US 2018-01-01 13.3
+#> 5  USW00094728 NY CITY CENTRAL PARK, NY US 2019-01-01 13.1
+#> 6  USW00094728 NY CITY CENTRAL PARK, NY US 2020-01-01 14.1
+#> 7  USW00094728 NY CITY CENTRAL PARK, NY US 2021-01-01 13.8
+#> 8  USW00094728 NY CITY CENTRAL PARK, NY US 2022-01-01 13.5
+#> 9  USW00094728 NY CITY CENTRAL PARK, NY US 2023-01-01 14.4
+#> 10 USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-01 14.4
 options(op)
 # }
 ```

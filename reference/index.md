@@ -1,75 +1,52 @@
 # Package index
 
-## Weather Data
+## Weather
 
-Fetch weather and climate observations
+Daily, monthly and annual weather, and what is usual
 
 - [`noaa_daily()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_daily.md)
-  : Daily weather observations
+  : Daily weather
 - [`noaa_monthly()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_monthly.md)
-  : Monthly weather summaries
+  : Monthly weather
 - [`noaa_annual()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_annual.md)
-  : Annual weather summaries
+  : Annual weather
 - [`noaa_normals()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_normals.md)
-  : Climate normals (1991-2020)
+  : Normal weather, 1991 to 2020
 
-## Tides and Water Levels
+## Tides and the sea
 
-Tide predictions, gauge observations and water temperature from NOAA
-CO-OPS
+Tide predictions, and what NOAA’s gauges measured
 
 - [`noaa_tides()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tides.md)
   : Tide predictions
 - [`noaa_water_level()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_level.md)
-  : Observed water levels
+  : Measured water levels
 - [`noaa_water_temperature()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_temperature.md)
   : Water temperature
-- [`noaa_tide_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.md)
-  : Tide and water-level stations
 
-## Station Discovery
+## Finding a station
 
-Find weather stations, and check what they record
+By place or name, and what each has measured
 
-- [`noaa_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_stations.md)
-  : Search for weather stations
 - [`noaa_nearby()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_nearby.md)
-  : Find stations near a location
+  : Find weather stations near a place
+- [`noaa_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_stations.md)
+  : Find weather stations
 - [`noaa_coverage()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_coverage.md)
-  : Check what a station records, and for how long
+  : What a station has measured, and when
+- [`noaa_tide_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.md)
+  : Find tide stations
 
-## Data Access
-
-Generic data access and discovery
+## Everything else
 
 - [`noaa_get()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_get.md)
-  : Fetch any NCEI dataset
+  : Any dataset from NOAA's data service
 - [`noaa_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datasets.md)
-  : List common NCEI datasets
+  : Common datasets
 - [`noaa_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datatypes.md)
-  : List available data types for a dataset
-
-## Cache
-
-Inspect and clear the local cache
-
-- [`noaa_cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_cache_info.md)
-  : Inspect the readnoaa cache
+  : What a station measures
 - [`noaa_clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_clear_cache.md)
-  : Clear the readnoaa cache
-
-## Package
-
+  : Delete the saved copies of NOAA data
 - [`readnoaa`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-package.md)
   [`readnoaa-package`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-package.md)
-  : readnoaa: Access 'NOAA' Climate and Weather Data
-
-## Deprecated
-
-Old names kept for one release
-
-- [`cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-deprecated.md)
-  [`clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-deprecated.md)
-  [`list_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-deprecated.md)
-  [`list_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-deprecated.md)
-  : Deprecated functions in readnoaa
+  : readnoaa: Download Weather, Climate and Tide Data from 'NOAA'

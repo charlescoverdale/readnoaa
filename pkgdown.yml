@@ -2,12 +2,9 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
-  climate-normals: climate-normals.html
   articles/coast: coast.html
-  finding-stations: finding-stations.html
-  readnoaa: readnoaa.html
   tides: tides.html
-last_built: 2026-12-27T07:33Z
+last_built: 2026-12-29T03:04Z
 urls:
   reference: https://charlescoverdale.github.io/readnoaa/reference
   article: https://charlescoverdale.github.io/readnoaa/articles

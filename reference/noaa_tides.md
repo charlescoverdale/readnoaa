@@ -1,11 +1,10 @@
 # Tide predictions
 
-Returns NOAA's astronomical tide predictions for a CO-OPS station: the
-height of the tide from the harmonic constituents, with no weather
-effects. Predictions are available for past and future dates, so this is
-the function for tide tables and for flagging spring tides ahead of
-time. For what the water actually did, use
-[`noaa_water_level()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_level.md).
+The height of the tide that the sun and the moon should cause, for any
+date, past or future. This is what a tide table shows. Wind and air
+pressure also move the water:
+[`noaa_water_level()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_level.md)
+gives the level that was measured.
 
 ## Usage
 
@@ -14,7 +13,7 @@ noaa_tides(
   station,
   start_date,
   end_date,
-  interval = c("hilo", "h", "6"),
+  interval = "hilo",
   datum = "MLLW",
   units = "metric",
   tz = "UTC",
@@ -23,86 +22,86 @@ noaa_tides(
 )
 ```
 
+## Source
+
+NOAA CO-OPS, [Data
+API](https://api.tidesandcurrents.noaa.gov/api/prod/).
+
 ## Arguments
 
 - station:
 
-  Character. A seven-digit CO-OPS station ID (see
-  [`noaa_tide_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.md)
-  with `type = "tidepredictions"`).
+  One station ID, such as `"9414290"` for San Francisco. Find it with
+  [`noaa_tide_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.md).
 
 - start_date, end_date:
 
-  Character. Start and end dates in `"YYYY-MM-DD"` or `"YYYY-MM"`
-  format, inclusive. A month means its first day as a start and its last
-  day as an end.
+  First and last day **in UTC**, as `"2024-01-31"` or a `Date`. A month,
+  such as `"2024-01"`, means its first day in `start_date` and its last
+  in `end_date`.
 
 - interval:
 
-  Character. `"hilo"` (default) for the times and heights of each high
-  and low tide, `"h"` for hourly, or `"6"` for every six minutes.
+  `"hilo"` for the time and height of each high and low tide, `"h"` for
+  every hour, or `"6"` for every six minutes.
 
 - datum:
 
-  Character. Vertical datum the heights are measured from. Default
-  `"MLLW"` (mean lower low water, the chart datum in the United States).
-  Others include `"MSL"`, `"MHHW"`, `"MLW"`, `"MHW"`, `"STND"` and
-  `"NAVD"`; not every station supports every datum.
+  The level that heights are measured from. The default is `"MLLW"`,
+  mean lower low water, which NOAA's tide tables use. Others are `"MSL"`
+  (mean sea level), `"MHHW"`, `"MHW"`, `"MLW"`, `"STND"` and `"NAVD"`.
+  The Great Lakes use `"IGLD"` or `"LWD"`. Not every station has every
+  one, and [NOAA explains
+  them](https://tidesandcurrents.noaa.gov/datum_options.html).
 
 - units:
 
-  Character. `"metric"` (default, metres) or `"standard"` (feet).
+  `"metric"` (metres, or degrees Celsius) or `"standard"` (feet, or
+  degrees Fahrenheit).
 
 - tz:
 
-  Character. Time zone for the `datetime` column, as an Olson name such
-  as `"America/New_York"`. Default `"UTC"`.
+  Time zone in which to show the times, such as `"America/New_York"`.
+  The default is UTC. It does not change which days are fetched. See
+  [`OlsonNames()`](https://rdrr.io/r/base/timezones.html).
 
 - cache:
 
-  Logical. Cache results locally (default `TRUE`). Predictions never
-  change, so cached copies do not expire.
+  If `TRUE` (the default), save each download and use it again. See
+  [readnoaa-package](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-package.md)
+  for how long.
 
 - refresh:
 
-  Logical. Ignore any cached copy and refetch (default `FALSE`).
+  If `TRUE`, download again even if there is a saved copy.
 
 ## Value
 
-A data frame with columns:
+A data frame with one row for each prediction. The attributes `datum`
+and `units` say what the heights are.
 
 - station:
 
-  Character. Station identifier.
+  Station ID.
 
 - datetime:
 
-  POSIXct. Time of the prediction.
+  Time, a `POSIXct`.
 
 - prediction:
 
-  Numeric. Predicted height above `datum`.
+  Height.
 
 - type:
 
-  Character. `"H"` or `"L"`, for high or low tide (`interval = "hilo"`
-  only).
-
-The `datum` and `units` are stored as attributes.
+  `"H"` for a high tide or `"L"` for a low one, with
+  `interval = "hilo"`.
 
 ## Details
 
-Requests longer than NOAA's per-request limit (one year for 6-minute and
-hourly predictions, ten years for high/low) are split automatically.
-
-Subordinate stations (see `prediction_type` in
-[`noaa_tide_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.md))
-have high/low predictions only; ask for `"h"` or `"6"` at one of their
-`reference_station`s instead.
-
-Dates are interpreted, and times returned, in UTC. Set `tz` to show the
-times in local clock time instead: the instants are unchanged, so this
-is safe across daylight saving changes.
+A long period is split into several requests, about one every two
+seconds: one for each two years of high and low tides, and one for each
+year of the rest.
 
 ## See also
 
@@ -116,69 +115,22 @@ Other tides:
 ``` r
 # \donttest{
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  # High and low tides at San Francisco for a week
-  noaa_tides("9414290", "2026-01-01", "2026-01-07")
-
-  # Hourly predictions shown in local time
-  noaa_tides("9414290", "2026-01-01", "2026-01-02", interval = "h",
-             tz = "America/Los_Angeles")
-})
-#> ℹ Fetching tide predictions for station 9414290
-#> ✔ Fetching tide predictions for station 9414290 [93ms]
-#> 
-#> ℹ Fetching tide predictions for station 9414290
-#> ✔ Fetching tide predictions for station 9414290 [85ms]
-#> 
-#>    station            datetime prediction
-#> 1  9414290 2025-12-31 16:00:00     -0.227
-#> 2  9414290 2025-12-31 17:00:00     -0.007
-#> 3  9414290 2025-12-31 18:00:00      0.298
-#> 4  9414290 2025-12-31 19:00:00      0.637
-#> 5  9414290 2025-12-31 20:00:00      0.972
-#> 6  9414290 2025-12-31 21:00:00      1.243
-#> 7  9414290 2025-12-31 22:00:00      1.387
-#> 8  9414290 2025-12-31 23:00:00      1.378
-#> 9  9414290 2026-01-01 00:00:00      1.249
-#> 10 9414290 2026-01-01 01:00:00      1.081
-#> 11 9414290 2026-01-01 02:00:00      0.971
-#> 12 9414290 2026-01-01 03:00:00      0.983
-#> 13 9414290 2026-01-01 04:00:00      1.126
-#> 14 9414290 2026-01-01 05:00:00      1.372
-#> 15 9414290 2026-01-01 06:00:00      1.663
-#> 16 9414290 2026-01-01 07:00:00      1.928
-#> 17 9414290 2026-01-01 08:00:00      2.106
-#> 18 9414290 2026-01-01 09:00:00      2.138
-#> 19 9414290 2026-01-01 10:00:00      1.968
-#> 20 9414290 2026-01-01 11:00:00      1.580
-#> 21 9414290 2026-01-01 12:00:00      1.034
-#> 22 9414290 2026-01-01 13:00:00      0.446
-#> 23 9414290 2026-01-01 14:00:00     -0.049
-#> 24 9414290 2026-01-01 15:00:00     -0.352
-#> 25 9414290 2026-01-01 16:00:00     -0.436
-#> 26 9414290 2026-01-01 17:00:00     -0.322
-#> 27 9414290 2026-01-01 18:00:00     -0.061
-#> 28 9414290 2026-01-01 19:00:00      0.287
-#> 29 9414290 2026-01-01 20:00:00      0.671
-#> 30 9414290 2026-01-01 21:00:00      1.045
-#> 31 9414290 2026-01-01 22:00:00      1.337
-#> 32 9414290 2026-01-01 23:00:00      1.477
-#> 33 9414290 2026-01-02 00:00:00      1.444
-#> 34 9414290 2026-01-02 01:00:00      1.283
-#> 35 9414290 2026-01-02 02:00:00      1.092
-#> 36 9414290 2026-01-02 03:00:00      0.975
-#> 37 9414290 2026-01-02 04:00:00      0.992
-#> 38 9414290 2026-01-02 05:00:00      1.147
-#> 39 9414290 2026-01-02 06:00:00      1.408
-#> 40 9414290 2026-01-02 07:00:00      1.710
-#> 41 9414290 2026-01-02 08:00:00      1.979
-#> 42 9414290 2026-01-02 09:00:00      2.152
-#> 43 9414290 2026-01-02 10:00:00      2.163
-#> 44 9414290 2026-01-02 11:00:00      1.951
-#> 45 9414290 2026-01-02 12:00:00      1.513
-#> 46 9414290 2026-01-02 13:00:00      0.923
-#> 47 9414290 2026-01-02 14:00:00      0.313
-#> 48 9414290 2026-01-02 15:00:00     -0.176
+try(
+  noaa_tides("9414290", "2026-01-01", "2026-01-03", tz = "America/Los_Angeles")
+)
+#> Downloading tide predictions from NOAA.
+#>    station            datetime prediction type
+#> 1  9414290 2025-12-31 22:26:00      1.401    H
+#> 2  9414290 2026-01-01 02:25:00      0.960    L
+#> 3  9414290 2026-01-01 08:41:00      2.148    H
+#> 4  9414290 2026-01-01 15:54:00     -0.437    L
+#> 5  9414290 2026-01-01 23:18:00      1.484    H
+#> 6  9414290 2026-01-02 03:23:00      0.964    L
+#> 7  9414290 2026-01-02 09:34:00      2.183    H
+#> 8  9414290 2026-01-02 16:42:00     -0.506    L
+#> 9  9414290 2026-01-03 00:04:00      1.540    H
+#> 10 9414290 2026-01-03 04:19:00      0.932    L
+#> 11 9414290 2026-01-03 10:26:00      2.172    H
 options(op)
 # }
 ```

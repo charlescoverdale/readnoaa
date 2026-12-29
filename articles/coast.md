@@ -90,9 +90,9 @@ Gulf gauges, Bulk Terminal and Shell Beach, whose sensors went astray.
 
 ## 2. Sea level is falling in Alaska
 
-Monthly mean sea level goes back to 1900 at the oldest gauges. Four of
-them tell four different stories, because a tide gauge is bolted to
-land, and land moves too.
+Monthly mean sea level goes back to the 1850s at the oldest gauges. The
+four here, from 1900 on, tell four different stories, because a tide
+gauge is bolted to land, and land moves too.
 
 ``` r
 
@@ -155,10 +155,11 @@ sandy[which.max(sandy$water_level),
 peaking at 4.26 m at 9pm on 29 October, 2.8 m above the
 prediction.](figures/coast-sandy-chart-1.png)
 
-Sandy’s timing was the worst case: the predicted high tide was at 8:48pm
-and the surge peaked twelve minutes later. Six hours either way, at low
-tide, the same surge would have topped out about 1.4 metres lower. For
-any gauge and any storm, the same three lines measure the surge.
+Sandy’s timing was the worst case: the predicted high tide was at
+8:48pm, and the water was highest at 9:24pm, by the gauge’s six-minute
+readings. Six hours either way, at low tide, the same surge would have
+topped out about 1.4 metres lower. For any gauge and any storm, the same
+three lines measure the surge.
 
 ## 4. The moon’s pull on Cook Inlet
 
@@ -181,14 +182,14 @@ range(daily_range)
 range swells to about 10.7 m shortly after each new and full moon and
 shrinks to about 5 m between them.](figures/coast-anc-chart-1.png)
 
-The spring tides arrive a day or two after the new and full moons, not
-on them: the ocean takes time to respond to the pull. That lag, the “age
-of the tide”, is visible in every cycle above.
+The spring tides arrive one to three days after the new and full moons,
+not on them: the ocean takes time to respond to the pull. That lag, the
+“age of the tide”, is visible in every cycle above.
 
 ## 5. The sea smooths the seasons
 
 Valdez sits at the head of a fjord off Prince William Sound. The tide
-gauge logs the harbour’s temperature; a weather station 1.4 km away logs
+gauge logs the harbour’s temperature; a weather station 1.3 km away logs
 the air.
 [`noaa_water_temperature()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_water_temperature.md)
 and
@@ -213,7 +214,7 @@ range(air$air_temperature, na.rm = TRUE)
 
 ![Daily mean air and harbour water temperature at Valdez, Alaska, 2023
 to 2025. Air swings from about minus 19 to 17 degrees Celsius; the water
-stays between about 3.5 and 14 degrees and peaks a month
+stays between about 3.5 and 14 degrees and on average peaks a month
 later.](figures/coast-valdez-chart-1.png)
 
 Water holds heat far better than air, so the harbour lags the weather

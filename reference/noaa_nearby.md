@@ -1,7 +1,7 @@
-# Find stations near a location
+# Find weather stations near a place
 
-Searches for weather stations within a given radius of a point, sorted
-by distance. Uses the GHCN-Daily station inventory.
+The stations in GHCN-Daily within some distance of a point, nearest
+first.
 
 ## Usage
 
@@ -12,71 +12,69 @@ noaa_nearby(
   radius_km = 50,
   datatypes = NULL,
   active_since = NULL,
-  limit = 25L,
+  limit = 25,
   cache = TRUE,
   refresh = FALSE,
   element = NULL
 )
 ```
 
+## Source
+
+NOAA National Centers for Environmental Information, [station
+list](https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt)
+and
+[inventory](https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-inventory.txt).
+
 ## Arguments
 
-- lat:
+- lat, lon:
 
-  Numeric. Latitude of the target location.
-
-- lon:
-
-  Numeric. Longitude of the target location, from -180 to 180 or 0 to
-  360.
+  The point, in degrees. South and west are negative.
 
 - radius_km:
 
-  Numeric. Search radius in kilometres (default 50).
+  How far to look, in kilometres.
 
 - datatypes:
 
-  Optional character vector of data type (element) codes, e.g. `"TMAX"`.
-  Only stations reporting all of them are returned.
+  Codes such as `"TMAX"`. Only stations that measure all of them are
+  returned.
 
 - active_since:
 
-  Optional year (e.g. `2024`), or a date given as a `Date` or a
-  `"YYYY-MM-DD"` / `"YYYY-MM"` string. Only stations whose record
-  extends to that year or later are returned. NOAA's inventory records
-  years only, so a date is reduced to its year. When `datatypes` is also
-  given, the test applies to those data types.
+  A year such as `2024`, or a date. Only stations with data in that year
+  or later are returned. NOAA's inventory has years only, so the rest of
+  a date is ignored. With `datatypes`, this applies to those variables.
 
 - limit:
 
-  Integer. Maximum number of results (default 25). Use `Inf` for no
-  limit.
+  The most stations to return. A message says if there were more. Use
+  `Inf` for all.
 
 - cache:
 
-  Logical. Use cached station list if available (default `TRUE`).
+  If `TRUE` (the default), use the saved list if there is one. See
+  [readnoaa-package](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-package.md)
+  for how long.
 
 - refresh:
 
-  Logical. Ignore any cached copy and refetch (default `FALSE`).
+  If `TRUE`, download the list again.
 
 - element:
 
-  Deprecated. Use `datatypes` instead.
+  An old name for `datatypes`, which still works, with a warning.
 
 ## Value
 
-A data frame with the same columns as
-[`noaa_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_stations.md)
-plus:
-
-- distance_km:
-
-  Numeric. Distance from the target point in kilometres.
+A data frame like that of
+[`noaa_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_stations.md),
+with one more column, `distance_km`.
 
 ## See also
 
-Other station discovery:
+Other weather stations:
 [`noaa_coverage()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_coverage.md),
 [`noaa_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_stations.md)
 
@@ -85,23 +83,12 @@ Other station discovery:
 ``` r
 # \donttest{
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  # Stations within 25 km of central London
-  noaa_nearby(51.5, -0.1, radius_km = 25)
-
-  # Only those still reporting maximum temperature recently
-  noaa_nearby(51.5, -0.1, radius_km = 25,
-  datatypes = "TMAX", active_since = 2024)
-})
-#> ℹ Searching for nearby stations
-#> ✔ Searching for nearby stations [2.3s]
-#> 
-#> ℹ Searching for nearby stations
-#> ✔ Searching for nearby stations [176ms]
-#> 
-#>  [1] station      latitude     longitude    elevation    state       
-#>  [6] name         gsn_flag     hcn_crn_flag wmo_id       distance_km 
-#> <0 rows> (or 0-length row.names)
+try(noaa_nearby(51.5, -0.1, radius_km = 25))
+#> Downloading the list of weather stations from NOAA.
+#>       station latitude longitude elevation state      name gsn_flag
+#> 1 UKE00105915  51.5608    0.1789       137  <NA> HAMPSTEAD     <NA>
+#>   hcn_crn_flag wmo_id distance_km
+#> 1         <NA>   <NA>    20.44295
 options(op)
 # }
 ```

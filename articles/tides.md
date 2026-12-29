@@ -2,8 +2,8 @@
 
 NOAA’s Center for Operational Oceanographic Products and Services
 (CO-OPS) runs about 300 tide gauges and publishes tide predictions for
-about 3,500 places on the coasts of the United States, the Great Lakes
-and the Pacific territories. readnoaa covers it with four functions:
+about 3,500 places, most of them on the coasts of the United States,
+some in the Pacific territories. readnoaa covers it with four functions:
 
 - [`noaa_tide_stations()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_tide_stations.md)
   finds stations.
@@ -95,11 +95,11 @@ December in New York. `tz` changes only how times are shown, so requests
 are safe across daylight saving changes.
 
 ![Every predicted high and low water at Fort Pulaski, Georgia, from
-January to March 2027, joined into a zigzag band. The band widens to a
-range of nearly 3 metres a day or so after each new and full moon
-(spring tides) and narrows between them (neap tides). The highest tide,
-2.52 metres above mean lower low water, falls on 23 January, a day after
-the full moon.](figures/tides-spring-chart-1.png)
+January to March 2027, joined into a zigzag band. The band widens a day
+or so after each new and full moon (spring tides), to about 3 metres
+after the full moon of January, and narrows between them (neap tides).
+The highest tide, 2.52 metres above mean lower low water, falls on 23
+January, a day after the full moon.](figures/tides-spring-chart-1.png)
 
 ## Observed water and storm surge
 
@@ -131,8 +131,8 @@ predicted tide, before falling back.](figures/tides-matthew-chart-1.png)
 
 Requests longer than NOAA’s per-call limit (31 days of six-minute data,
 a year of hourly) are split into pieces automatically. Recent data are
-preliminary until NOAA verifies them, so readnoaa does not cache a
-window that ends in the last 60 days.
+preliminary until NOAA verifies them, so readnoaa always downloads the
+last 60 days again.
 
 ## Ninety years of sea level
 
@@ -159,10 +159,9 @@ c(mm_per_year = mm_per_year,
 linear trend of 3.7 millimetres a year, a rise of about 33 centimetres
 over the record.](figures/tides-msl-chart-1.png)
 
-A gauge measures sea level relative to the land it stands on, so its
-trend mixes ocean rise with any vertical land movement. NOAA’s published
-trend for each station accounts for the full record and its gaps; the
-straight line here is a quick check, not a replacement.
+The straight line here is a quick check. NOAA publishes [trends for each
+gauge](https://tidesandcurrents.noaa.gov/sltrends/) and shows how much
+of them comes from land that is rising or sinking.
 
 ## Water temperature
 
@@ -174,8 +173,11 @@ returns hourly readings by default, or every six minutes with
 ``` r
 
 wt <- noaa_water_temperature("8670870", "2020-01-01", "2025-12-31")
-mean(is.na(wt$water_temperature))
-#> [1] 0.01002986
+
+# The share of hours without a reading
+hours <- 24 * (as.numeric(as.Date("2025-12-31") - as.Date("2020-01-01")) + 1)
+1 - sum(!is.na(wt$water_temperature)) / hours
+#> [1] 0.01687956
 
 wt$date <- as.Date(wt$datetime)
 daily <- aggregate(water_temperature ~ date, data = wt, FUN = mean)
@@ -195,11 +197,12 @@ January 2025 to 31.3 degrees on 29 July
 
 Sensors fail and are pulled for maintenance, so gaps are common at some
 stations, sometimes for months; Fort Pulaski’s record is unusually
-complete, with about 1% of hours missing. Missing readings come back as
-`NA` rather than being dropped, and the `x`, `n` and `r` columns carry
-NOAA’s quality flags (maximum, minimum and rate-of-change checks). The
-sensors sit in shallow water by the gauge, so they track the estuary,
-not the open sea.
+complete, with under 2% of hours missing. A missing reading is `NA`, or
+has no row, as in the second half of December 2022, so count the hours
+and not only the `NA`s. The `x`, `n` and `r` columns carry NOAA’s
+quality flags (maximum, minimum and rate-of-change checks). The sensors
+sit in shallow water by the gauge, so they track the estuary, not the
+open sea.
 
 For more from the coastal gauges, see the showcase article [The US coast
 in five

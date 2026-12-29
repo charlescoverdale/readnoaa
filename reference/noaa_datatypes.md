@@ -1,6 +1,7 @@
-# List available data types for a dataset
+# What a station measures
 
-Reports the element codes a station actually records.
+The codes of the variables that a station has in one dataset, to use as
+`datatypes`.
 
 ## Usage
 
@@ -14,76 +15,69 @@ noaa_datatypes(
 )
 ```
 
+## Source
+
+For daily data, NOAA's
+[inventory](https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-inventory.txt).
+
 ## Arguments
 
 - dataset:
 
-  Character. Dataset identifier (e.g. `"daily-summaries"`).
+  Name of the dataset, such as `"daily-summaries"`. See
+  [`noaa_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datasets.md).
 
 - station:
 
-  Character. A station ID to query.
+  One station ID.
 
 - start_date, end_date:
 
-  Optional character dates. For daily, monthly and annual summaries
-  these restrict the result to elements recorded during the window; for
-  other datasets they bound the sample request.
+  Only list variables measured in this period.
 
 - cache:
 
-  Logical. Use cached data if available (default `TRUE`).
+  If `TRUE` (the default), save each download and use it again. See
+  [readnoaa-package](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-package.md)
+  for how long.
 
 ## Value
 
-A character vector of available data type codes.
+Codes in alphabetical order. If nothing is found, there are none, and a
+warning says so.
 
 ## Details
 
-For daily summaries this reads the GHCN-Daily element inventory, which
-states exactly which elements a station reports and over what years.
-That inventory file is around 36 MB, downloaded on first use and cached
-thereafter.
+For `daily-summaries` the codes come from NOAA's inventory, a file of 36
+MB that is downloaded the first time. Many stations stopped measuring
+some things long ago: give `start_date` to leave those out.
+[`noaa_coverage()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_coverage.md)
+shows the years.
 
-The monthly and annual summaries have codes of their own, such as `TAVG`
-and `HTDD`, so for those the station's record is requested and the
-columns that hold data are listed.
-
-For other datasets, where no such inventory exists, a short sample
-request is made and the columns that came back with data are reported.
-The sample window is taken from the end of the requested range, or from
-the recent past when no range is given.
-
-A station's element list spans its entire history, and stations
-routinely stop recording some variables. Supply `start_date` and
-`end_date` to see only the elements whose record overlaps the period you
-care about.
+For other datasets, a sample of the station's data is downloaded and the
+columns with data in them are listed. The sample is the whole record for
+the monthly and annual summaries, and otherwise the 31 days up to
+`end_date`. Without one, they are the 31 days up to ten days ago, or up
+to 20 August 2025 for the datasets that ended that month.
 
 ## See also
 
-[`noaa_coverage()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_coverage.md)
-for the years each element spans.
-
-Other data access:
-[`noaa_cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_cache_info.md),
-[`noaa_clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_clear_cache.md),
-[`noaa_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datasets.md),
-[`noaa_get()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_get.md)
+Other datasets:
+[`noaa_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datasets.md)
 
 ## Examples
 
 ``` r
 # \donttest{
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  # Everything Central Park has ever recorded
-  noaa_datatypes("daily-summaries", "USW00094728")
-
-  # Only what it still records
-  noaa_datatypes("daily-summaries", "USW00094728", start_date = "2025-01-01")
-})
-#>  [1] "AWND" "PGTM" "PRCP" "SNOW" "SNWD" "TMAX" "TMIN" "WDF2" "WDF5" "WSF2"
-#> [11] "WSF5" "WT01" "WT02" "WT03" "WT04" "WT06" "WT08" "WT09"
+try(noaa_datatypes("global-summary-of-the-month", "USW00094728"))
+#> Downloading global-summary-of-the-month (1750-01-01 to 2026-12-19) from NOAA.
+#>  [1] "ADPT" "ASLP" "ASTP" "AWBT" "AWND" "CDSD" "CLDD" "DP01" "DP10" "DP1X"
+#> [11] "DSND" "DSNW" "DT00" "DT32" "DX32" "DX70" "DX90" "DYFG" "DYHF" "DYNT"
+#> [21] "DYSD" "DYSN" "DYTS" "DYXP" "DYXT" "EMNT" "EMSD" "EMSN" "EMXP" "EMXT"
+#> [31] "EVAP" "HDSD" "HTDD" "PRCP" "PSUN" "RHAV" "RHMN" "RHMX" "SNOW" "TAVG"
+#> [41] "TMAX" "TMIN" "TSUN" "WDF1" "WDF2" "WDF5" "WDFG" "WDFM" "WDMV" "WSF1"
+#> [51] "WSF2" "WSF5" "WSFG" "WSFM"
 options(op)
 # }
 ```

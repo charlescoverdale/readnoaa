@@ -1,8 +1,8 @@
-# Clear the readnoaa cache
+# Delete the saved copies of NOAA data
 
-Deletes the data files readnoaa has cached. The next call to any data
-function will download again. Anything else in the cache folder is left
-alone.
+Every download is saved in `tools::R_user_dir("readnoaa", "cache")`, or
+in the folder set with `options(readnoaa.cache_dir = )`. Only files that
+readnoaa saved are deleted. Anything else in the folder is left alone.
 
 ## Usage
 
@@ -12,26 +12,18 @@ noaa_clear_cache()
 
 ## Value
 
-Invisible `NULL`.
+The number of files deleted, invisibly.
 
 ## See also
 
-[`noaa_cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_cache_info.md)
-to inspect the cache before clearing it.
-
-Other data access:
-[`noaa_cache_info()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_cache_info.md),
-[`noaa_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datasets.md),
-[`noaa_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datatypes.md),
-[`noaa_get()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_get.md)
+[readnoaa-package](https://charlescoverdale.github.io/readnoaa/reference/readnoaa-package.md)
+for how long copies are used.
 
 ## Examples
 
 ``` r
-# \donttest{
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 noaa_clear_cache()
-#> ✔ Cache cleared (1 file).
+#> Deleted 1 saved file from /tmp/RtmpHWSDEH/readnoaa.
 options(op)
-# }
 ```
