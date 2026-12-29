@@ -4,7 +4,7 @@ pkgdown_sha: ~
 articles:
   articles/coast: coast.html
   tides: tides.html
-last_built: 2026-12-29T13:10Z
+last_built: 2026-12-29T20:26Z
 urls:
   reference: https://charlescoverdale.github.io/readnoaa/reference
   article: https://charlescoverdale.github.io/readnoaa/articles

@@ -24,6 +24,6 @@ for how long copies are used.
 ``` r
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 noaa_clear_cache()
-#> Deleted 1 saved file from /tmp/RtmpPW9Kdz/readnoaa.
+#> Deleted 1 saved file from /tmp/RtmpWeRCfd/readnoaa.
 options(op)
 ```
