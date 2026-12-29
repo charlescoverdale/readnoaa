@@ -43,7 +43,7 @@ park$DATE <- as.Date(park$DATE)
 park <- noaa_daily("USW00094728", "2024-01", "2024-12", "TMAX")
 ```
 
-There are other packages, and one may suit you better:
+There are several other good packages:
 
 - [worldmet](https://CRAN.R-project.org/package=worldmet) is the one to
   use for hourly weather. It covers more than 30,000 places around the
@@ -62,9 +62,9 @@ There are other packages, and one may suit you better:
   any of these, storms and sea ice included. It was removed from CRAN on
   24 February 2024
 
-`readnoaa` is for daily, monthly and annual weather, the 30-year
-averages called normals, and tides, and for finding the station that has
-them.
+We built `readnoaa` to make everyday weather records easy to get. It
+covers daily, monthly and annual weather, the 30-year averages called
+normals, and tides, and helps you find the station that has them.
 
 ## Installation
 
