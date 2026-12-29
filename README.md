@@ -131,8 +131,8 @@ lists everything that one station has measured, and for which years.
 year <- noaa_annual("USW00094728", "1870-01-01", "2025-12-31", "TAVG")
 
 par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(year$date, year$tavg, type = "l", col = "grey60",
-     main = "Average temperature in Central Park", xlab = "", ylab = "Degrees Celsius")
+plot(year$date, year$tavg, type = "l", col = "grey60", xlab = "", ylab = "Degrees Celsius")
+title("Average temperature in Central Park", adj = 0, font.main = 1)
 lines(year$date, stats::filter(year$tavg, rep(1 / 10, 10), sides = 1), lwd = 3, col = "#c4442f")
 legend("topleft", c("Each year", "Ten years to date"), col = c("grey60", "#c4442f"), lwd = c(1, 3), bty = "n")
 ```
@@ -209,7 +209,8 @@ tide <- noaa_tides("8518750", "2012-10-28", "2012-10-31", interval = "h", tz = "
 
 par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
 plot(sea$datetime, sea$water_level, type = "l", lwd = 3, col = "#1f4e79", ylim = c(-1, 5), yaxs = "i",
-     main = "The sea at the Battery, New York, October 2012", xlab = "", ylab = "Metres above MLLW")
+     xlab = "", ylab = "Metres above MLLW")
+title("The sea at the Battery, New York, October 2012", adj = 0, font.main = 1)
 lines(tide$datetime, tide$prediction, lwd = 2, col = "grey60")
 legend("topright", c("Measured", "Tide table"), col = c("#1f4e79", "grey60"), lwd = c(3, 2), bty = "n")
 ```
