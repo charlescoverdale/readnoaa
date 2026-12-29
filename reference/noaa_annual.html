@@ -120,13 +120,31 @@ default unless you name <code>datatypes</code>.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame like that of <code><a href="noaa_daily.html">noaa_daily()</a></code>, with one row for each station
-and year. <code>date</code> is 1 January. A year that NOAA has nothing for has no row.</p>
+and year. <code>date</code> is 1 January, also for the figures of a year that starts in
+another month. A year that NOAA has nothing for has no row. A year that is only
+partly in the period you ask for is given whole.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>NOAA works these out from the months in <code><a href="noaa_monthly.html">noaa_monthly()</a></code>. The average for a year
 gives every month the same weight, and is missing if a month is missing. Values
 that failed a quality check are left out.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="years-that-do-not-start-in-january">Years that do not start in January<a class="anchor" aria-label="anchor" href="#years-that-do-not-start-in-january"></a></h2>
+
+
+<p>Heating degree days (<code>htdd</code>) are for a heating season. North of the equator the
+figure for 2025 is for July 2024 to June 2025, and at Central Park that is 2,387
+degree days, against 2,567 for the calendar year. South of the equator it is cooling
+degree days (<code>cldd</code>) that run from July to June. The dates of the first and last
+freeze (<code>fzf0</code> to <code>fzf9</code>) are for a year that starts on 1 August. For degree days in a
+calendar year, add up <code><a href="noaa_monthly.html">noaa_monthly()</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="changes-at-the-station">Changes at the station<a class="anchor" aria-label="anchor" href="#changes-at-the-station"></a></h2>
+
+
 <p>The figures are not adjusted for changes at the station, such as a new
 thermometer, a move, or a city that grew around it. A trend can come from any of
 these.</p>

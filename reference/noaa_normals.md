@@ -49,7 +49,8 @@ Normals](https://www.ncei.noaa.gov/products/land-based-station/us-climate-normal
 - start_date, end_date:
 
   For daily and hourly normals, the part of the year you want, as dates
-  in any one year. The default is the whole year.
+  in any one year. The default is the whole year. For December to
+  February, ask for the whole year and keep the rows you need.
 
 - include_flags:
 

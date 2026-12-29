@@ -56,6 +56,9 @@ There are other packages, and one may suit you better:
 - [worldmet](https://CRAN.R-project.org/package=worldmet) is the one to
   use for hourly weather. It covers more than 30,000 places around the
   world, and was updated in November 2026
+- [GHCNr](https://CRAN.R-project.org/package=GHCNr) reads the same daily
+  data from the same NOAA service, and adds them up by month and year
+  itself. `readnoaa` gets NOAA’s own monthly and annual figures
 - [GSODR](https://CRAN.R-project.org/package=GSODR) reads the Global
   Summary of the Day, converts it to metric units, and adds measures of
   humidity. NOAA stopped updating those data on 29 August 2025
@@ -257,7 +260,7 @@ charts](https://charlescoverdale.github.io/readnoaa/articles/coast.html).
 
 | Function | Description |
 |----|----|
-| [`noaa_get()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_get.md) | Any other dataset in the same NOAA service, such as reports from ships, or hourly weather up to August 2025 |
+| [`noaa_get()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_get.md) | Any other dataset in the same NOAA service, such as reports from ships, or hourly weather in the United States |
 | [`noaa_datasets()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datasets.md) | The common datasets |
 | [`noaa_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datatypes.md) | The codes of what a station measures |
 | [`noaa_clear_cache()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_clear_cache.md) | Delete the files that the package has saved |
@@ -270,9 +273,10 @@ charts](https://charlescoverdale.github.io/readnoaa/articles/coast.html).
 - **How recent.** Stations in the United States are a few days to a week
   behind. Others can be months behind, or closed.
   [`noaa_coverage()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_coverage.md)
-  shows the last year of each. The hourly weather in
-  [`noaa_get()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_get.md)
-  ends in August 2025, when NOAA replaced those datasets
+  shows the last year of each. NOAA replaced its older hourly datasets
+  in August 2025. For hourly weather since then, use
+  `noaa_get("local-climatological-data-v2", ...)`, which is mostly for
+  stations in the United States
 - **Doubtful values.** NOAA checks every daily value and marks the ones
   that fail, but publishes them all. So does
   [`noaa_daily()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_daily.md):
@@ -282,9 +286,15 @@ charts](https://charlescoverdale.github.io/readnoaa/articles/coast.html).
   north-west London, is listed to the east of Greenwich
 - **Units.** Metric unless you ask for `units = "standard"`. Normals are
   always in degrees Fahrenheit and inches
+- **Heating degree days** in
+  [`noaa_annual()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_annual.md)
+  are for a season: north of the equator, 2025 is July 2024 to
+  June 2025. For a calendar year, add up
+  [`noaa_monthly()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_monthly.md)
 - **Time.** Tides and water levels are in UTC unless you give `tz`. So
-  is the hourly weather in the dataset `global-hourly`, but
-  `local-climatological-data` is in the station’s standard time
+  is the hourly weather in the dataset `global-hourly`, but both
+  editions of `local-climatological-data` are in the station’s standard
+  time
 - **Saved files.** Downloads are kept in
   `tools::R_user_dir("readnoaa", "cache")` and used for 30 days, or for
   one day if they are recent. Tide predictions are kept for good.

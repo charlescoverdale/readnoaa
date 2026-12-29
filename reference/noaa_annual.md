@@ -82,8 +82,10 @@ the Month and Global Summary of the Year. How they are made is in the
 
 A data frame like that of
 [`noaa_daily()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_daily.md),
-with one row for each station and year. `date` is 1 January. A year that
-NOAA has nothing for has no row.
+with one row for each station and year. `date` is 1 January, also for
+the figures of a year that starts in another month. A year that NOAA has
+nothing for has no row. A year that is only partly in the period you ask
+for is given whole.
 
 ## Details
 
@@ -91,6 +93,19 @@ NOAA works these out from the months in
 [`noaa_monthly()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_monthly.md).
 The average for a year gives every month the same weight, and is missing
 if a month is missing. Values that failed a quality check are left out.
+
+## Years that do not start in January
+
+Heating degree days (`htdd`) are for a heating season. North of the
+equator the figure for 2025 is for July 2024 to June 2025, and at
+Central Park that is 2,387 degree days, against 2,567 for the calendar
+year. South of the equator it is cooling degree days (`cldd`) that run
+from July to June. The dates of the first and last freeze (`fzf0` to
+`fzf9`) are for a year that starts on 1 August. For degree days in a
+calendar year, add up
+[`noaa_monthly()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_monthly.md).
+
+## Changes at the station
 
 The figures are not adjusted for changes at the station, such as a new
 thermometer, a move, or a city that grew around it. A trend can come

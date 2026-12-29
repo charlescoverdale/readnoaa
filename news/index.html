@@ -82,6 +82,8 @@
 <li>
 <code>noaa_get("local-climatological-data")</code> gives 0 for a trace of rain or snow, as the daily data do, and keeps numbers that have a letter after them, such as <code>"2.82V"</code>. Both were <code>NA</code>: 131 of the 953 hourly readings of rain at Central Park in January 2024. Its times are local, not UTC, and a message says so.</li>
 <li>
+<code>noaa_get("global-marine")</code> gives the heights of waves and swell in metres, or feet in standard units. NOAA sends them as a number of half metres in both, so a wave of 2 metres was 4.</li>
+<li>
 <code><a href="../reference/noaa_get.html">noaa_get()</a></code> takes <code>bbox</code> in the order that its help page gives. NOAA refused that order, so <code>global-marine</code> could not be used.</li>
 <li>
 <code><a href="../reference/noaa_stations.html">noaa_stations()</a></code> and <code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> find stations on both sides of the 180 degree line, and near the poles. Within 300 km of Fiji (longitude 179.9) there are 22, not 18.</li>
@@ -94,15 +96,20 @@
 <h3 id="new-development-version">New<a class="anchor" aria-label="anchor" href="#new-development-version"></a></h3>
 <ul><li>
 <code><a href="../reference/noaa_tides.html">noaa_tides()</a></code> gives tide predictions, <code><a href="../reference/noaa_water_level.html">noaa_water_level()</a></code> and <code><a href="../reference/noaa_water_temperature.html">noaa_water_temperature()</a></code> what NOAA’s gauges measured, and <code><a href="../reference/noaa_tide_stations.html">noaa_tide_stations()</a></code> finds the station.</li>
+<li>
+<code>noaa_get("local-climatological-data-v2")</code> has hourly weather since August 2025, in metric units throughout. The help said that there was none.</li>
 <li>If NOAA’s website is down, an old saved copy is used, with a warning that gives its date. It was an error.</li>
 <li>
-<code><a href="../reference/noaa_datasets.html">noaa_datasets()</a></code> says which three datasets NOAA stopped updating in August 2025, the hourly weather among them.</li>
+<code><a href="../reference/noaa_datasets.html">noaa_datasets()</a></code> says which three datasets NOAA stopped updating in August 2025.</li>
 <li>A web page, or a file that NOAA has changed, is never taken for data. The message says what could not be fetched, from where, and what to do.</li>
 <li>A wrong input stops at once, with a message that names the argument.</li>
 <li>A code or a station without data is named in a warning, and so is text that was lost from a column of numbers.</li>
 <li>
 <code><a href="../reference/noaa_stations.html">noaa_stations()</a></code> and <code><a href="../reference/noaa_nearby.html">noaa_nearby()</a></code> say how many stations there were if they show only the first 25.</li>
-<li>The help pages say how to find values that failed NOAA’s checks, what a missing day looks like, and which times are local.</li>
+<li>The help pages say how to find values that failed NOAA’s checks, what a missing day looks like, that a trace of rain is 0, and which times are local. That of <code><a href="../reference/noaa_annual.html">noaa_annual()</a></code> says that heating degree days are for a season that ends in June.</li>
+<li>Station IDs may be in lower case, and one that is given twice counts once.</li>
+<li>
+<code><a href="../reference/noaa_normals.html">noaa_normals()</a></code> with only a <code>start_date</code> runs to the end of that year. After 2020 it stopped with an error about a date that you had not given.</li>
 <li>
 <code>options(readnoaa.quiet = TRUE)</code> turns off the messages.</li>
 </ul></div>

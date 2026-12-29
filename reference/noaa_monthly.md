@@ -83,7 +83,8 @@ the Month and Global Summary of the Year. How they are made is in the
 A data frame like that of
 [`noaa_daily()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_daily.md),
 with one row for each station and month. `date` is the first day of the
-month. A month that NOAA has nothing for has no row.
+month. A month that NOAA has nothing for has no row. A month that is
+only partly in the period you ask for is given whole.
 
 ## Details
 

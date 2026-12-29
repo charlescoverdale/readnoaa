@@ -47,9 +47,9 @@ Service](https://www.ncei.noaa.gov/support/access-data-service-api-user-document
 
 - datatypes:
 
-  Codes of the variables you want. `local-climatological-data` and
-  `coop-hourly-precipitation` have codes in mixed case, such as
-  `"HourlyDryBulbTemperature"`, which must be spelt exactly.
+  Codes of the variables you want. `local-climatological-data` (both
+  editions) and `coop-hourly-precipitation` have codes in mixed case,
+  such as `"HourlyDryBulbTemperature"`, which must be spelt exactly.
 
 - bbox:
 
@@ -97,25 +97,42 @@ is 22.8 degrees Celsius with quality code 5.
 
 **Three of them have ended.** NOAA stopped adding to `global-hourly`,
 `global-summary-of-the-day` and `local-climatological-data` on 29 August
-2025. For hourly weather since then, use the
-[worldmet](https://CRAN.R-project.org/package=worldmet) package.
+2025. For hourly weather since then use `local-climatological-data-v2`,
+which is mostly for stations in the United States. For the rest of the
+world there is the
+[worldmet](https://CRAN.R-project.org/package=worldmet) package: from
+this service, NOAA's newest hourly dataset comes without its dates and
+stations.
 
 Station IDs differ between datasets. The daily, monthly and annual
-summaries and the normals use IDs such as `"USW00094728"`. The hourly
-ones and `global-summary-of-the-day` use IDs such as `"72505394728"`.
+summaries, the normals and `local-climatological-data-v2` use IDs such
+as `"USW00094728"`. The three that have ended use IDs such as
+`"72505394728"`.
 
 ## Times and units
 
-- **`global-hourly` and `global-marine`** have times in UTC.
-  `local-climatological-data` gives the station's local standard time,
-  without daylight saving. R labels it UTC, and a message reminds you.
-  New York is five hours behind UTC.
+- **`global-hourly` and `global-marine`** have times in UTC. Both
+  editions of `local-climatological-data` give the station's local
+  standard time, without daylight saving. R labels it UTC, and a message
+  reminds you. New York is five hours behind UTC.
 
-- **`local-climatological-data`**: a trace of rain or snow (`T`) is 0,
-  as in GHCN-Daily. Letters that NOAA adds to a number, such as `s` for
-  suspect, are removed. In metric units, NOAA leaves degree days,
-  departures from normal and the heaviest short bursts of rain in
-  Fahrenheit and inches.
+- **`local-climatological-data`**, both editions: a trace of rain or
+  snow (`T`) is 0, as in GHCN-Daily. Letters that NOAA adds to a number,
+  such as `s` for suspect, are removed. In the older edition, metric
+  units are not metric throughout. NOAA leaves degree days, departures
+  from normal and the heaviest short bursts of rain in Fahrenheit and
+  inches, and the month's average wind (`awnd`) in miles per hour. Snow
+  is in centimetres there, and in millimetres in version 2 and
+  [`noaa_daily()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_daily.md).
+
+- **`global-marine`**: heights of waves and swell are in metres, or feet
+  in standard units, to the nearest half metre. NOAA sends them as a
+  number of half metres in both, and readnoaa converts them. Their
+  directions are in tens of degrees, from 1 to 36, with 0 for calm and
+  37 or 38 for a confused sea. Wind in standard units is in knots. Other
+  columns, such as `visibility` and `ship_spd`, hold codes that are
+  explained in the [guide to the
+  format](https://www.ncei.noaa.gov/data/international-comprehensive-ocean-atmosphere/v3/doc/R3.0-imma1_short.pdf).
 
 - **`global-summary-of-the-day`**: days are UTC. Metric units are
   degrees Celsius, metres per second, kilometres, hectopascals and

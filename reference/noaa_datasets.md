@@ -53,21 +53,23 @@ noaa_datasets()
 #> 8                     global-hourly
 #> 9         global-summary-of-the-day
 #> 10                    global-marine
-#> 11        local-climatological-data
-#> 12        coop-hourly-precipitation
-#>                                                                             description
-#> 1                             Daily weather observations (TMAX, TMIN, PRCP, SNOW, etc.)
-#> 2                                                          Monthly aggregated summaries
-#> 3                                                           Annual aggregated summaries
-#> 4                                             30-year daily climate normals (1991-2020)
-#> 5                                           30-year monthly climate normals (1991-2020)
-#> 6                               30-year annual and seasonal climate normals (1991-2020)
-#> 7                                            30-year hourly climate normals (1991-2020)
-#> 8                                  Hourly weather observations (ISD), up to August 2025
-#> 9                        Daily summary of global observations (GSOD), up to August 2025
-#> 10                                                          Marine surface observations
-#> 11 Local climatological data (hourly, daily, monthly), in local time, up to August 2025
-#> 12                                            Cooperative observer hourly precipitation
+#> 11     local-climatological-data-v2
+#> 12        local-climatological-data
+#> 13        coop-hourly-precipitation
+#>                                                          description
+#> 1          Daily weather observations (TMAX, TMIN, PRCP, SNOW, etc.)
+#> 2                                       Monthly aggregated summaries
+#> 3                                        Annual aggregated summaries
+#> 4                          30-year daily climate normals (1991-2020)
+#> 5                        30-year monthly climate normals (1991-2020)
+#> 6            30-year annual and seasonal climate normals (1991-2020)
+#> 7                         30-year hourly climate normals (1991-2020)
+#> 8               Hourly weather observations (ISD), up to August 2025
+#> 9     Daily summary of global observations (GSOD), up to August 2025
+#> 10                                       Marine surface observations
+#> 11 Local climatological data (hourly, daily, monthly), in local time
+#> 12                  The older edition of the same, up to August 2025
+#> 13                         Cooperative observer hourly precipitation
 #>               frequency requires
 #> 1                 Daily    dates
 #> 2               Monthly    dates
@@ -80,5 +82,6 @@ noaa_datasets()
 #> 9                 Daily    dates
 #> 10             Variable     bbox
 #> 11 Hourly/Daily/Monthly    dates
-#> 12               Hourly    dates
+#> 12 Hourly/Daily/Monthly    dates
+#> 13               Hourly    dates
 ```

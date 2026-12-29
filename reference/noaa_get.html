@@ -89,8 +89,8 @@ need them.</p></dd>
 
 
 <dt id="arg-datatypes">datatypes<a class="anchor" aria-label="anchor" href="#arg-datatypes"></a></dt>
-<dd><p>Codes of the variables you want. <code>local-climatological-data</code> and
-<code>coop-hourly-precipitation</code> have codes in mixed case, such as
+<dd><p>Codes of the variables you want. <code>local-climatological-data</code> (both
+editions) and <code>coop-hourly-precipitation</code> have codes in mixed case, such as
 <code>"HourlyDryBulbTemperature"</code>, which must be spelt exactly.</p></dd>
 
 
@@ -139,24 +139,34 @@ degrees Celsius with quality code 5.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>Three of them have ended.</strong> NOAA stopped adding to <code>global-hourly</code>,
 <code>global-summary-of-the-day</code> and <code>local-climatological-data</code> on 29 August 2025. For
-hourly weather since then, use the
-<a href="https://CRAN.R-project.org/package=worldmet" class="external-link">worldmet</a> package.</p>
-<p>Station IDs differ between datasets. The daily, monthly and annual summaries and
-the normals use IDs such as <code>"USW00094728"</code>. The hourly ones and
-<code>global-summary-of-the-day</code> use IDs such as <code>"72505394728"</code>.</p>
+hourly weather since then use <code>local-climatological-data-v2</code>, which is mostly for
+stations in the United States. For the rest of the world there is the
+<a href="https://CRAN.R-project.org/package=worldmet" class="external-link">worldmet</a> package: from this service,
+NOAA's newest hourly dataset comes without its dates and stations.</p>
+<p>Station IDs differ between datasets. The daily, monthly and annual summaries, the
+normals and <code>local-climatological-data-v2</code> use IDs such as <code>"USW00094728"</code>. The
+three that have ended use IDs such as <code>"72505394728"</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="times-and-units">Times and units<a class="anchor" aria-label="anchor" href="#times-and-units"></a></h2>
 
 
-<ul><li><p><strong><code>global-hourly</code> and <code>global-marine</code></strong> have times in UTC.
-<code>local-climatological-data</code> gives the station's local standard time, without
+<ul><li><p><strong><code>global-hourly</code> and <code>global-marine</code></strong> have times in UTC. Both editions of
+<code>local-climatological-data</code> give the station's local standard time, without
 daylight saving. R labels it UTC, and a message reminds you. New York is five
 hours behind UTC.</p></li>
-<li><p><strong><code>local-climatological-data</code></strong>: a trace of rain or snow (<code>T</code>) is 0, as in
-GHCN-Daily. Letters that NOAA adds to a number, such as <code>s</code> for suspect, are
-removed. In metric units, NOAA leaves degree days, departures from normal and
-the heaviest short bursts of rain in Fahrenheit and inches.</p></li>
+<li><p><strong><code>local-climatological-data</code></strong>, both editions: a trace of rain or snow (<code>T</code>) is 0,
+as in GHCN-Daily. Letters that NOAA adds to a number, such as <code>s</code> for suspect, are
+removed. In the older edition, metric units are not metric throughout. NOAA leaves
+degree days, departures from normal and the heaviest short bursts of rain in
+Fahrenheit and inches, and the month's average wind (<code>awnd</code>) in miles per hour. Snow
+is in centimetres there, and in millimetres in version 2 and <code><a href="noaa_daily.html">noaa_daily()</a></code>.</p></li>
+<li><p><strong><code>global-marine</code></strong>: heights of waves and swell are in metres, or feet in standard
+units, to the nearest half metre. NOAA sends them as a number of half metres in
+both, and readnoaa converts them. Their directions are in tens of degrees, from 1
+to 36, with 0 for calm and 37 or 38 for a confused sea. Wind in standard units is in
+knots. Other columns, such as <code>visibility</code> and <code>ship_spd</code>, hold codes that are
+explained in the <a href="https://www.ncei.noaa.gov/data/international-comprehensive-ocean-atmosphere/v3/doc/R3.0-imma1_short.pdf" class="external-link">guide to the format</a>.</p></li>
 <li><p><strong><code>global-summary-of-the-day</code></strong>: days are UTC. Metric units are degrees Celsius,
 metres per second, kilometres, hectopascals and millimetres. Standard units are
 degrees Fahrenheit, knots, miles, inches of mercury and inches. <code>frshtt</code> is six

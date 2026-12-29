@@ -120,6 +120,10 @@ A day on which the station reported nothing has no row. A day with some
 readings has `NA` for the others. Count the rows before you add up a
 year of rain.
 
+A trace, too little rain or snow to measure, is 0. With
+`include_flags = TRUE` its first mark is `T`. Central Park had 44 such
+days of rain in 2024.
+
 ## Values that failed a quality check
 
 NOAA runs automatic checks on every value and marks the ones that fail,
