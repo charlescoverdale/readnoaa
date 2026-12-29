@@ -4,25 +4,36 @@
 \name{readnoaa-package}
 \alias{readnoaa}
 \alias{readnoaa-package}
-\title{readnoaa: Access 'NOAA' Climate and Weather Data}
+\title{readnoaa: Download Weather, Climate and Tide Data from 'NOAA'}
 \description{
-Provides clean, tidy access to climate and weather data from the 'National Oceanic and Atmospheric Administration' ('NOAA') via the 'National Centers for Environmental Information' ('NCEI') Data Service API \url{https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation}. Covers daily weather observations, monthly and annual summaries, and 30-year climate normals from over 100,000 stations across 180 countries, plus tide predictions, observed water levels and water temperature from the 'NOAA' 'CO-OPS' API \url{https://api.tidesandcurrents.noaa.gov/api/prod/}. No API key is required. Dedicated functions handle the most common datasets, while a generic fetcher provides access to all 'NCEI' datasets. Station discovery functions help users find stations by location or name. Data is downloaded on first use and cached locally for subsequent calls. This package is not endorsed or certified by 'NOAA'.
+Downloads daily, monthly and annual weather, and the 1991 to 2020 climate normals, from the 'National Oceanic and Atmospheric Administration' ('NOAA') as data frames that are ready to use. Finds the weather stations near a place and shows what each has measured, and for which years. Also downloads tide predictions, measured water levels and water temperatures. No key is needed. Data come from the Data Service of the 'National Centers for Environmental Information' \url{https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation} and from the 'Center for Operational Oceanographic Products and Services' \url{https://api.tidesandcurrents.noaa.gov/api/prod/}. The package is not endorsed by 'NOAA'.
 }
-\section{Package options}{
+\section{Saved copies}{
 
-readnoaa reads these options, set with \code{\link[=options]{options()}}:
+Every download is saved, so asking again is quick and does not bother NOAA. If
+NOAA's website is down, an old copy is used and a warning gives its date. A copy
+is used for:
 \itemize{
-\item \code{readnoaa.quiet}: \code{TRUE} suppresses progress and status messages.
-Warnings and errors are still shown. Defaults to \code{FALSE}.
-\item \code{readnoaa.cache_dir}: the directory used for the local cache. Defaults
-to \code{tools::R_user_dir("readnoaa", "cache")}.
-\item \code{readnoaa.cache_days}: how many days a cached response is reused
-(default 30).
-\item \code{readnoaa.cache_days_recent}: the same for requests ending within the
-last 35 days, which NCEI may still be filling in (default 1).
-\item \code{readnoaa.timeout}: a hard limit, in seconds, on each request. By
-default a request is abandoned only if the connection takes over 20
-seconds to open or the transfer stalls for 60 seconds.
+\item 30 days for weather data and lists of stations, or for one day if the data end
+in the last 35 days, which NOAA may still be adding to.
+\item 30 days for measured water levels and temperatures. Those of the last 60 days
+are always downloaded again, because NOAA has not checked them yet.
+\item For ever for tide predictions, which do not change.
+}
+
+\code{refresh = TRUE} downloads again, \code{cache = FALSE} saves nothing, and
+\code{\link[=noaa_clear_cache]{noaa_clear_cache()}} deletes every copy.
+}
+
+\section{Options}{
+
+Set these with \code{\link[=options]{options()}}:
+\itemize{
+\item \code{readnoaa.cache_dir}: the folder for saved copies. The default is
+\code{tools::R_user_dir("readnoaa", "cache")}.
+\item \code{readnoaa.cache_days}: use \code{7}, say, in place of the 30 days above.
+\item \code{readnoaa.cache_days_recent}: the same for the one day above.
+\item \code{readnoaa.quiet}: \code{TRUE} for no messages. Warnings and errors still show.
 }
 }
 
@@ -44,14 +55,4 @@ Authors:
 }
 
 }
-\concept{NCEI}
-\concept{NOAA}
-\concept{climate}
-\concept{climate normals}
-\concept{precipitation}
-\concept{sea level}
-\concept{temperature}
-\concept{tides}
-\concept{weather}
-\concept{weather stations}
 \keyword{internal}

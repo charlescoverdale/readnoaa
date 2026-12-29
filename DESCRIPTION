@@ -1,23 +1,21 @@
 Package: readnoaa
-Title: Access 'NOAA' Climate and Weather Data
+Title: Download Weather, Climate and Tide Data from 'NOAA'
 Version: 0.2.2.9000
 Authors@R: person("Charles", "Coverdale",
     email = "charlesfcoverdale@gmail.com",
     role = c("aut", "cre", "cph"),
     comment = c(ORCID = "0009-0005-0405-6153"))
-Description: Provides clean, tidy access to climate and weather data from the
-    'National Oceanic and Atmospheric Administration' ('NOAA') via the 'National
-    Centers for Environmental Information' ('NCEI') Data Service API
-    <https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation>. Covers daily weather
-    observations, monthly and annual summaries, and 30-year climate normals from
-    over 100,000 stations across 180 countries, plus tide predictions,
-    observed water levels and water temperature from the 'NOAA' 'CO-OPS' API
-    <https://api.tidesandcurrents.noaa.gov/api/prod/>. No API key is required.
-    Dedicated functions handle the most common datasets, while a generic fetcher
-    provides access to all 'NCEI' datasets. Station discovery functions help
-    users find stations by location or name. Data is downloaded on first use
-    and cached locally for subsequent calls. This package is not endorsed or
-    certified by 'NOAA'.
+Description: Downloads daily, monthly and annual weather, and the 1991 to 2020
+    climate normals, from the 'National Oceanic and Atmospheric Administration'
+    ('NOAA') as data frames that are ready to use. Finds the weather stations
+    near a place and shows what each has measured, and for which years. Also
+    downloads tide predictions, measured water levels and water temperatures.
+    No key is needed. Data come from the Data Service of the 'National Centers
+    for Environmental Information'
+    <https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation>
+    and from the 'Center for Operational Oceanographic Products and Services'
+    <https://api.tidesandcurrents.noaa.gov/api/prod/>. The package is not
+    endorsed by 'NOAA'.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-US
@@ -28,7 +26,9 @@ Depends: R (>= 4.1.0)
 Imports:
     cli (>= 3.6.0),
     httr2 (>= 1.2.2),
-    tools
+    rlang,
+    tools,
+    utils
 Suggests:
     ggplot2,
     knitr,

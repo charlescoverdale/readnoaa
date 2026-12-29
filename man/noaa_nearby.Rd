@@ -2,7 +2,12 @@
 % Please edit documentation in R/stations.R
 \name{noaa_nearby}
 \alias{noaa_nearby}
-\title{Find stations near a location}
+\title{Find weather stations near a place}
+\source{
+NOAA National Centers for Environmental Information,
+\href{https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt}{station list} and
+\href{https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-inventory.txt}{inventory}.
+}
 \usage{
 noaa_nearby(
   lat,
@@ -10,68 +15,51 @@ noaa_nearby(
   radius_km = 50,
   datatypes = NULL,
   active_since = NULL,
-  limit = 25L,
+  limit = 25,
   cache = TRUE,
   refresh = FALSE,
   element = NULL
 )
 }
 \arguments{
-\item{lat}{Numeric. Latitude of the target location.}
+\item{lat, lon}{The point, in degrees. South and west are negative.}
 
-\item{lon}{Numeric. Longitude of the target location, from -180 to 180
-or 0 to 360.}
+\item{radius_km}{How far to look, in kilometres.}
 
-\item{radius_km}{Numeric. Search radius in kilometres (default 50).}
+\item{datatypes}{Codes such as \code{"TMAX"}. Only stations that measure all of them are
+returned.}
 
-\item{datatypes}{Optional character vector of data type (element) codes,
-e.g. \code{"TMAX"}. Only stations reporting all of them are returned.}
+\item{active_since}{A year such as \code{2024}, or a date. Only stations with data in
+that year or later are returned. NOAA's inventory has years only, so the rest
+of a date is ignored. With \code{datatypes}, this applies to those variables.}
 
-\item{active_since}{Optional year (e.g. \code{2024}), or a date given as a
-\code{Date} or a \code{"YYYY-MM-DD"} / \code{"YYYY-MM"} string. Only stations whose
-record extends to that year or later are returned. NOAA's inventory
-records years only, so a date is reduced to its year. When \code{datatypes}
-is also given, the test applies to those data types.}
+\item{limit}{The most stations to return. A message says if there were more. Use
+\code{Inf} for all.}
 
-\item{limit}{Integer. Maximum number of results (default 25). Use \code{Inf}
-for no limit.}
+\item{cache}{If \code{TRUE} (the default), use the saved list if there is one. See
+\link{readnoaa-package} for how long.}
 
-\item{cache}{Logical. Use cached station list if available
-(default \code{TRUE}).}
+\item{refresh}{If \code{TRUE}, download the list again.}
 
-\item{refresh}{Logical. Ignore any cached copy and refetch (default
-\code{FALSE}).}
-
-\item{element}{Deprecated. Use \code{datatypes} instead.}
+\item{element}{An old name for \code{datatypes}, which still works, with a warning.}
 }
 \value{
-A data frame with the same columns as \code{\link[=noaa_stations]{noaa_stations()}} plus:
-\describe{
-\item{distance_km}{Numeric. Distance from the target point in
-kilometres.}
-}
+A data frame like that of \code{\link[=noaa_stations]{noaa_stations()}}, with one more column,
+\code{distance_km}.
 }
 \description{
-Searches for weather stations within a given radius of a point,
-sorted by distance. Uses the GHCN-Daily station inventory.
+The stations in GHCN-Daily within some distance of a point, nearest first.
 }
 \examples{
 \donttest{
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  # Stations within 25 km of central London
-  noaa_nearby(51.5, -0.1, radius_km = 25)
-
-  # Only those still reporting maximum temperature recently
-  noaa_nearby(51.5, -0.1, radius_km = 25,
-  datatypes = "TMAX", active_since = 2024)
-})
+try(noaa_nearby(51.5, -0.1, radius_km = 25))
 options(op)
 }
 }
 \seealso{
-Other station discovery:
+Other weather stations:
 \code{\link[=noaa_coverage]{noaa_coverage()}},
 \code{\link[=noaa_stations]{noaa_stations()}}
 }
-\concept{station discovery}
+\concept{weather stations}

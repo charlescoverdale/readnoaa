@@ -2,7 +2,12 @@
 % Please edit documentation in R/stations.R
 \name{noaa_stations}
 \alias{noaa_stations}
-\title{Search for weather stations}
+\title{Find weather stations}
+\source{
+NOAA National Centers for Environmental Information,
+\href{https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt}{station list} and
+\href{https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-inventory.txt}{inventory}.
+}
 \usage{
 noaa_stations(
   bbox = NULL,
@@ -10,89 +15,71 @@ noaa_stations(
   datatypes = NULL,
   active_since = NULL,
   regex = FALSE,
-  limit = 25L,
+  limit = 25,
   cache = TRUE,
   refresh = FALSE,
   element = NULL
 )
 }
 \arguments{
-\item{bbox}{Optional numeric vector of length 4 defining a bounding box:
-\code{c(south_lat, west_lon, north_lat, east_lon)}. For a box across the 180
-degree line, give a western longitude greater than the eastern one, as
-in \code{c(-20, 177, -15, -178)}, or count up to 360.}
+\item{bbox}{An area, as \code{c(south, west, north, east)} in degrees. For an area
+across the 180 degree line, west is greater than east, as in
+\code{c(-20, 177, -15, -178)}.}
 
-\item{text}{Optional character string to search station names
-(case-insensitive). Matched literally unless \code{regex = TRUE}.}
+\item{text}{Part of a station's name, in upper or lower case.}
 
-\item{datatypes}{Optional character vector of data type (element) codes,
-e.g. \code{"TMAX"}. Only stations reporting all of them are returned.}
+\item{datatypes}{Codes such as \code{"TMAX"}. Only stations that measure all of them are
+returned.}
 
-\item{active_since}{Optional year (e.g. \code{2024}), or a date given as a
-\code{Date} or a \code{"YYYY-MM-DD"} / \code{"YYYY-MM"} string. Only stations whose
-record extends to that year or later are returned. NOAA's inventory
-records years only, so a date is reduced to its year. When \code{datatypes}
-is also given, the test applies to those data types.}
+\item{active_since}{A year such as \code{2024}, or a date. Only stations with data in
+that year or later are returned. NOAA's inventory has years only, so the rest
+of a date is ignored. With \code{datatypes}, this applies to those variables.}
 
-\item{regex}{Logical. Treat \code{text} as a regular expression rather than a
-literal string (default \code{FALSE}).}
+\item{regex}{If \code{TRUE}, \code{text} is a regular expression.}
 
-\item{limit}{Integer. Maximum number of results (default 25). Use \code{Inf}
-for no limit.}
+\item{limit}{The most stations to return. A message says if there were more. Use
+\code{Inf} for all.}
 
-\item{cache}{Logical. Use cached station list if available
-(default \code{TRUE}).}
+\item{cache}{If \code{TRUE} (the default), use the saved list if there is one. See
+\link{readnoaa-package} for how long.}
 
-\item{refresh}{Logical. Ignore any cached copy and refetch (default
-\code{FALSE}).}
+\item{refresh}{If \code{TRUE}, download the list again.}
 
-\item{element}{Deprecated. Use \code{datatypes} instead.}
+\item{element}{An old name for \code{datatypes}, which still works, with a warning.}
 }
 \value{
-A data frame with columns:
+A data frame with one row for each station:
 \describe{
-\item{station}{Character. Station identifier.}
-\item{name}{Character. Station name.}
-\item{latitude}{Numeric. Latitude in decimal degrees.}
-\item{longitude}{Numeric. Longitude in decimal degrees.}
-\item{elevation}{Numeric. Elevation in metres, or \code{NA} where GHCN-Daily
-records none.}
-\item{state}{Character. US state or Canadian province, where applicable.}
-\item{gsn_flag}{Character. \code{"GSN"} for GCOS Surface Network stations.}
-\item{hcn_crn_flag}{Character. \code{"HCN"} or \code{"CRN"} for US Historical
-Climatology Network and Climate Reference Network stations.}
-\item{wmo_id}{Character. Five-digit WMO identifier, where assigned.}
+\item{station}{Station ID, to use in \code{\link[=noaa_daily]{noaa_daily()}} and the others.}
+\item{latitude, longitude}{Position in degrees.}
+\item{elevation}{Height in metres. \code{NA} if NOAA has none.}
+\item{state}{US state or territory, or Canadian province.}
+\item{name}{Name.}
+\item{gsn_flag}{\code{"GSN"} if it is in the GCOS Surface Network.}
+\item{hcn_crn_flag}{\code{"HCN"} or \code{"CRN"} if it is in the U.S. Historical
+Climatology Network or the U.S. Climate Reference Network.}
+\item{wmo_id}{World Meteorological Organization number, if it has one.}
 }
+If no station matches, it has no rows.
 }
 \description{
-Searches the GHCN-Daily station inventory by bounding box or text
-query. The station list (~130,000 stations worldwide) is downloaded
-once and cached locally.
+Search NOAA's list of the stations in GHCN-Daily, by name, area, what they
+measure and how recent their record is.
 }
 \details{
-Set \code{datatypes} or \code{active_since} to restrict results to stations that
-actually report a given variable, or that were still reporting recently.
-Both draw on the GHCN-Daily element inventory, an additional file of
-around 36 MB that is downloaded on first use and cached thereafter.
+The list is downloaded once and saved. \code{datatypes} and \code{active_since} also need
+NOAA's inventory, a file of 36 MB.
 }
 \examples{
 \donttest{
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  # Search for stations in the London area
-  noaa_stations(bbox = c(51.3, -0.5, 51.7, 0.3))
-
-  # Search by name
-  noaa_stations(text = "Heathrow")
-})
+try(noaa_stations(text = "Heathrow"))
 options(op)
 }
 }
 \seealso{
-\code{\link[=noaa_coverage]{noaa_coverage()}} for the full element record of a station.
-
-Other station discovery:
+Other weather stations:
 \code{\link[=noaa_coverage]{noaa_coverage()}},
 \code{\link[=noaa_nearby]{noaa_nearby()}}
 }
-\concept{station discovery}
+\concept{weather stations}

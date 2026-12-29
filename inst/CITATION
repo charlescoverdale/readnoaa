@@ -1,6 +1,6 @@
 bibentry(
   bibtype = "Manual",
-  title   = "readnoaa: Access NOAA Climate and Weather Data",
+  title   = "readnoaa: Download Weather, Climate and Tide Data from NOAA",
   author  = person("Charles", "Coverdale"),
   year    = "2026",
   note    = paste("R package version", meta$Version),
