@@ -1,39 +1,94 @@
+
+<!-- README.md is made from README.Rmd by vignettes/precompute.R. Edit README.Rmd. -->
+
 # readnoaa
 
-[![R-CMD-check](https://github.com/charlescoverdale/readnoaa/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/readnoaa/actions/workflows/R-CMD-check.yaml) [![test-coverage](https://github.com/charlescoverdale/readnoaa/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/charlescoverdale/readnoaa/actions/workflows/test-coverage.yaml) [![CRAN status](https://www.r-pkg.org/badges/version/readnoaa)](https://CRAN.R-project.org/package=readnoaa) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/readnoaa)](https://CRAN.R-project.org/package=readnoaa) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/readnoaa)](https://CRAN.R-project.org/package=readnoaa) [![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+<!-- badges: start -->
 
-**readnoaa** provides clean, tidy access to climate and weather data from [NOAA](https://www.noaa.gov/) (the National Oceanic and Atmospheric Administration) directly from R. No API key required.
+[![CRAN
+status](https://www.r-pkg.org/badges/version/readnoaa)](https://CRAN.R-project.org/package=readnoaa)
+[![CRAN
+downloads](https://cranlogs.r-pkg.org/badges/readnoaa)](https://CRAN.R-project.org/package=readnoaa)
+[![Total
+Downloads](https://cranlogs.r-pkg.org/badges/grand-total/readnoaa)](https://CRAN.R-project.org/package=readnoaa)
+[![R-CMD-check](https://github.com/charlescoverdale/readnoaa/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/readnoaa/actions/workflows/R-CMD-check.yaml)
+[![License:
+MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+<!-- badges: end -->
 
-## What is NOAA?
+Download weather records from around the world, and tides on the coasts
+of the United States, into R from NOAA, the US weather and ocean agency.
 
-The National Oceanic and Atmospheric Administration is a US federal agency responsible for monitoring weather, oceans, and the atmosphere. Its [National Centers for Environmental Information (NCEI)](https://www.ncei.noaa.gov/) is the world's largest archive of weather and climate data, hosting observations from over 100,000 stations across 180 countries, with some records stretching back to the 1700s.
+## A diary that began in 1869
 
-NCEI maintains the [Data Service API](https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation), which provides free, open access to this archive. Unlike many government data APIs, it requires no API key: you can start pulling data immediately.
+On 1 January 1869 the temperature in New York’s Central Park reached
+−1.7°C and fell to −7.2°C. We know because somebody wrote it down. The
+diary has gone on ever since, and its latest entries are from this year.
 
-## Types of data
+It is one of [more than
+100,000](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily),
+from 180 countries and territories, that the National Oceanic and
+Atmospheric Administration (NOAA) has collected. Some go back more than
+175 years. NOAA also measures the height of the sea around the United
+States, and can tell you when high tide will be next year.
 
-NOAA's archive covers a wide range of weather and climate variables. Daily observations include maximum and minimum temperature, precipitation, snowfall, snow depth, and wind speed. Monthly and annual summaries aggregate these into averages and totals. The data spans land-based weather stations, marine buoys, and airport observation sites worldwide.
+All of this is free, and needs no key. Getting at it takes some care:
 
-Beyond current observations, NOAA publishes 30-year climate normals: statistical baselines calculated from the 1991-2020 period that represent typical weather for a given location. These are widely used in agriculture, energy, construction, and climate research to understand how current conditions compare to long-term averages. The archive also includes hourly observations, precipitation data, and local climatological records for more specialised use cases.
+- **Every place has a code.** Central Park is `USW00094728`. The codes
+  are in one very long file, and what each station has measured is in
+  another
+- **Mistakes get no answer.** Ask for a station that does not exist, or
+  misspell the code for temperature, and you get an empty table or an
+  empty column, not an error
+- **Missing values can look like numbers.** Some datasets write -9999 or
+  99.99 for a value that they do not have
+- **Tides are a service of their own,** with other codes, other rules,
+  and a limit on how much you may ask for at once
 
-## Why readnoaa?
+`readnoaa` handles this and gives you a data frame.
 
-readnoaa targets NOAA's current [NCEI Data Service API](https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation), which needs no API key, together with the GHCN-Daily station and element inventories. It focuses on station-based daily, monthly and annual summaries and the 1991-2020 climate normals, and on finding stations by location, name and the variables they actually record.
+## How is this different from what already exists?
 
-Related packages cover neighbouring ground:
+You can ask NOAA yourself. For the highest temperature on each day of
+2024, that looks like this:
 
-| Package | Source | Main focus |
-|---|---|---|
-| [rnoaa](https://github.com/ropensci/rnoaa) | Several NOAA APIs, including Climate Data Online v2 | Archived on CRAN in February 2024; readnoaa covers its GHCN-Daily and normals use cases |
-| [GSODR](https://docs.ropensci.org/GSODR/) | Global Surface Summary of the Day | Cleaned GSOD daily data; NCEI retired GSOD in August 2025 |
-| [worldmet](https://openair-project.github.io/worldmet/) | Integrated Surface Database and GHCN | Hourly surface meteorology, designed to pair with openair |
-| [noaa](https://cran.r-project.org/package=noaa) | Climate Data Online v2 (token required) | Several CDO endpoints through one interface |
+``` r
+# Without readnoaa
+url <- paste0("https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries",
+              "&stations=USW00094728&startDate=2024-01-01&endDate=2024-12-31",
+              "&dataTypes=TMAX&units=metric&format=csv")
+park <- read.csv(url)
+park$DATE <- as.Date(park$DATE)
+# ... then check that you got what you asked for, try again if NOAA is busy,
+# and save the result ...
 
-Choose readnoaa when you want GHCN-Daily summaries or climate normals without an API key, with station discovery and a local cache built in.
+# With readnoaa
+park <- noaa_daily("USW00094728", "2024-01", "2024-12", "TMAX")
+```
+
+There are other packages, and one may suit you better:
+
+- [worldmet](https://CRAN.R-project.org/package=worldmet) is the one to
+  use for hourly weather. It covers more than 30,000 places around the
+  world, and was updated in November 2026
+- [GSODR](https://CRAN.R-project.org/package=GSODR) reads the Global
+  Summary of the Day, converts it to metric units, and adds measures of
+  humidity. NOAA stopped updating those data on 29 August 2025
+- [noaa](https://CRAN.R-project.org/package=noaa) uses Climate Data
+  Online, another NOAA service, which needs a key
+- [rtide](https://CRAN.R-project.org/package=rtide) works out tides for
+  637 US stations on your own computer, without the internet
+- [rnoaa](https://github.com/ropensci/rnoaa) covered more of NOAA than
+  any of these, storms and sea ice included. It was removed from CRAN on
+  24 February 2024
+
+`readnoaa` is for daily, monthly and annual weather, the 30-year
+averages called normals, and tides, and for finding the station that has
+them.
 
 ## Installation
 
-```r
+``` r
 install.packages("readnoaa")
 
 # Or install the development version from GitHub
@@ -41,316 +96,248 @@ install.packages("readnoaa")
 devtools::install_github("charlescoverdale/readnoaa")
 ```
 
-## Quick start
+This page describes the development version. The [change
+log](https://charlescoverdale.github.io/readnoaa/news/) lists what
+differs from the version on CRAN.
 
-### Daily temperature for Central Park, NYC
+## Examples
 
-```r
+Five questions about New York. The same code works elsewhere, though
+tides are for the United States only.
+
+### 1. Which weather station is nearest?
+
+``` r
 library(readnoaa)
 
-df <- noaa_daily("USW00094728", "2024-01-01", "2024-01-31",
-                 datatypes = c("TMAX", "TMIN"))
-head(df, 4)
-#>      station                        name       date tmax tmin
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-01  8.3  1.7
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-02  5.6 -1.6
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-03  6.1  1.1
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-04  7.2 -2.1
+near <- noaa_nearby(40.75, -73.99, radius_km = 20, datatypes = "TMAX", active_since = 2025)
+near[c("station", "name", "distance_km")]
+#>       station                   name distance_km
+#> 1 USW00094728     NY CITY CNTRL PARK    3.659979
+#> 2 USW00014732           LAGUARDIA AP    9.800132
+#> 3 USC00288884           TETERBORO AP   13.326057
+#> 4 USW00094741           TETERBORO AP   13.326057
+#> 5 USC00283704               HARRISON   13.639861
+#> 6 USW00014734 NEWARK LIBERTY INTL AP   16.850359
 ```
 
-### Find stations near London
+`datatypes` and `active_since` leave out stations that never measured
+the temperature, or stopped long ago. `noaa_coverage("USW00094728")`
+lists everything that one station has measured, and for which years.
 
-```r
-near <- noaa_nearby(51.5, -0.1, radius_km = 40)
-near[, c("station", "name", "latitude", "longitude", "distance_km")]
-#>      station      name latitude longitude distance_km
-#>  UKE00105915 HAMPSTEAD  51.5608    0.1789    20.44295
-#>  UKM00003772  HEATHROW  51.4780   -0.4610    25.11402
-#>  UKE00107650  HEATHROW  51.4789    0.4489    38.07617
+### 2. Has the city got warmer?
+
+``` r
+year <- noaa_annual("USW00094728", "1870-01-01", "2025-12-31", "TAVG")
+
+par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
+plot(year$date, year$tavg, type = "l", col = "grey60",
+     main = "Average temperature in Central Park", xlab = "", ylab = "Degrees Celsius")
+lines(year$date, stats::filter(year$tavg, rep(1 / 10, 10), sides = 1), lwd = 3, col = "#c4442f")
+legend("topleft", c("Each year", "Ten years to date"), col = c("grey60", "#c4442f"), lwd = c(1, 3), bty = "n")
 ```
 
-Not every station in the list is still reporting. Add `datatypes` and `active_since` to keep only those that currently record the variable you need:
+<img src="man/figures/README-warmer-1.png" alt="Line chart of the average temperature in Central Park in each year since 1870, with ten-year averages"  />
 
-```r
-near <- noaa_nearby(51.5, -0.1, radius_km = 40,
-                    datatypes = "TMAX", active_since = 2025)
-near[, c("station", "name", "latitude", "longitude", "distance_km")]
-#>      station     name latitude longitude distance_km
-#>  UKM00003772 HEATHROW  51.4780   -0.4610    25.11402
-#>  UKE00107650 HEATHROW  51.4789    0.4489    38.07617
+Yes. The ten years to 2025 were 2.7°C warmer on average than the 1870s.
+But not all of that need be the climate. NOAA [does not
+adjust](https://doi.org/10.1175/JTECH-D-11-00103.1) these records for
+changes at the station, such as a new thermometer or a city that grew up
+around it.
+
+### 3. How much rain is normal?
+
+`noaa_normals()` gives the average for 1991 to 2020, in inches and
+degrees Fahrenheit, as NOAA publishes it. Here it is next to 2024:
+
+``` r
+normal <- noaa_normals("USW00094728", "monthly", "MLY-PRCP-NORMAL")
+rain <- noaa_monthly("USW00094728", "2024-01", "2024-12", "PRCP")
+
+data.frame(month = month.abb, normal_mm = round(normal$mly_prcp_normal * 25.4), rain_2024_mm = rain$prcp)
+#>    month normal_mm rain_2024_mm
+#> 1    Jan        92        134.1
+#> 2    Feb        81         52.1
+#> 3    Mar       109        230.3
+#> 4    Apr       104         88.3
+#> 5    May       101        104.4
+#> 6    Jun       115         43.4
+#> 7    Jul       117        106.7
+#> 8    Aug       116        178.2
+#> 9    Sep       109         40.1
+#> 10   Oct       111          0.3
+#> 11   Nov        91         85.0
+#> 12   Dec       111        115.1
 ```
 
-GHCN-Daily lists some stations from the European Climate Assessment (IDs beginning `UKE`) with the longitude sign reversed. Hampstead (`UKE00105915`) and the second Heathrow entry (`UKE00107650`) are west of Greenwich, not east of it as their metadata say, so their distances are computed from coordinates that are wrong at source. The `UKM` Heathrow entry is correct.
+About 111 mm falls in a normal October. In October 2024 there was 0.3
+mm.
 
-### Monthly precipitation summary
+### 4. When is high tide?
 
-```r
-df <- noaa_monthly("USW00094728", "2024-01", "2024-12", datatypes = "PRCP")
-head(df, 3)
-#>      station                        name       date  prcp
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-01 134.1
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-02-01  52.1
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-03-01 230.3
-```
+Tide stations have codes of their own. `noaa_tide_stations()` finds
+them, and `noaa_tides()` works for any date, past or future:
 
-### Climate normals
+``` r
+noaa_tide_stations(lat = 40.75, lon = -73.99, radius_km = 20)[c("station", "name", "distance_km")]
+#>   station        name distance_km
+#> 1 8518750 The Battery        5.86
 
-```r
-nrm <- noaa_normals("USW00094728", "monthly",
-                    datatypes = c("MLY-TAVG-NORMAL", "MLY-PRCP-NORMAL"))
-# Normals are published in US customary units: inches and Fahrenheit
-head(nrm[, c("station", "month", "mly_prcp_normal", "mly_tavg_normal")], 3)
-#>      station month mly_prcp_normal mly_tavg_normal
-#>  USW00094728     1            3.64            33.7
-#>  USW00094728     2            3.19            35.9
-#>  USW00094728     3            4.29            42.8
-```
-
-Normals carry a climatological pseudo-date rather than a calendar date (`"01"` for a month, `"01-31"` for a day of the year), so integer `month`, `day`, and `hour` columns are added alongside for filtering and joining. Four periods are available: `"monthly"`, `"daily"`, `"hourly"`, and `"annual"`. The daily and hourly periods accept `start_date` and `end_date` to narrow the window.
-
-The NCEI normals datasets are published in US customary units (Fahrenheit and inches), and unlike the observational functions `noaa_normals()` has no metric option: asked for metric units, the API converts some variables and not others (monthly average temperature stays in Fahrenheit) and turns temperature ranges negative, so the package always requests the published units.
-
-### Multiple stations in one call
-
-```r
-df <- noaa_monthly(c("USW00094728", "USW00023174", "USW00094846"),
-                   "2024-01", "2024-03", datatypes = "PRCP")
-head(df, 4)
-#>      station                                     name       date  prcp
-#>  USW00023174 LOS ANGELES INTERNATIONAL AIRPORT, CA US 2024-01-01  49.6
-#>  USW00023174 LOS ANGELES INTERNATIONAL AIRPORT, CA US 2024-02-01 254.7
-#>  USW00023174 LOS ANGELES INTERNATIONAL AIRPORT, CA US 2024-03-01  83.5
-#>  USW00094728              NY CITY CENTRAL PARK, NY US 2024-01-01 134.1
-```
-
-### Annual temperature trends
-
-```r
-df <- noaa_annual("USW00094728", "2020-01-01", "2024-01-01",
-                  datatypes = "TAVG")
-head(df, 3)
-#>      station                        name       date tavg
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2020-01-01 14.1
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2021-01-01 13.8
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2022-01-01 13.5
-```
-
-### Tides and water levels
-
-```r
-# High and low tides at Fort Pulaski, Georgia, in local time
-noaa_tides("8670870", "2027-01-01", "2027-01-02", tz = "America/New_York")
+noaa_tides("8518750", "2027-06-01", "2027-06-02", tz = "America/New_York")
 #>   station            datetime prediction type
-#> 1 8670870 2026-12-31 20:27:00      0.051    L
-#> 2 8670870 2027-01-01 02:53:00      2.052    H
-#> 3 8670870 2027-01-01 09:16:00      0.185    L
-#> 4 8670870 2027-01-01 15:00:00      1.835    H
-#> ...
-
-# Hourly observed water level at San Francisco
-noaa_water_level("9414290", "2025-01-01", "2025-01-31")
-
-# Hourly water temperature at Valdez, Alaska
-noaa_water_temperature("9454240", "2025-08-01", "2025-08-31")
-#>   station            datetime water_temperature x n r
-#> 1 9454240 2025-08-01 00:00:00              13.4 0 0 0
-#> 2 9454240 2025-08-01 01:00:00              13.4 0 0 0
-#> ...
+#> 1 8518750 2027-06-01 00:10:00      0.218    L
+#> 2 8518750 2027-06-01 05:49:00      1.259    H
+#> 3 8518750 2027-06-01 12:02:00      0.140    L
+#> 4 8518750 2027-06-01 18:10:00      1.592    H
+#> 5 8518750 2027-06-02 01:00:00      0.115    L
+#> 6 8518750 2027-06-02 06:43:00      1.304    H
+#> 7 8518750 2027-06-02 12:49:00      0.092    L
+#> 8 8518750 2027-06-02 18:56:00      1.700    H
 ```
 
-Tide stations use their own seven-digit IDs: find them with
-`noaa_tide_stations()` (water temperature sensors with
-`type = "watertemp"`). See the "Tides and water levels" vignette.
+Heights are in metres above the average of the lowest tide of each day
+(`"MLLW"`), as in NOAA’s own tide tables. `datum` chooses another level.
 
-### Hourly data with the generic fetcher
+### 5. How high did Hurricane Sandy push the sea?
 
-`noaa_get()` reaches any NCEI dataset, including those without a dedicated function. Note that the hourly datasets use ISD station identifiers rather than the GHCN-Daily identifiers used elsewhere, and their `date` column is a `POSIXct` timestamp in UTC. The exception is `local-climatological-data`, whose times are the station's local standard time.
+`noaa_water_level()` gives what the gauge measured. Take away the tide,
+and what is left is the storm:
 
-```r
-df <- noaa_get("global-hourly", station = "72505394728",
-               start_date = "2024-07-01", end_date = "2024-07-01",
-               datatypes = c("TMP", "WND"))
-df[1:3, c("station", "date", "tmp", "wnd")]
-#>      station                date     tmp            wnd
-#>  72505394728 2024-07-01 00:04:00 +0228,5 999,9,C,0000,5
-#>  72505394728 2024-07-01 00:41:00 +0228,5 999,9,C,0000,5
-#>  72505394728 2024-07-01 00:49:00 +0230,5 999,9,V,0015,5
+``` r
+sea <- noaa_water_level("8518750", "2012-10-28", "2012-10-31", tz = "America/New_York")
+tide <- noaa_tides("8518750", "2012-10-28", "2012-10-31", interval = "h", tz = "America/New_York")
+
+par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
+plot(sea$datetime, sea$water_level, type = "l", lwd = 3, col = "#1f4e79", ylim = c(-1, 5), yaxs = "i",
+     main = "The sea at the Battery, New York, October 2012", xlab = "", ylab = "Metres above MLLW")
+lines(tide$datetime, tide$prediction, lwd = 2, col = "grey60")
+legend("topright", c("Measured", "Tide table"), col = c("#1f4e79", "grey60"), lwd = c(3, 2), bty = "n")
 ```
 
-## Finding stations
+<img src="man/figures/README-sandy-1.png" alt="Line chart of the measured and predicted height of the sea at the southern tip of Manhattan from 28 to 31 October 2012"  />
 
-Every NOAA data request needs a station ID. There are three ways to work with them.
+At 9:00pm on 29 October 2012 the water was 4.3 metres above the usual
+low tide, 2.8 metres more than the tide alone would have given.
 
-**1. Search by location** using `noaa_nearby()`:
-
-```r
-syd <- noaa_nearby(-33.87, 151.21, radius_km = 30,
-                   datatypes = "TMAX", active_since = 2025)
-syd[, c("station", "name", "wmo_id", "distance_km")]
-#>      station                           name wmo_id distance_km
-#>  ASN00066196 SYDNEY HARBOUR (WEDDING CAKE W  95766    5.859814
-#>  ASN00066037             SYDNEY AIRPORT AMO  94767    9.162697
-#>  ASN00066194      CANTERBURY RACECOURSE AWS  94766    9.760497
-#>  ASN00066124 PARRAMATTA NORTH (MASONS DRIVE  94764   19.748268
-#>  ASN00066059               TERREY HILLS AWS  94759   19.976242
-#>  ASN00066137          BANKSTOWN AIRPORT AWS  94765   21.319963
-```
-
-**2. Search by name or bounding box** using `noaa_stations()`:
-
-```r
-noaa_stations(text = "Heathrow")[, c("station", "name", "latitude", "longitude", "wmo_id")]
-#>      station     name latitude longitude wmo_id
-#>  UKE00107650 HEATHROW  51.4789    0.4489   <NA>
-#>  UKM00003772 HEATHROW  51.4780   -0.4610  03772
-
-# Search by bounding box (south, west, north, east)
-noaa_stations(bbox = c(35, -120, 40, -115))
-```
-
-Text is matched literally, so punctuation in a station name is safe. Pass `regex = TRUE` if you want a regular expression instead.
-
-**3. Check what a station records** using `noaa_coverage()`:
-
-```r
-noaa_coverage("USW00094728", datatypes = c("TMAX", "TMIN", "PRCP", "SNOW"))
-#>      station element first_year last_year years
-#>  USW00094728    PRCP       1869      2026   158
-#>  USW00094728    SNOW       1869      2026   158
-#>  USW00094728    TMAX       1869      2026   158
-#>  USW00094728    TMIN       1869      2026   158
-```
-
-### How current is the data?
-
-This is the question worth asking before any analysis. NCEI publishes US station data with a lag of only a few days, but coverage elsewhere varies enormously: some international stations lag by months, and others remain in the station list years after they stopped reporting. Sydney Observatory Hill (`ASN00066062`), for example, is still listed but its record ends in 2020.
-
-`noaa_coverage()` reads NOAA's own element inventory and gives you the first and last year for every variable a station records, so you can check before requesting a window the station never covered.
-
-### Common station IDs
-
-| Station | Location |
-|---|---|
-| `USW00094728` | New York City (Central Park) |
-| `USW00023174` | Los Angeles International Airport |
-| `USW00094846` | Chicago O'Hare |
-| `USW00014739` | Boston Logan |
-| `UKM00003772` | London Heathrow |
-| `ASN00066037` | Sydney Airport |
-| `JA000047662` | Tokyo |
-| `GME00111445` | Berlin-Tempelhof |
-| `FRM00007156` | Paris-Montsouris |
-
-## Common variables
-
-| Variable | Code | Unit (metric) | Function |
-|---|---|---|---|
-| Maximum temperature | `TMAX` | °C | `noaa_daily()` |
-| Minimum temperature | `TMIN` | °C | `noaa_daily()` |
-| Precipitation | `PRCP` | mm | `noaa_daily()`, `noaa_monthly()` |
-| Snowfall | `SNOW` | mm | `noaa_daily()` |
-| Snow depth | `SNWD` | mm | `noaa_daily()` |
-| Average temperature | `TAVG` | °C | `noaa_monthly()`, `noaa_annual()` |
-| Wind speed | `AWND` | m/s | `noaa_daily()` |
-| Normal temperature | `MLY-TAVG-NORMAL` | °F | `noaa_normals()` |
-| Normal precipitation | `MLY-PRCP-NORMAL` | inches | `noaa_normals()` |
-
-`noaa_datatypes()` reports what a particular station records, drawn from NOAA's element inventory (or, for datasets other than `daily-summaries`, from the station's own data) rather than the dataset schema. Supply a date window to see only what it still records:
-
-```r
-noaa_datatypes("daily-summaries", "USW00094728")
-#>  [1] "ACMH" "ACSH" "ADPT" "ASLP" "ASTP" "AWBT" "AWND" "DAEV" "DASF" "DAWM"
-#> [11] "EVAP" "FMTM" "MDEV" "MDSF" "MDWM" "PGTM" "PRCP" "PSUN" "RHAV" "RHMN"
-#> [21] "RHMX" "SNOW" "SNWD" "TAVG" "TMAX" "TMIN" "TOBS" "TSUN" "WDF1" "WDF2"
-#> [31] "WDF5" "WDFG" "WDFM" "WDMV" "WESD" "WSF1" "WSF2" "WSF5" "WSFG" "WSFM"
-#> [41] "WT01" "WT02" "WT03" "WT04" "WT05" "WT06" "WT07" "WT08" "WT09" "WT11"
-#> [51] "WT13" "WT14" "WT15" "WT16" "WT17" "WT18" "WT19" "WT21" "WT22"
-
-noaa_datatypes("daily-summaries", "USW00094728", start_date = "2025-01-01")
-#>  [1] "AWND" "PGTM" "PRCP" "SNOW" "SNWD" "TMAX" "TMIN" "WDF2" "WDF5" "WSF2"
-#> [11] "WSF5" "WT01" "WT02" "WT03" "WT04" "WT06" "WT08" "WT09"
-```
-
-By default, a request that does not name `datatypes` drops columns that hold no data at all, because an unfiltered `daily-summaries` request returns the whole GHCN-Daily element set as columns and few stations report more than a handful. Pass `drop_empty = FALSE` to keep them.
-
-## Data quality flags
-
-NCEI applies automated quality control checks to all observations, flagging approximately 0.3% of values. You can include these flags by setting `include_flags = TRUE`:
-
-```r
-noaa_daily("USW00094728", "2024-01-01", "2024-01-05",
-           datatypes = "TMAX", include_flags = TRUE)
-#>      station                        name       date tmax tmax_attributes
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-01  8.3             ,,W
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-02  5.6             ,,W
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-03  6.1             ,,W
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-04  7.2             ,,W
-#>  USW00094728 NY CITY CENTRAL PARK, NY US 2024-01-05  2.8             ,,W
-```
-
-This adds attribute columns alongside each data column containing measurement and quality flag codes. Flags are useful for filtering suspect observations in research workflows.
-
-To include station coordinates (latitude, longitude, elevation) with each observation, use `include_location = TRUE`.
+There is a guide, [Tides and water
+levels](https://charlescoverdale.github.io/readnoaa/articles/tides.html),
+and an article, [The US coast in five
+charts](https://charlescoverdale.github.io/readnoaa/articles/coast.html).
 
 ## Functions
 
+### Weather
+
 | Function | Description |
-|---|---|
-| `noaa_daily()` | Daily weather observations |
-| `noaa_monthly()` | Monthly summaries |
-| `noaa_annual()` | Annual summaries |
-| `noaa_normals()` | 30-year climate normals (1991-2020) |
-| `noaa_get()` | Generic fetcher for any NCEI dataset |
-| `noaa_stations()` | Search for stations by bounding box or text |
-| `noaa_nearby()` | Find stations near a point |
-| `noaa_coverage()` | Which elements a station records, and for which years |
-| `noaa_datasets()` | Curated table of common datasets |
-| `noaa_datatypes()` | Data types a station records |
-| `noaa_tides()` | Tide predictions: high/low, hourly or six-minute |
-| `noaa_water_level()` | Observed water level from tide gauges |
-| `noaa_water_temperature()` | Water temperature from coastal sensors |
-| `noaa_tide_stations()` | Find tide and water-level stations |
-| `noaa_cache_info()` | Inspect the local cache |
-| `noaa_clear_cache()` | Clear the local cache |
+|----|----|
+| `noaa_daily()` | Temperature, rain, snow and wind for each day |
+| `noaa_monthly()` | The same for each month, as averages and totals |
+| `noaa_annual()` | The same for each year |
+| `noaa_normals()` | What is usual for each month, day or hour: averages for 1991 to 2020 |
 
-## Caching
+### Tides and the sea
 
-Data is cached locally in `tools::R_user_dir("readnoaa", "cache")` on first download, and the location can be changed with `options(readnoaa.cache_dir = ...)`.
+| Function | Description |
+|----|----|
+| `noaa_tides()` | Tide predictions for any date |
+| `noaa_water_level()` | Measured height of the water, back to the start of each gauge |
+| `noaa_water_temperature()` | Measured temperature of the water |
 
-Progress messages can be silenced with `options(readnoaa.quiet = TRUE)`. Warnings and errors still show.
+### Finding a station
 
-Cached responses expire, which matters because NCEI publishes recent observations with a lag and continues to revise them. A request whose window reaches into the last five weeks is treated as provisional and expires after a day; older windows are treated as settled and expire after 30 days. Both thresholds are configurable through `readnoaa.cache_days_recent` and `readnoaa.cache_days`.
+| Function               | Description                                      |
+|------------------------|--------------------------------------------------|
+| `noaa_nearby()`        | Weather stations near a place, nearest first     |
+| `noaa_stations()`      | Weather stations by name or area                 |
+| `noaa_coverage()`      | What a station has measured, and for which years |
+| `noaa_tide_stations()` | Tide stations by state, name, area or distance   |
 
-Any single call can bypass the cache with `refresh = TRUE`, or skip it entirely with `cache = FALSE`. `noaa_cache_info()` lists what is currently stored along with its age, and `noaa_clear_cache()` deletes it (only files readnoaa wrote; anything else in the folder is left alone).
+### Everything else
 
-Responses that contain no observations are never cached, so a request made while NCEI is still publishing a window will not freeze that gap in place.
+| Function | Description |
+|----|----|
+| `noaa_get()` | Any other dataset in the same NOAA service, such as hourly weather or reports from ships |
+| `noaa_datasets()` | The common datasets |
+| `noaa_datatypes()` | The codes of what a station measures |
+| `noaa_clear_cache()` | Delete the files that the package has saved |
 
-## Data sources
+### Good to know
 
-Daily observations come from the [Global Historical Climatology Network - Daily (GHCN-Daily)](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily), which integrates data from over 100,000 stations across 180 countries. Monthly and annual summaries are derived from the Global Summary of the Month and Year datasets. Climate normals follow the WMO guidelines (WMO-No. 1203, *Guidelines on the Calculation of Climate Normals*) for calculating 30-year averages.
+- **Missing days.** A day on which a station reported nothing has no
+  row. A day with some readings has `NA` for the others. Count the rows
+  before you add up a year
+- **How recent.** Stations in the United States are a few days behind.
+  Others can be months behind, or closed. `noaa_coverage()` shows the
+  last year of each
+- **Doubtful values.** NOAA checks every daily value and marks the ones
+  that fail, but publishes them all. So does `noaa_daily()`:
+  `include_flags = TRUE` adds the marks, and its help page shows how to
+  remove those values. Monthly and annual figures leave them out
+- **Positions.** They are NOAA’s, and a few are wrong. Hampstead, in
+  north-west London, is listed to the east of Greenwich
+- **Units.** Metric unless you ask for `units = "standard"`. Normals are
+  always in degrees Fahrenheit and inches
+- **Time.** Tides, water levels and hourly weather are in UTC, and `tz`
+  shows tides and water levels in local time. The dataset
+  `local-climatological-data` is in the station’s standard time
+- **Saved files.** Downloads are kept in
+  `tools::R_user_dir("readnoaa", "cache")` and used for 30 days, or for
+  one day if they are recent. Tide predictions are kept for good.
+  `refresh = TRUE` downloads again
+- **When NOAA is down,** you get the saved copy and a warning with its
+  date
+- **Speed.** The package sends about one request every two seconds.
+  Fifty years of daily weather take two minutes, and fifty years of
+  monthly weather take a moment
 
-Station discovery uses the GHCN-Daily station list, and `noaa_coverage()` uses the GHCN-Daily element inventory. The inventory is around 36 MB, so it is downloaded only when a coverage-aware function needs it, and cached thereafter.
+## Academic references
+
+- Menne, M. J., Durre, I., Vose, R. S., Gleason, B. E. and
+  Houston, T. G. (2012). An overview of the Global Historical
+  Climatology Network-Daily database. *Journal of Atmospheric and
+  Oceanic Technology*, 29(7), 897-910.
+  [doi:10.1175/JTECH-D-11-00103.1](https://doi.org/10.1175/JTECH-D-11-00103.1).
+  Where the daily weather comes from and what it cannot tell you. Cite
+  it if you use `noaa_daily()`.
+- Durre, I., Menne, M. J., Gleason, B. E., Houston, T. G. and
+  Vose, R. S. (2010). Comprehensive automated quality assurance of daily
+  surface observations. *Journal of Applied Meteorology and
+  Climatology*, 49(8), 1615-1633.
+  [doi:10.1175/2010JAMC2375.1](https://doi.org/10.1175/2010JAMC2375.1).
+  The checks behind the marks on doubtful values, and how often they are
+  wrong.
+- Arguez, A., Durre, I., Applequist, S., Vose, R. S., Squires, M. F.,
+  Yin, X., Heim, R. R. and Owen, T. W. (2012). NOAA’s 1981-2010 U.S.
+  Climate Normals: An overview. *Bulletin of the American Meteorological
+  Society*, 93(11), 1687-1697.
+  [doi:10.1175/BAMS-D-11-00197.1](https://doi.org/10.1175/BAMS-D-11-00197.1).
+  How normals are worked out, for the edition before the one in
+  `noaa_normals()`.
 
 ## Related packages
 
-| Package | Description |
-|---|---|
-| [`climatekit`](https://github.com/charlescoverdale/climatekit) | Climate indices computed from weather data (frost days, degree days, SPI/SPEI drought, Huglin/Winkler, heat stress) |
-| [`carbondata`](https://github.com/charlescoverdale/carbondata) | Carbon market data (EU/UK ETS, voluntary registries) |
-| [`cer`](https://github.com/charlescoverdale/cer) | Clean Energy Regulator data (Australia) |
+| Package | What it adds |
+|----|----|
+| [climatekit](https://github.com/charlescoverdale/climatekit) | Climate indices, such as frost days and heatwaves, from daily weather |
+| [carbondata](https://github.com/charlescoverdale/carbondata) | Prices and volumes from carbon markets |
+| [worldmet](https://CRAN.R-project.org/package=worldmet) | Hourly weather around the world |
+| [GSODR](https://CRAN.R-project.org/package=GSODR) | The Global Summary of the Day up to August 2025, with measures of humidity |
+| [rtide](https://CRAN.R-project.org/package=rtide) | Tide predictions without the internet |
 
-## Licence and limitations
+## Licence
 
-NOAA data is produced by the US federal government and is in the public domain. There are no restrictions on its use, redistribution, or modification.
+The package is under the MIT licence. It is not made or endorsed by
+NOAA. NOAA’s tide and water level data are [in the public
+domain](https://tidesandcurrents.noaa.gov/disclaimers.html) unless
+marked otherwise. For the weather, NOAA asks you to [cite the
+dataset](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncdc:C00861),
+with the date on which you downloaded it.
 
-The NCEI Data Service API is free and requires no API key, but it does enforce rate limits. This package automatically throttles requests and retries on transient errors. Daily data requests spanning more than one year are automatically split into yearly chunks to avoid API timeouts.
-
-Station coverage varies: some stations have gaps, some record only a few variables, and some stopped reporting years ago while remaining in the station list. Use `noaa_coverage()` to check before relying on a station. This package is not affiliated with or endorsed by NOAA.
-
-## Issues
-
-Please report bugs or requests at <https://github.com/charlescoverdale/readnoaa/issues>.
+Please report problems at [GitHub
+Issues](https://github.com/charlescoverdale/readnoaa/issues).
 
 ## Keywords
 
-NOAA, weather data, climate data, NCEI, GHCN, temperature, precipitation, meteorology, environmental data, API, R package
+NOAA, NCEI, GHCN-Daily, CO-OPS, weather data, climate data, temperature,
+rainfall, snow, climate normals, weather stations, tides, tide
+predictions, water level, sea level, storm surge, water temperature

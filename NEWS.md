@@ -1,130 +1,97 @@
 # readnoaa (development version)
 
-## Bug fixes
+## Cut to fifteen functions
 
-Most of these came from an audit of every exported function against
-NOAA's own files.
+The functions that download data are all here, with four new ones for tides and
+the sea. What went are old names and a list of saved files.
 
-* `noaa_normals()`, and `noaa_get()` for the normals datasets, return `NA`
-  where NCEI publishes its missing code. **Results change**: the code,
-  -9999, was returned as a number, so the mean of JFK's daily median
-  snowfall was -7,868 inches and is now 0.8. The 1981-2010 normals
-  (`noaa_get("normals-daily")` and so on) also use -5555 and -6666, now
-  `NA`, and -7777, now 0: NCEI uses it for a value that rounds to zero.
+| Removed | Use instead |
+|---|---|
+| `list_datasets()` | `noaa_datasets()` |
+| `list_datatypes()` | `noaa_datatypes()` |
+| `clear_cache()` | `noaa_clear_cache()` |
+| `cache_info()`, `noaa_cache_info()` | `list.files(tools::R_user_dir("readnoaa", "cache"))` |
 
-* An end date given as a month means the last day of that month, in every
-  function. **Results change**: it meant the first, so `noaa_daily()` for
-  Central Park from `"2024-01"` to `"2024-12"` stopped on 1 December. It
-  returned 336 days and 1,062.9 mm of rain, and now returns 366 days and
-  1,178.0 mm. The new tide and water functions had the same fault.
+In `noaa_stations()`, `noaa_nearby()` and `noaa_coverage()` the argument `element`
+is now `datatypes`, as in the other functions. The old name still works, with a
+warning.
 
-* `noaa_get("global-summary-of-the-day")` returns metric units, and `NA`
-  for NCEI's missing codes. **Results change**: NCEI's service converts
-  only part of this dataset, codes included. Central Park on 1 January 2024
-  had a temperature of 42.5 and a gust of 514.4 m/s, and now has 5.8 C and
-  `NA`. `frshtt` is text, so `"010000"` keeps its six positions. NCEI drops
-  the thousands digit of station pressure, `stp`: 11.1 is now 1011.1, and
-  999.9, almost always the missing code cut short, is now `NA`.
+## If you used a removed function
 
-* `noaa_get("coop-hourly-precipitation")` returns millimetres, or inches
-  for `units = "standard"`, and `NA` for the missing code. **Results
-  change**: it returned hundredths of an inch whatever `units` said, so 31
-  is now 7.87.
+These faults are in version 0.2.2:
 
-* `noaa_get("local-climatological-data")` returns 0 for a trace of rain or
-  snow, as GHCN-Daily does, and keeps numbers that carry a letter, such as
-  `"2.82V"`. **Results change**: they became `NA` without a word (131 of 953
-  hourly rain readings at Central Park in January 2024). Its times are the
-  station's local standard time, not UTC; the help and a message now say so.
+* `list_datatypes()` gave the codes of daily data for the monthly and annual
+  summaries, so `TAVG` and `HTDD` were missing. For the normals and
+  `local-climatological-data` it gave codes in a spelling that NOAA refuses, such
+  as `"MLY_TMAX_NORMAL"` for `"MLY-TMAX-NORMAL"`.
+* `clear_cache()` deleted everything in its folder. If
+  `options(readnoaa.cache_dir = )` pointed at a folder with your own work in it, it
+  deleted that too. The usual folder was never affected.
 
-* Any other text lost from a numeric column is counted in a warning. The
-  strings of flags in `global-marine`, such as `trim_flag`, stay as text.
+## Corrections: results change
 
-* `noaa_get()` takes `bbox` in the order its help gives, south, west, north,
-  east. The service refused that order, which made `global-marine` unusable
-  as documented.
+* An end date given as a month means the last day of that month. It meant the
+  first, so `noaa_daily()` for Central Park from `"2024-01"` to `"2024-12"` stopped
+  on 1 December: 336 days and 1,062.9 mm of rain, which are now 366 days and
+  1,178.0 mm.
+* `noaa_normals()` gives `NA` for a normal that NOAA could not work out. It gave
+  -9999, so the average of the daily median snowfall at JFK airport was -7,868
+  inches, and is now 0.8. The 1981 to 2010 normals in `noaa_get()` have more such
+  codes, which are `NA` too, and -7777, which NOAA uses for a value that rounds to
+  zero and is now 0.
+* `noaa_daily()` for more than a year turned a column of numbers into text if one
+  of the years had no reading, such as wind speed at Central Park before 1984. It
+  is a column of numbers.
+* If nothing matches, you get a table with the usual columns and no rows, and a
+  warning that names the stations. It had no columns either, and there was no
+  warning.
+* `noaa_get("global-summary-of-the-day")` is in metric units, with `NA` for a
+  missing value. NOAA's service converts only some columns, and the missing codes
+  too: Central Park on 1 January 2024 had a temperature of 42.5 and gusts of 514.4
+  metres a second, and now has 5.8 and `NA`. Station pressure (`stp`) has the
+  thousands digit that NOAA leaves out: 11.1 is now 1011.1. `frshtt` is text, so
+  `"010000"` keeps its six digits.
+* `noaa_get("coop-hourly-precipitation")` is in millimetres, or inches if you ask.
+  It was in hundredths of an inch whatever `units` said: 31 is now 7.87.
+* `noaa_get("local-climatological-data")` gives 0 for a trace of rain or snow, as
+  the daily data do, and keeps numbers that have a letter after them, such as
+  `"2.82V"`. Both were `NA`: 131 of the 953 hourly readings of rain at Central Park
+  in January 2024. Its times are local, not UTC, and a message says so.
+* `noaa_get()` takes `bbox` in the order that its help page gives. NOAA refused
+  that order, so `global-marine` could not be used.
+* `noaa_stations()` and `noaa_nearby()` find stations on both sides of the 180
+  degree line, and near the poles. Within 300 km of Fiji (longitude 179.9) there
+  are 22, not 18.
+* `active_since` may be a date. `"2024-06-01"` used to give no stations.
+* Codes may be in upper or lower case. `"tmax"` gave a column of `NA`.
+* Columns that are blank in every row are left out, such as `station_info`.
 
-* `noaa_nearby()`, `noaa_stations()` and `noaa_tide_stations()` find stations
-  across the 180 degree line, and accept longitudes up to 360. **Results
-  change** near the line: 300 km around Fiji (longitude 179.9) gave 18
-  stations and now gives 22. `noaa_nearby()` could also miss stations close
-  to the poles.
+## New
 
-* `datatypes` are matched in upper or lower case, and a code with no data
-  gives a warning. `"tmax"` returned a column of `NA`.
+* `noaa_tides()` gives tide predictions, `noaa_water_level()` and
+  `noaa_water_temperature()` what NOAA's gauges measured, and
+  `noaa_tide_stations()` finds the station.
+* If NOAA's website is down, an old saved copy is used, with a warning that gives
+  its date. It was an error.
+* A web page, or a file that NOAA has changed, is never taken for data. The message
+  says what could not be fetched, from where, and what to do.
+* A wrong input stops at once, with a message that names the argument.
+* A code or a station without data is named in a warning, and so is text that was
+  lost from a column of numbers.
+* `noaa_stations()` and `noaa_nearby()` say how many stations there were if they
+  show only the first 25.
+* The help pages say how to find values that failed NOAA's checks, what a missing
+  day looks like, and which times are local.
+* `options(readnoaa.quiet = TRUE)` turns off the messages.
 
-* A station that returns no data is named in a warning.
+## Fixes
 
-* `noaa_datatypes()` lists what the monthly and annual summaries hold, such
-  as `TAVG` and `HTDD`. It listed the daily codes. For the normals and
-  `local-climatological-data` it gives codes as the service spells them
-  (`"MLY-TMAX-NORMAL"`, not `"MLY_TMAX_NORMAL"`), so they can be requested.
-
-* `noaa_clear_cache()` deletes only files readnoaa wrote. It deleted
-  everything in the cache folder, including your own files if the folder
-  was one you use. `noaa_cache_info()` lists the same files.
-
-* `units` must be `"metric"` or `"standard"`, in any case. Anything else was
-  accepted silently.
-
-* A Great Lakes gauge asked for a tidal datum gets a hint about the datum,
-  not the station ID. An HTTP error on the station list is reported as
-  such, not as a lost connection.
-
-* `noaa_stations()` and `noaa_nearby()` now accept `active_since` as a date (`"2024-06-01"`, `"2024-06"` or a `Date`) as well as a year. A date string used to coerce to `NA` and silently return no stations; anything unparseable is now an error.
-
-## Tides and water levels
-
-* Three new functions cover NOAA's CO-OPS tides and currents service, which
-  no maintained CRAN package wrapped since rnoaa was archived:
-  `noaa_tides()` returns tide predictions (high/low, hourly or six-minute,
-  past or future), `noaa_water_level()` returns observed water levels from
-  tide gauges (six-minute, hourly or monthly means), and
-  `noaa_tide_stations()` finds stations by name, state, bounding box or
-  distance from a point. Long requests are split to fit NOAA's per-call
-  limits, times are returned in UTC with an optional display time zone,
-  and predictions are cached permanently while recent preliminary
-  observations are never cached. A new vignette, "Tides and water levels",
-  walks through spring tides, storm surge and sea-level trends.
-
-* `noaa_water_temperature()` returns hourly or six-minute water temperature
-  from the CO-OPS sensors, most of them on tide gauges, with NOAA's quality
-  flags and gaps as `NA`. Find the roughly 240 sensors with
-  `noaa_tide_stations(type = "watertemp")`. Until now readnoaa had no water
-  temperature at all: GHCN-Daily records air temperature on land.
-
-## Renamed functions
-
-* Four exports gain the `noaa_` prefix so that every function in the package
-  shares it and none clashes with functions in other packages:
-  `cache_info()` is now `noaa_cache_info()`, `clear_cache()` is now
-  `noaa_clear_cache()`, `list_datasets()` is now `noaa_datasets()`, and
-  `list_datatypes()` is now `noaa_datatypes()`. The old names still work
-  but give a deprecation warning, and will be removed in a later release.
-
-* `noaa_stations()`, `noaa_nearby()` and `noaa_coverage()` take `datatypes`
-  instead of `element`, matching the data functions. `element` still works
-  but gives a deprecation warning.
-
-* Set `options(readnoaa.quiet = TRUE)` to silence progress and status
-  messages. Warnings and errors still show.
-
-## Other changes
-
-* Requests are limited to three (NCEI) or five (tides) in ten seconds, as
-  intended; the first 18 or 30 used to go at once. If NOAA asks for a wait of
-  over 20 seconds, that is an error and not a pause that could last an hour.
-  readnoaa now needs httr2 1.2.2 or later.
-
-* Requests to NCEI now time out instead of hanging. httr2 sets no transfer
-  timeout, so a server that accepted the connection and then stalled froze
-  the R session indefinitely. Every request now gives up if the connection
-  takes more than 20 seconds to open or the transfer stalls for 60 seconds,
-  and reports the usual "Failed to connect" error. Slow but progressing
-  downloads, such as the ~36 MB GHCN-Daily element inventory, still finish.
-  Set `options(readnoaa.timeout = <seconds>)` for a hard cap on the whole
-  request. This affected every data function, `noaa_stations()`,
-  `noaa_nearby()` and `noaa_coverage()`.
+* A request that hangs stops after a minute without data. It could freeze R for
+  good.
+* Requests are spaced out, at about one every two seconds. The first 18 used to go
+  at once.
+* `noaa_clear_cache()` deletes only files that the package saved.
+* The package needs httr2 1.2.2 or later, and rlang.
 
 # readnoaa 0.2.2
 

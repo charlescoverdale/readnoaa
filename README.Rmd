@@ -1,0 +1,259 @@
+---
+output:
+  github_document:
+    html_preview: false
+    md_extensions: -implicit_figures
+---
+
+<!-- README.md is made from README.Rmd by vignettes/precompute.R. Edit README.Rmd. -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, fig.path = "man/figures/README-",
+                      dev.args = list(type = "cairo"))
+options(width = 100, readnoaa.quiet = TRUE)
+library(readnoaa)
+one <- function(x) sub("-", "\u2212", formatC(x, format = "f", digits = 1))
+day <- function(d) trimws(format(d, "%e %B %Y"))
+clock <- function(t) tolower(gsub("^0", "", format(t, "%I:%M%p")))
+
+# The first week of the record, and how many days it has had since.
+park <- "USW00094728"
+first <- noaa_daily(park, "1869-01-01", "1869-01-07", c("TMAX", "TMIN"))
+record <- noaa_coverage(park, c("TMAX", "PRCP"))
+stopifnot(first$date[1] == as.Date("1869-01-01"), record$first_year == 1869, record$last_year == 2026)
+```
+
+# readnoaa
+
+<!-- badges: start -->
+[![CRAN status](https://www.r-pkg.org/badges/version/readnoaa)](https://CRAN.R-project.org/package=readnoaa) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/readnoaa)](https://CRAN.R-project.org/package=readnoaa) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/readnoaa)](https://CRAN.R-project.org/package=readnoaa) [![R-CMD-check](https://github.com/charlescoverdale/readnoaa/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/readnoaa/actions/workflows/R-CMD-check.yaml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+<!-- badges: end -->
+
+Download weather records from around the world, and tides on the coasts of the United States, into R from NOAA, the US weather and ocean agency.
+
+## A diary that began in 1869
+
+On `r day(first$date[1])` the temperature in New York's Central Park reached `r one(first$tmax[1])`°C and fell to `r one(first$tmin[1])`°C. We know because somebody wrote it down. The diary has gone on ever since, and its latest entries are from this year.
+
+It is one of [more than 100,000](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily), from 180 countries and territories, that the National Oceanic and Atmospheric Administration (NOAA) has collected. Some go back more than 175 years. NOAA also measures the height of the sea around the United States, and can tell you when high tide will be next year.
+
+All of this is free, and needs no key. Getting at it takes some care:
+
+- **Every place has a code.** Central Park is `USW00094728`. The codes are in one very long file, and what each station has measured is in another
+- **Mistakes get no answer.** Ask for a station that does not exist, or misspell the code for temperature, and you get an empty table or an empty column, not an error
+- **Missing values can look like numbers.** Some datasets write -9999 or 99.99 for a value that they do not have
+- **Tides are a service of their own,** with other codes, other rules, and a limit on how much you may ask for at once
+
+`readnoaa` handles this and gives you a data frame.
+
+## How is this different from what already exists?
+
+You can ask NOAA yourself. For the highest temperature on each day of 2024, that looks like this:
+
+```{r, eval = FALSE}
+# Without readnoaa
+url <- paste0("https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries",
+              "&stations=USW00094728&startDate=2024-01-01&endDate=2024-12-31",
+              "&dataTypes=TMAX&units=metric&format=csv")
+park <- read.csv(url)
+park$DATE <- as.Date(park$DATE)
+# ... then check that you got what you asked for, try again if NOAA is busy,
+# and save the result ...
+
+# With readnoaa
+park <- noaa_daily("USW00094728", "2024-01", "2024-12", "TMAX")
+```
+
+There are other packages, and one may suit you better:
+
+- [worldmet](https://CRAN.R-project.org/package=worldmet) is the one to use for hourly weather. It covers more than 30,000 places around the world, and was updated in November 2026
+- [GSODR](https://CRAN.R-project.org/package=GSODR) reads the Global Summary of the Day, converts it to metric units, and adds measures of humidity. NOAA stopped updating those data on 29 August 2025
+- [noaa](https://CRAN.R-project.org/package=noaa) uses Climate Data Online, another NOAA service, which needs a key
+- [rtide](https://CRAN.R-project.org/package=rtide) works out tides for 637 US stations on your own computer, without the internet
+- [rnoaa](https://github.com/ropensci/rnoaa) covered more of NOAA than any of these, storms and sea ice included. It was removed from CRAN on 24 February 2024
+
+`readnoaa` is for daily, monthly and annual weather, the 30-year averages called normals, and tides, and for finding the station that has them.
+
+## Installation
+
+```r
+install.packages("readnoaa")
+
+# Or install the development version from GitHub
+# install.packages("devtools")
+devtools::install_github("charlescoverdale/readnoaa")
+```
+
+This page describes the development version. The [change log](https://charlescoverdale.github.io/readnoaa/news/) lists what differs from the version on CRAN.
+
+## Examples
+
+Five questions about New York. The same code works elsewhere, though tides are for the United States only.
+
+### 1. Which weather station is nearest?
+
+```{r}
+library(readnoaa)
+
+near <- noaa_nearby(40.75, -73.99, radius_km = 20, datatypes = "TMAX", active_since = 2025)
+near[c("station", "name", "distance_km")]
+```
+
+```{r, include = FALSE}
+stopifnot(near$station[1] == park)
+```
+
+`datatypes` and `active_since` leave out stations that never measured the temperature, or stopped long ago. `noaa_coverage("USW00094728")` lists everything that one station has measured, and for which years.
+
+### 2. Has the city got warmer?
+
+```{r warmer, fig.width = 8, fig.height = 4.2, dpi = 150, fig.cap = "", fig.alt = "Line chart of the average temperature in Central Park in each year since 1870, with ten-year averages"}
+year <- noaa_annual("USW00094728", "1870-01-01", "2025-12-31", "TAVG")
+
+par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
+plot(year$date, year$tavg, type = "l", col = "grey60",
+     main = "Average temperature in Central Park", xlab = "", ylab = "Degrees Celsius")
+lines(year$date, stats::filter(year$tavg, rep(1 / 10, 10), sides = 1), lwd = 3, col = "#c4442f")
+legend("topleft", c("Each year", "Ten years to date"), col = c("grey60", "#c4442f"), lwd = c(1, 3), bty = "n")
+```
+
+```{r, include = FALSE}
+early <- year$tavg[1:10]
+late <- tail(year$tavg, 10)
+stopifnot(diff(as.numeric(format(year$date, "%Y"))) == 1, !anyNA(year$tavg),
+          format(max(year$date), "%Y") == "2025", mean(late) - mean(early) > 2)
+```
+
+Yes. The ten years to 2025 were `r one(mean(late) - mean(early))`°C warmer on average than the 1870s. But not all of that need be the climate. NOAA [does not adjust](https://doi.org/10.1175/JTECH-D-11-00103.1) these records for changes at the station, such as a new thermometer or a city that grew up around it.
+
+### 3. How much rain is normal?
+
+`noaa_normals()` gives the average for 1991 to 2020, in inches and degrees Fahrenheit, as NOAA publishes it. Here it is next to 2024:
+
+```{r}
+normal <- noaa_normals("USW00094728", "monthly", "MLY-PRCP-NORMAL")
+rain <- noaa_monthly("USW00094728", "2024-01", "2024-12", "PRCP")
+
+data.frame(month = month.abb, normal_mm = round(normal$mly_prcp_normal * 25.4), rain_2024_mm = rain$prcp)
+```
+
+```{r, include = FALSE}
+dry <- which.min(rain$prcp)
+stopifnot(nrow(rain) == 12, month.name[dry] == "October", rain$prcp[dry] < 1, normal$mly_prcp_normal[dry] * 25.4 > 100)
+```
+
+About `r round(normal$mly_prcp_normal[dry] * 25.4)` mm falls in a normal `r month.name[dry]`. In `r month.name[dry]` 2024 there was `r one(rain$prcp[dry])` mm.
+
+### 4. When is high tide?
+
+Tide stations have codes of their own. `noaa_tide_stations()` finds them, and `noaa_tides()` works for any date, past or future:
+
+```{r}
+noaa_tide_stations(lat = 40.75, lon = -73.99, radius_km = 20)[c("station", "name", "distance_km")]
+
+noaa_tides("8518750", "2027-06-01", "2027-06-02", tz = "America/New_York")
+```
+
+Heights are in metres above the average of the lowest tide of each day (`"MLLW"`), as in NOAA's own tide tables. `datum` chooses another level.
+
+### 5. How high did Hurricane Sandy push the sea?
+
+`noaa_water_level()` gives what the gauge measured. Take away the tide, and what is left is the storm:
+
+```{r sandy, fig.width = 8, fig.height = 4.2, dpi = 150, fig.cap = "", fig.alt = "Line chart of the measured and predicted height of the sea at the southern tip of Manhattan from 28 to 31 October 2012"}
+sea <- noaa_water_level("8518750", "2012-10-28", "2012-10-31", tz = "America/New_York")
+tide <- noaa_tides("8518750", "2012-10-28", "2012-10-31", interval = "h", tz = "America/New_York")
+
+par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
+plot(sea$datetime, sea$water_level, type = "l", lwd = 3, col = "#1f4e79", ylim = c(-1, 5), yaxs = "i",
+     main = "The sea at the Battery, New York, October 2012", xlab = "", ylab = "Metres above MLLW")
+lines(tide$datetime, tide$prediction, lwd = 2, col = "grey60")
+legend("topright", c("Measured", "Tide table"), col = c("#1f4e79", "grey60"), lwd = c(3, 2), bty = "n")
+```
+
+```{r, include = FALSE}
+storm <- merge(sea, tide, by = c("station", "datetime"))
+stopifnot(nrow(storm) == nrow(sea), range(c(sea$water_level, tide$prediction)) > -1,
+          range(c(sea$water_level, tide$prediction)) < 5)
+top <- storm[which.max(storm$water_level), ]
+stopifnot(format(top$datetime, "%Y-%m-%d", tz = "America/New_York") == "2012-10-29")
+```
+
+At `r clock(top$datetime)` on `r day(top$datetime)` the water was `r one(top$water_level)` metres above the usual low tide, `r one(top$water_level - top$prediction)` metres more than the tide alone would have given.
+
+There is a guide, [Tides and water levels](https://charlescoverdale.github.io/readnoaa/articles/tides.html), and an article, [The US coast in five charts](https://charlescoverdale.github.io/readnoaa/articles/coast.html).
+
+## Functions
+
+### Weather
+
+| Function | Description |
+|---|---|
+| `noaa_daily()` | Temperature, rain, snow and wind for each day |
+| `noaa_monthly()` | The same for each month, as averages and totals |
+| `noaa_annual()` | The same for each year |
+| `noaa_normals()` | What is usual for each month, day or hour: averages for 1991 to 2020 |
+
+### Tides and the sea
+
+| Function | Description |
+|---|---|
+| `noaa_tides()` | Tide predictions for any date |
+| `noaa_water_level()` | Measured height of the water, back to the start of each gauge |
+| `noaa_water_temperature()` | Measured temperature of the water |
+
+### Finding a station
+
+| Function | Description |
+|---|---|
+| `noaa_nearby()` | Weather stations near a place, nearest first |
+| `noaa_stations()` | Weather stations by name or area |
+| `noaa_coverage()` | What a station has measured, and for which years |
+| `noaa_tide_stations()` | Tide stations by state, name, area or distance |
+
+### Everything else
+
+| Function | Description |
+|---|---|
+| `noaa_get()` | Any other dataset in the same NOAA service, such as hourly weather or reports from ships |
+| `noaa_datasets()` | The common datasets |
+| `noaa_datatypes()` | The codes of what a station measures |
+| `noaa_clear_cache()` | Delete the files that the package has saved |
+
+### Good to know
+
+- **Missing days.** A day on which a station reported nothing has no row. A day with some readings has `NA` for the others. Count the rows before you add up a year
+- **How recent.** Stations in the United States are a few days behind. Others can be months behind, or closed. `noaa_coverage()` shows the last year of each
+- **Doubtful values.** NOAA checks every daily value and marks the ones that fail, but publishes them all. So does `noaa_daily()`: `include_flags = TRUE` adds the marks, and its help page shows how to remove those values. Monthly and annual figures leave them out
+- **Positions.** They are NOAA's, and a few are wrong. Hampstead, in north-west London, is listed to the east of Greenwich
+- **Units.** Metric unless you ask for `units = "standard"`. Normals are always in degrees Fahrenheit and inches
+- **Time.** Tides, water levels and hourly weather are in UTC, and `tz` shows tides and water levels in local time. The dataset `local-climatological-data` is in the station's standard time
+- **Saved files.** Downloads are kept in `tools::R_user_dir("readnoaa", "cache")` and used for 30 days, or for one day if they are recent. Tide predictions are kept for good. `refresh = TRUE` downloads again
+- **When NOAA is down,** you get the saved copy and a warning with its date
+- **Speed.** The package sends about one request every two seconds. Fifty years of daily weather take two minutes, and fifty years of monthly weather take a moment
+
+## Academic references
+
+- Menne, M. J., Durre, I., Vose, R. S., Gleason, B. E. and Houston, T. G. (2012). An overview of the Global Historical Climatology Network-Daily database. *Journal of Atmospheric and Oceanic Technology*, 29(7), 897-910. [doi:10.1175/JTECH-D-11-00103.1](https://doi.org/10.1175/JTECH-D-11-00103.1). Where the daily weather comes from and what it cannot tell you. Cite it if you use `noaa_daily()`.
+- Durre, I., Menne, M. J., Gleason, B. E., Houston, T. G. and Vose, R. S. (2010). Comprehensive automated quality assurance of daily surface observations. *Journal of Applied Meteorology and Climatology*, 49(8), 1615-1633. [doi:10.1175/2010JAMC2375.1](https://doi.org/10.1175/2010JAMC2375.1). The checks behind the marks on doubtful values, and how often they are wrong.
+- Arguez, A., Durre, I., Applequist, S., Vose, R. S., Squires, M. F., Yin, X., Heim, R. R. and Owen, T. W. (2012). NOAA's 1981-2010 U.S. Climate Normals: An overview. *Bulletin of the American Meteorological Society*, 93(11), 1687-1697. [doi:10.1175/BAMS-D-11-00197.1](https://doi.org/10.1175/BAMS-D-11-00197.1). How normals are worked out, for the edition before the one in `noaa_normals()`.
+
+## Related packages
+
+| Package | What it adds |
+|---|---|
+| [climatekit](https://github.com/charlescoverdale/climatekit) | Climate indices, such as frost days and heatwaves, from daily weather |
+| [carbondata](https://github.com/charlescoverdale/carbondata) | Prices and volumes from carbon markets |
+| [worldmet](https://CRAN.R-project.org/package=worldmet) | Hourly weather around the world |
+| [GSODR](https://CRAN.R-project.org/package=GSODR) | The Global Summary of the Day up to August 2025, with measures of humidity |
+| [rtide](https://CRAN.R-project.org/package=rtide) | Tide predictions without the internet |
+
+## Licence
+
+The package is under the MIT licence. It is not made or endorsed by NOAA. NOAA's tide and water level data are [in the public domain](https://tidesandcurrents.noaa.gov/disclaimers.html) unless marked otherwise. For the weather, NOAA asks you to [cite the dataset](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncdc:C00861), with the date on which you downloaded it.
+
+Please report problems at [GitHub Issues](https://github.com/charlescoverdale/readnoaa/issues).
+
+## Keywords
+
+NOAA, NCEI, GHCN-Daily, CO-OPS, weather data, climate data, temperature, rainfall, snow, climate normals, weather stations, tides, tide predictions, water level, sea level, storm surge, water temperature
