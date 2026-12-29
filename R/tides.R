@@ -82,7 +82,7 @@ noaa_tide_stations <- function(type = "waterlevels", text = NULL, state = NULL, 
 #' or future. This is what a tide table shows. Wind and air pressure also move the
 #' water: [noaa_water_level()] gives the level that was measured.
 #'
-#' A long period is split into several requests, no more than five in ten seconds.
+#' A long period is split into several requests, about one every two seconds.
 #'
 #' @param station One station ID, such as `"9414290"` for San Francisco. Find it with
 #'   [noaa_tide_stations()].
@@ -140,8 +140,8 @@ noaa_tides <- function(station, start_date, end_date, interval = "hilo", datum =
 #' The height of the water at a tide gauge, including storm surges and everything
 #' else that the tide table does not know about.
 #'
-#' A long period is split into several requests, no more than five in ten seconds: one
-#' for each year of hourly data, and one for each month of six-minute data.
+#' A long period is split into several requests, about one every two seconds: one for
+#' each year of hourly data, and one for each month of six-minute data.
 #'
 #' @section Which values to trust:
 #' NOAA checks its measurements each month. The hourly and monthly levels have been
@@ -201,8 +201,8 @@ noaa_water_level <- function(station, start_date, end_date, interval = "h", datu
 #' The temperature of the water at a NOAA station, most often at a pier or in a
 #' harbour, so it may differ from the open sea.
 #'
-#' A long period is split into several requests, no more than five in ten seconds: one
-#' for each year of hourly data, and one for each month of six-minute data. A missing reading is
+#' A long period is split into several requests, about one every two seconds: one for
+#' each year of hourly data, and one for each month of six-minute data. A missing reading is
 #' `NA`, or has no row. If NOAA has nothing for a whole part of the period, a warning
 #' says which.
 #'

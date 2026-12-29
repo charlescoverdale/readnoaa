@@ -71,8 +71,8 @@ The height of the water at a tide gauge, including storm surges and everything
 else that the tide table does not know about.
 }
 \details{
-A long period is split into several requests, no more than five in ten seconds: one
-for each year of hourly data, and one for each month of six-minute data.
+A long period is split into several requests, about one every two seconds: one for
+each year of hourly data, and one for each month of six-minute data.
 }
 \section{Which values to trust}{
 

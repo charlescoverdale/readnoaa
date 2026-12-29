@@ -1,6 +1,6 @@
 # readnoaa: full API reference
 
-> Provides clean, tidy access to climate and weather data from the 'National Oceanic and Atmospheric Administration' ('NOAA') via the 'National Centers for Environmental Information' ('NCEI') Data Service API.
+> Downloads daily, monthly and annual weather, and the 1991 to 2020 climate normals, from the 'National Oceanic and Atmospheric Administration' ('NOAA') as data frames that are ready to use.
 
 - Version: 0.2.2.9000
 - Install: `install.packages("readnoaa")`
@@ -15,9 +15,9 @@ function with its signature, arguments, return value, and example.
 
 ## `noaa_annual()`
 
-**Annual weather summaries**
+**Annual weather**
 
-Returns annual summary data from the NCEI Global Summary of the Year dataset.
+Average temperature, total rain and other summaries for each year, from NOAA's Global Summary of the Year.
 
 **Usage**
 
@@ -38,59 +38,27 @@ noaa_annual(
 
 **Arguments**
 
-- `station`: Character. One or more station IDs.
-- `start_date`: Character. Start date in `"YYYY-MM-DD"` or `"YYYY-MM"` format. A month means its first day.
-- `end_date`: Character. End date in the same format. A month means its last day.
-- `datatypes`: Optional character vector of data type codes, in upper or lower case. A code with no data gives a column of `NA` and a warning.
-- `units`: Character. `"metric"` (default) or `"standard"`.
-- `include_flags`: Logical. Include data quality flags from NCEI (default `FALSE`). Values that failed a quality check are returned either way; only the flags show which they are.
-- `include_location`: Logical. Include station latitude, longitude, and elevation columns (default `FALSE`).
-- `drop_empty`: Logical. Drop columns that contain no data at all. Defaults to `TRUE` when `datatypes` is `NULL`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
-- `refresh`: Logical. Ignore any cached copy and refetch (default `FALSE`).
+- `station`: One or more station IDs, such as `"USW00094728"` for Central Park in New York. Find them with `noaa_stations()` or `noaa_nearby()`.
+- `start_date, end_date`: First and last day, as `"2024-01-31"` or a `Date`. A month, such as `"2024-01"`, means its first day in `start_date` and its last in `end_date`.
+- `datatypes`: Codes of the variables you want, such as `c("TMAX", "PRCP")`. The default, `NULL`, gives everything the station has. A code without data gives a column of `NA` and a warning. See `noaa_datatypes()`.
+- `units`: `"metric"` (the default: degrees Celsius, millimetres, metres per second) or `"standard"` (degrees Fahrenheit, inches, miles per hour).
+- `include_flags`: If `TRUE`, add NOAA's flags for each variable.
+- `include_location`: If `TRUE`, add the station's latitude, longitude and elevation in metres.
+- `drop_empty`: If `TRUE`, leave out variables without any data. This is the default unless you name `datatypes`.
+- `cache`: If `TRUE` (the default), save each download and use it again. See readnoaa-package for how long.
+- `refresh`: If `TRUE`, download again even if there is a saved copy.
 
 **Returns**
 
-A data frame with columns including:
-
-- `station`: Character. Station identifier.
-- `date`: Date. First day of the year.
-- `name`: Character. Station name.
-- `...`: Numeric. Data columns vary by station and request.
+A data frame like that of `noaa_daily()`, with one row for each station and year. `date` is 1 January. A year that NOAA has nothing for has no row.
 
 **Example**
 
 ```r
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  noaa_annual("USW00094728", "2020-01-01", "2024-01-01")
-})
-options(op)
-```
-
----
-
-## `noaa_cache_info()`
-
-**Inspect the readnoaa cache**
-
-Lists the cached responses currently on disk, with their size and age. Useful for checking whether a result is being served from a stale copy.
-
-**Usage**
-
-```r
-noaa_cache_info()
-```
-
-**Returns**
-
-A data frame with columns `file`, `size_kb`, and `age_days`, returned invisibly if the cache is empty.
-
-**Example**
-
-```r
-op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-noaa_cache_info()
+try(
+  noaa_annual("USW00094728", "2015-01-01", "2024-12-31", "TAVG")
+)
 options(op)
 ```
 
@@ -98,9 +66,9 @@ options(op)
 
 ## `noaa_clear_cache()`
 
-**Clear the readnoaa cache**
+**Delete the saved copies of NOAA data**
 
-Deletes the data files readnoaa has cached. The next call to any data function will download again. Anything else in the cache folder is left alone.
+Every download is saved in `tools::R_user_dir("readnoaa", "cache")`, or in the folder set with `options(readnoaa.cache_dir = )`. Only files that readnoaa saved are deleted. Anything else in the folder is left alone.
 
 **Usage**
 
@@ -110,7 +78,7 @@ noaa_clear_cache()
 
 **Returns**
 
-Invisible `NULL`.
+The number of files deleted, invisibly.
 
 **Example**
 
@@ -124,9 +92,9 @@ options(op)
 
 ## `noaa_coverage()`
 
-**Check what a station records, and for how long**
+**What a station has measured, and when**
 
-Returns the first and last year of data for each element a station reports, taken from the GHCN-Daily element inventory. This is the authoritative answer to two questions the data functions cannot answer on their own: which variables a station actually measures, and how current its record is.
+The first and last year of data for each variable at a station. Look here before you download: many stations closed long ago, and some never measured what you want.
 
 **Usage**
 
@@ -142,30 +110,26 @@ noaa_coverage(
 
 **Arguments**
 
-- `station`: Character. One or more station IDs.
-- `datatypes`: Optional character vector of data type (element) codes, e.g. `c("TMAX", "PRCP")`, to restrict the result to.
-- `cache`: Logical. Use the cached inventory if available (default `TRUE`).
-- `refresh`: Logical. Ignore any cached copy and refetch (default `FALSE`).
-- `element`: Deprecated. Use `datatypes` instead.
+- `station`: One or more station IDs, such as `"USW00094728"`. Only the IDs of daily data are in the inventory.
+- `datatypes`: Codes such as `"TMAX"`, to see only those.
+- `cache`: If `TRUE` (the default), use the saved list if there is one. See readnoaa-package for how long.
+- `refresh`: If `TRUE`, download the list again.
+- `element`: An old name for `datatypes`, which still works, with a warning.
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each station and variable:
 
-- `station`: Character. Station identifier.
-- `element`: Character. Element code, e.g. `"TMAX"`.
-- `first_year`: Integer. First year with data.
-- `last_year`: Integer. Most recent year with data.
-- `years`: Integer. Length of the record in years.
+- `station`: Station ID.
+- `element`: Code of the variable, such as `"TMAX"`.
+- `first_year, last_year`: First and last year with data.
+- `years`: Number of years from the first to the last.
 
 **Example**
 
 ```r
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  # What does Central Park record, and through when?
-  noaa_coverage("USW00094728", datatypes = c("TMAX", "TMIN", "PRCP"))
-})
+try(noaa_coverage("USW00094728", c("TMAX", "PRCP")))
 options(op)
 ```
 
@@ -173,9 +137,9 @@ options(op)
 
 ## `noaa_daily()`
 
-**Daily weather observations**
+**Daily weather**
 
-Returns daily weather data from the NCEI Daily Summaries dataset (GHCN-Daily). Common data types include TMAX (maximum temperature), TMIN (minimum temperature), PRCP (precipitation), SNOW (snowfall), and SNWD (snow depth).
+Temperature, rain, snow and wind for each day at one or more weather stations, from NOAA's Global Historical Climatology Network daily (GHCN-Daily).
 
 **Usage**
 
@@ -196,35 +160,34 @@ noaa_daily(
 
 **Arguments**
 
-- `station`: Character. One or more station IDs (e.g. `"USW00094728"` for Central Park, NYC).
-- `start_date`: Character. Start date in `"YYYY-MM-DD"` or `"YYYY-MM"` format. A month means its first day.
-- `end_date`: Character. End date in the same format. A month means its last day.
-- `datatypes`: Optional character vector of data type codes to retrieve (e.g. `c("TMAX", "TMIN")`), in upper or lower case. If `NULL`, all available types are returned. A code with no data gives a column of `NA` and a warning.
-- `units`: Character. `"metric"` (default, Celsius/mm) or `"standard"` (Fahrenheit/inches).
-- `include_flags`: Logical. Include data quality flags from NCEI (default `FALSE`). Values that failed a quality check are returned either way; only the flags show which they are.
-- `include_location`: Logical. Include station latitude, longitude, and elevation columns (default `FALSE`).
-- `drop_empty`: Logical. Drop columns that contain no data at all. Defaults to `TRUE` when `datatypes` is `NULL`, because an unfiltered request returns the whole GHCN-Daily element set as columns and few stations report more than a handful of them. When you name `datatypes` explicitly, every requested column is kept.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
-- `refresh`: Logical. Ignore any cached copy and refetch (default `FALSE`).
+- `station`: One or more station IDs, such as `"USW00094728"` for Central Park in New York. Find them with `noaa_stations()` or `noaa_nearby()`.
+- `start_date, end_date`: First and last day, as `"2024-01-31"` or a `Date`. A month, such as `"2024-01"`, means its first day in `start_date` and its last in `end_date`.
+- `datatypes`: Codes of the variables you want, such as `c("TMAX", "PRCP")`. The default, `NULL`, gives everything the station has. A code without data gives a column of `NA` and a warning. See `noaa_datatypes()`.
+- `units`: `"metric"` (the default: degrees Celsius, millimetres, metres per second) or `"standard"` (degrees Fahrenheit, inches, miles per hour).
+- `include_flags`: If `TRUE`, add NOAA's flags for each variable.
+- `include_location`: If `TRUE`, add the station's latitude, longitude and elevation in metres.
+- `drop_empty`: If `TRUE`, leave out variables without any data. This is the default unless you name `datatypes`.
+- `cache`: If `TRUE` (the default), save each download and use it again. See readnoaa-package for how long.
+- `refresh`: If `TRUE`, download again even if there is a saved copy.
 
 **Returns**
 
-A data frame with columns including:
+A data frame with one row for each station and day, sorted by both:
 
-- `station`: Character. Station identifier.
-- `date`: Date. Observation date.
-- `name`: Character. Station name.
-- `...`: Numeric. Data columns vary by station and request (e.g. `tmax`, `tmin`, `prcp`).
+- `station`: Station ID.
+- `name`: Name of the station.
+- `date`: The day, a `Date`.
+- `prcp, tmax, tmin, ...`: One column of numbers for each variable, named after its code in lower case.
+
+If nothing matches, it has no rows, and a warning names the stations.
 
 **Example**
 
 ```r
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  # Daily temperatures for Central Park, NYC
-  noaa_daily("USW00094728", "2024-01-01", "2024-01-31",
-  datatypes = c("TMAX", "TMIN"))
-})
+try(
+  noaa_daily("USW00094728", "2024-01-01", "2024-01-07", c("TMAX", "TMIN"))
+)
 options(op)
 ```
 
@@ -232,9 +195,9 @@ options(op)
 
 ## `noaa_datasets()`
 
-**List common NCEI datasets**
+**Common datasets**
 
-Returns a curated table of the most commonly used NCEI datasets. No network call is made.
+The datasets that `noaa_get()` is most often used for. The list comes with the package, so nothing is downloaded.
 
 **Usage**
 
@@ -244,12 +207,12 @@ noaa_datasets()
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each dataset:
 
-- `dataset`: Character. Dataset identifier for use with `noaa_get()`.
-- `description`: Character. Brief description.
-- `frequency`: Character. Temporal resolution.
-- `requires`: Character. Arguments the API requires, or `""`.
+- `dataset`: The name to use in `noaa_get()`.
+- `description`: What it holds.
+- `frequency`: How often.
+- `requires`: What NOAA needs besides a station: `"dates"`, or `"bbox"` for an area in place of a station.
 
 **Example**
 
@@ -261,9 +224,9 @@ noaa_datasets()
 
 ## `noaa_datatypes()`
 
-**List available data types for a dataset**
+**What a station measures**
 
-Reports the element codes a station actually records.
+The codes of the variables that a station has in one dataset, to use as `datatypes`.
 
 **Usage**
 
@@ -279,26 +242,20 @@ noaa_datatypes(
 
 **Arguments**
 
-- `dataset`: Character. Dataset identifier (e.g. `"daily-summaries"`).
-- `station`: Character. A station ID to query.
-- `start_date, end_date`: Optional character dates. For daily, monthly and annual summaries these restrict the result to elements recorded during the window; for other datasets they bound the sample request.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `dataset`: Name of the dataset, such as `"daily-summaries"`. See `noaa_datasets()`.
+- `station`: One station ID.
+- `start_date, end_date`: Only list variables measured in this period.
+- `cache`: If `TRUE` (the default), save each download and use it again. See readnoaa-package for how long.
 
 **Returns**
 
-A character vector of available data type codes.
+Codes in alphabetical order. If nothing is found, there are none, and a warning says so.
 
 **Example**
 
 ```r
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  # Everything Central Park has ever recorded
-  noaa_datatypes("daily-summaries", "USW00094728")
-
-  # Only what it still records
-  noaa_datatypes("daily-summaries", "USW00094728", start_date = "2025-01-01")
-})
+try(noaa_datatypes("global-summary-of-the-month", "USW00094728"))
 options(op)
 ```
 
@@ -306,9 +263,9 @@ options(op)
 
 ## `noaa_get()`
 
-**Fetch any NCEI dataset**
+**Any dataset from NOAA's data service**
 
-A generic fetcher for direct access to any NCEI dataset. Use `noaa_datasets()` to see common dataset identifiers and the arguments each one requires.
+For datasets without a function of their own, such as hourly weather or observations from ships. `noaa_datasets()` lists the common ones, and what each needs.
 
 **Usage**
 
@@ -331,32 +288,30 @@ noaa_get(
 
 **Arguments**
 
-- `dataset`: Character. The dataset identifier (e.g. `"daily-summaries"`, `"global-summary-of-the-month"`).
-- `station`: Optional character vector of station IDs. Note that station identifiers are dataset-specific: the daily datasets use GHCN-Daily IDs such as `"USW00094728"`, while `global-hourly` and `global-summary-of-the-day` use ISD IDs such as `"72505394728"`.
-- `start_date`: Optional start date in `"YYYY-MM-DD"` or `"YYYY-MM"` format. A month means its first day.
-- `end_date`: Optional end date in the same format. A month means its last day.
-- `datatypes`: Optional character vector of data type codes. Codes are not case-sensitive, except for `local-climatological-data` and `coop-hourly-precipitation`, which use names such as `"HourlyDryBulbTemperature"`.
-- `bbox`: Optional numeric vector of length 4 defining a bounding box: `c(south_lat, west_lon, north_lat, east_lon)`. Required by `global-marine`. For a box across the 180 degree line, give a western longitude greater than the eastern one, or count up to 360.
-- `units`: Character. `"metric"` (default) or `"standard"`. The normals datasets are always requested in their published US customary units: asked for metric, the API converts only some of their variables, and converts temperature ranges as if they were temperatures.
-- `include_flags`: Logical. Include data quality flags from NCEI (default `FALSE`). Values that failed a quality check are returned either way; only the flags show which they are.
-- `include_location`: Logical. Include station latitude, longitude, and elevation columns (default `FALSE`).
-- `drop_empty`: Logical. Drop columns that contain no data at all. Defaults to `TRUE` when `datatypes` is `NULL`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
-- `refresh`: Logical. Ignore any cached copy and refetch (default `FALSE`).
+- `dataset`: Name of the dataset, such as `"global-hourly"`.
+- `station`: One or more station IDs, or `NULL` for datasets that go by area.
+- `start_date, end_date`: First and last day, as in `noaa_daily()`. Most datasets need them.
+- `datatypes`: Codes of the variables you want. `local-climatological-data` and `coop-hourly-precipitation` have codes in mixed case, such as `"HourlyDryBulbTemperature"`, which must be spelt exactly.
+- `bbox`: An area, as `c(south, west, north, east)` in degrees. For an area across the 180 degree line, west is greater than east, as in `c(-20, 177, -15, -178)`.
+- `units`: `"metric"` (the default: degrees Celsius, millimetres, metres per second) or `"standard"` (degrees Fahrenheit, inches, miles per hour).
+- `include_flags`: If `TRUE`, add NOAA's flags for each variable.
+- `include_location`: If `TRUE`, add the station's latitude, longitude and elevation in metres.
+- `drop_empty`: If `TRUE`, leave out variables without any data. This is the default unless you name `datatypes`.
+- `cache`: If `TRUE` (the default), save each download and use it again. See readnoaa-package for how long.
+- `refresh`: If `TRUE`, download again even if there is a saved copy.
 
 **Returns**
 
-A data frame. Columns vary by dataset. The `date` column is a `Date` for daily, monthly, and annual datasets, and a `POSIXct` for the hourly datasets. Its times are UTC, except for `local-climatological-data` (see below).
+A data frame with the columns of the dataset, in lower case. `date` is a `Date`, or a date and time for hourly datasets. Some columns hold NOAA's own codes as text, such as `tmp` in `global-hourly`, where `"+0228,5"` is 22.8 degrees Celsius with quality code 5.
 
 **Example**
 
 ```r
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  # Fetch daily data using the generic function
-  noaa_get("daily-summaries", station = "USW00094728",
-  start_date = "2024-01-01", end_date = "2024-01-31")
-})
+try(
+  noaa_get("global-summary-of-the-day", "72505394728", "2024-01-01", "2024-01-07",
+           datatypes = c("TEMP", "GUST"))
+)
 options(op)
 ```
 
@@ -364,9 +319,9 @@ options(op)
 
 ## `noaa_monthly()`
 
-**Monthly weather summaries**
+**Monthly weather**
 
-Returns monthly summary data from the NCEI Global Summary of the Month dataset.
+Average temperature, total rain and more than 40 other summaries for each month, from NOAA's Global Summary of the Month.
 
 **Usage**
 
@@ -387,33 +342,27 @@ noaa_monthly(
 
 **Arguments**
 
-- `station`: Character. One or more station IDs.
-- `start_date`: Character. Start date in `"YYYY-MM-DD"` or `"YYYY-MM"` format. A month means its first day.
-- `end_date`: Character. End date in the same format. A month means its last day.
-- `datatypes`: Optional character vector of data type codes, in upper or lower case. A code with no data gives a column of `NA` and a warning.
-- `units`: Character. `"metric"` (default) or `"standard"`.
-- `include_flags`: Logical. Include data quality flags from NCEI (default `FALSE`). Values that failed a quality check are returned either way; only the flags show which they are.
-- `include_location`: Logical. Include station latitude, longitude, and elevation columns (default `FALSE`).
-- `drop_empty`: Logical. Drop columns that contain no data at all. Defaults to `TRUE` when `datatypes` is `NULL`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
-- `refresh`: Logical. Ignore any cached copy and refetch (default `FALSE`).
+- `station`: One or more station IDs, such as `"USW00094728"` for Central Park in New York. Find them with `noaa_stations()` or `noaa_nearby()`.
+- `start_date, end_date`: First and last day, as `"2024-01-31"` or a `Date`. A month, such as `"2024-01"`, means its first day in `start_date` and its last in `end_date`.
+- `datatypes`: Codes of the variables you want, such as `c("TMAX", "PRCP")`. The default, `NULL`, gives everything the station has. A code without data gives a column of `NA` and a warning. See `noaa_datatypes()`.
+- `units`: `"metric"` (the default: degrees Celsius, millimetres, metres per second) or `"standard"` (degrees Fahrenheit, inches, miles per hour).
+- `include_flags`: If `TRUE`, add NOAA's flags for each variable.
+- `include_location`: If `TRUE`, add the station's latitude, longitude and elevation in metres.
+- `drop_empty`: If `TRUE`, leave out variables without any data. This is the default unless you name `datatypes`.
+- `cache`: If `TRUE` (the default), save each download and use it again. See readnoaa-package for how long.
+- `refresh`: If `TRUE`, download again even if there is a saved copy.
 
 **Returns**
 
-A data frame with columns including:
-
-- `station`: Character. Station identifier.
-- `date`: Date. First day of the month.
-- `name`: Character. Station name.
-- `...`: Numeric. Data columns vary by station and request.
+A data frame like that of `noaa_daily()`, with one row for each station and month. `date` is the first day of the month. A month that NOAA has nothing for has no row.
 
 **Example**
 
 ```r
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  noaa_monthly("USW00094728", "2024-01", "2024-12")
-})
+try(
+  noaa_monthly("USW00094728", "2024-01", "2024-12", c("TAVG", "PRCP"))
+)
 options(op)
 ```
 
@@ -421,9 +370,9 @@ options(op)
 
 ## `noaa_nearby()`
 
-**Find stations near a location**
+**Find weather stations near a place**
 
-Searches for weather stations within a given radius of a point, sorted by distance. Uses the GHCN-Daily station inventory.
+The stations in GHCN-Daily within some distance of a point, nearest first.
 
 **Usage**
 
@@ -434,7 +383,7 @@ noaa_nearby(
   radius_km = 50,
   datatypes = NULL,
   active_since = NULL,
-  limit = 25L,
+  limit = 25,
   cache = TRUE,
   refresh = FALSE,
   element = NULL
@@ -443,34 +392,24 @@ noaa_nearby(
 
 **Arguments**
 
-- `lat`: Numeric. Latitude of the target location.
-- `lon`: Numeric. Longitude of the target location, from -180 to 180 or 0 to 360.
-- `radius_km`: Numeric. Search radius in kilometres (default 50).
-- `datatypes`: Optional character vector of data type (element) codes, e.g. `"TMAX"`. Only stations reporting all of them are returned.
-- `active_since`: Optional year (e.g. `2024`), or a date given as a `Date` or a `"YYYY-MM-DD"` / `"YYYY-MM"` string. Only stations whose record extends to that year or later are returned. NOAA's inventory records years only, so a date is reduced to its year. When `datatypes` is also given, the test applies to those data types.
-- `limit`: Integer. Maximum number of results (default 25). Use `Inf` for no limit.
-- `cache`: Logical. Use cached station list if available (default `TRUE`).
-- `refresh`: Logical. Ignore any cached copy and refetch (default `FALSE`).
-- `element`: Deprecated. Use `datatypes` instead.
+- `lat, lon`: The point, in degrees. South and west are negative.
+- `radius_km`: How far to look, in kilometres.
+- `datatypes`: Codes such as `"TMAX"`. Only stations that measure all of them are returned.
+- `active_since`: A year such as `2024`, or a date. Only stations with data in that year or later are returned. NOAA's inventory has years only, so the rest of a date is ignored. With `datatypes`, this applies to those variables.
+- `limit`: The most stations to return. A message says if there were more. Use `Inf` for all.
+- `cache`: If `TRUE` (the default), use the saved list if there is one. See readnoaa-package for how long.
+- `refresh`: If `TRUE`, download the list again.
+- `element`: An old name for `datatypes`, which still works, with a warning.
 
 **Returns**
 
-A data frame with the same columns as `noaa_stations()` plus:
-
-- `distance_km`: Numeric. Distance from the target point in kilometres.
+A data frame like that of `noaa_stations()`, with one more column, `distance_km`.
 
 **Example**
 
 ```r
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  # Stations within 25 km of central London
-  noaa_nearby(51.5, -0.1, radius_km = 25)
-
-  # Only those still reporting maximum temperature recently
-  noaa_nearby(51.5, -0.1, radius_km = 25,
-  datatypes = "TMAX", active_since = 2024)
-})
+try(noaa_nearby(51.5, -0.1, radius_km = 25))
 options(op)
 ```
 
@@ -478,9 +417,9 @@ options(op)
 
 ## `noaa_normals()`
 
-**Climate normals (1991-2020)**
+**Normal weather, 1991 to 2020**
 
-Returns 30-year climate normals from the NCEI Normals datasets. Normals are the average conditions over the 1991-2020 reference period, and are used as the baseline against which current weather is compared.
+What is usual at a station for each hour, day or month: NOAA's averages for the thirty years from 1991 to 2020. Most of the stations are in the United States.
 
 **Usage**
 
@@ -501,32 +440,27 @@ noaa_normals(
 
 **Arguments**
 
-- `station`: Character. One or more station IDs.
-- `period`: Character. One of `"monthly"`, `"daily"`, `"hourly"`, or `"annual"`.
-- `datatypes`: Optional character vector of data type codes, in upper or lower case. A code with no data gives a column of `NA` and a warning.
-- `start_date, end_date`: Optional character dates bounding the window for the `"daily"` and `"hourly"` periods. Ignored for `"monthly"` and `"annual"`, which cover the whole year by construction.
-- `include_flags`: Logical. Include data quality flags from NCEI (default `FALSE`). Values that failed a quality check are returned either way; only the flags show which they are.
-- `include_location`: Logical. Include station latitude, longitude, and elevation columns (default `FALSE`).
-- `drop_empty`: Logical. Drop columns that contain no data at all. Defaults to `TRUE` when `datatypes` is `NULL`.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
-- `refresh`: Logical. Ignore any cached copy and refetch (default `FALSE`).
+- `station`: One or more station IDs, such as `"USW00094728"` for Central Park in New York. Find them with `noaa_stations()` or `noaa_nearby()`.
+- `period`: `"monthly"` (12 rows), `"daily"` (366), `"hourly"` (8,760) or `"annual"` (one row, with figures for the year and the seasons).
+- `datatypes`: Codes of the normals you want, such as `"MLY-TAVG-NORMAL"`. The default, `NULL`, gives everything the station has.
+- `start_date, end_date`: For daily and hourly normals, the part of the year you want, as dates in any one year. The default is the whole year.
+- `include_flags`: If `TRUE`, add columns that say how complete the record behind each normal is, and how many years it has.
+- `include_location`: If `TRUE`, add the station's latitude, longitude and elevation in metres.
+- `drop_empty`: If `TRUE`, leave out variables without any data. This is the default unless you name `datatypes`.
+- `cache`: If `TRUE` (the default), save each download and use it again. See readnoaa-package for how long.
+- `refresh`: If `TRUE`, download again even if there is a saved copy.
 
 **Returns**
 
-A data frame. Columns vary by period, but typically include `station`, a climatological `date` with derived `month`/`day`/`hour` columns, and normal values for temperature, precipitation, and other variables.
+A data frame with `station`, `name`, `date`, `month`, `day` and `hour` (as far as the period has them), and a column for each normal, such as `mly_tavg_normal`.
 
 **Example**
 
 ```r
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  # Monthly normals: twelve rows, values in Fahrenheit and inches
-  noaa_normals("USW00094728", "monthly")
-
-  # Daily normals for January only
-  noaa_normals("USW00094728", "daily",
-  start_date = "2020-01-01", end_date = "2020-01-31")
-})
+try(
+  noaa_normals("USW00094728", "monthly", c("MLY-TAVG-NORMAL", "MLY-PRCP-NORMAL"))
+)
 options(op)
 ```
 
@@ -534,9 +468,9 @@ options(op)
 
 ## `noaa_stations()`
 
-**Search for weather stations**
+**Find weather stations**
 
-Searches the GHCN-Daily station inventory by bounding box or text query. The station list (~130,000 stations worldwide) is downloaded once and cached locally.
+Search NOAA's list of the stations in GHCN-Daily, by name, area, what they measure and how recent their record is.
 
 **Usage**
 
@@ -547,7 +481,7 @@ noaa_stations(
   datatypes = NULL,
   active_since = NULL,
   regex = FALSE,
-  limit = 25L,
+  limit = 25,
   cache = TRUE,
   refresh = FALSE,
   element = NULL
@@ -556,41 +490,36 @@ noaa_stations(
 
 **Arguments**
 
-- `bbox`: Optional numeric vector of length 4 defining a bounding box: `c(south_lat, west_lon, north_lat, east_lon)`. For a box across the 180 degree line, give a western longitude greater than the eastern one, as in `c(-20, 177, -15, -178)`, or count up to 360.
-- `text`: Optional character string to search station names (case-insensitive). Matched literally unless `regex = TRUE`.
-- `datatypes`: Optional character vector of data type (element) codes, e.g. `"TMAX"`. Only stations reporting all of them are returned.
-- `active_since`: Optional year (e.g. `2024`), or a date given as a `Date` or a `"YYYY-MM-DD"` / `"YYYY-MM"` string. Only stations whose record extends to that year or later are returned. NOAA's inventory records years only, so a date is reduced to its year. When `datatypes` is also given, the test applies to those data types.
-- `regex`: Logical. Treat `text` as a regular expression rather than a literal string (default `FALSE`).
-- `limit`: Integer. Maximum number of results (default 25). Use `Inf` for no limit.
-- `cache`: Logical. Use cached station list if available (default `TRUE`).
-- `refresh`: Logical. Ignore any cached copy and refetch (default `FALSE`).
-- `element`: Deprecated. Use `datatypes` instead.
+- `bbox`: An area, as `c(south, west, north, east)` in degrees. For an area across the 180 degree line, west is greater than east, as in `c(-20, 177, -15, -178)`.
+- `text`: Part of a station's name, in upper or lower case.
+- `datatypes`: Codes such as `"TMAX"`. Only stations that measure all of them are returned.
+- `active_since`: A year such as `2024`, or a date. Only stations with data in that year or later are returned. NOAA's inventory has years only, so the rest of a date is ignored. With `datatypes`, this applies to those variables.
+- `regex`: If `TRUE`, `text` is a regular expression.
+- `limit`: The most stations to return. A message says if there were more. Use `Inf` for all.
+- `cache`: If `TRUE` (the default), use the saved list if there is one. See readnoaa-package for how long.
+- `refresh`: If `TRUE`, download the list again.
+- `element`: An old name for `datatypes`, which still works, with a warning.
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each station:
 
-- `station`: Character. Station identifier.
-- `name`: Character. Station name.
-- `latitude`: Numeric. Latitude in decimal degrees.
-- `longitude`: Numeric. Longitude in decimal degrees.
-- `elevation`: Numeric. Elevation in metres, or `NA` where GHCN-Daily records none.
-- `state`: Character. US state or Canadian province, where applicable.
-- `gsn_flag`: Character. `"GSN"` for GCOS Surface Network stations.
-- `hcn_crn_flag`: Character. `"HCN"` or `"CRN"` for US Historical Climatology Network and Climate Reference Network stations.
-- `wmo_id`: Character. Five-digit WMO identifier, where assigned.
+- `station`: Station ID, to use in `noaa_daily()` and the others.
+- `latitude, longitude`: Position in degrees.
+- `elevation`: Height in metres. `NA` if NOAA has none.
+- `state`: US state or territory, or Canadian province.
+- `name`: Name.
+- `gsn_flag`: `"GSN"` if it is in the GCOS Surface Network.
+- `hcn_crn_flag`: `"HCN"` or `"CRN"` if it is in the U.S. Historical Climatology Network or the U.S. Climate Reference Network.
+- `wmo_id`: World Meteorological Organization number, if it has one.
+
+If no station matches, it has no rows.
 
 **Example**
 
 ```r
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  # Search for stations in the London area
-  noaa_stations(bbox = c(51.3, -0.5, 51.7, 0.3))
-
-  # Search by name
-  noaa_stations(text = "Heathrow")
-})
+try(noaa_stations(text = "Heathrow"))
 options(op)
 ```
 
@@ -598,15 +527,15 @@ options(op)
 
 ## `noaa_tide_stations()`
 
-**Tide and water-level stations**
+**Find tide stations**
 
-Lists NOAA CO-OPS stations, which are separate from the GHCN-Daily weather stations returned by `noaa_stations()` and use seven-digit IDs such as `"9414290"` (San Francisco). There are three lists:
+Search the stations of NOAA's Center for Operational Oceanographic Products and Services (CO-OPS). They are not the weather stations of `noaa_stations()`, and have IDs of seven digits, such as `"9414290"` for San Francisco.
 
 **Usage**
 
 ```r
 noaa_tide_stations(
-  type = c("waterlevels", "tidepredictions", "watertemp"),
+  type = "waterlevels",
   text = NULL,
   state = NULL,
   bbox = NULL,
@@ -621,45 +550,33 @@ noaa_tide_stations(
 
 **Arguments**
 
-- `type`: Character. `"waterlevels"` (default), `"tidepredictions"` or `"watertemp"`.
-- `text`: Optional character string to search station names (case-insensitive, matched literally).
-- `state`: Optional character vector of two-letter state or territory codes, e.g. `c("CA", "OR")`.
-- `bbox`: Optional numeric vector of length 4 defining a bounding box: `c(south_lat, west_lon, north_lat, east_lon)`. For a box across the 180 degree line, give a western longitude greater than the eastern one, as in `c(-20, 177, -15, -178)`, or count up to 360.
-- `lat, lon`: Optional numeric. A point to search around. When given, only stations within `radius_km` are returned, nearest first, with a `distance_km` column.
-- `radius_km`: Numeric. Search radius around `lat`/`lon` in kilometres (default 50).
-- `limit`: Integer. Maximum number of results (default `Inf`).
-- `cache`: Logical. Use cached station list if available (default `TRUE`).
-- `refresh`: Logical. Ignore any cached copy and refetch (default `FALSE`).
+- `type`: `"waterlevels"`, `"tidepredictions"` or `"watertemp"`.
+- `state`: One or more codes of a state or territory, such as `c("CA", "OR")`.
+- `lat, lon`: A point, in degrees, to find the stations within `radius_km` of it, nearest first.
+- `radius_km`: How far to look, in kilometres.
+- `limit`: The most stations to return.
+- `cache`: If `TRUE` (the default), use the saved list if there is one. See readnoaa-package for how long.
+- `refresh`: If `TRUE`, download the list again.
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each station:
 
-- `station`: Character. Seven-digit CO-OPS station identifier.
-- `name`: Character. Station name.
-- `state`: Character. State or territory code, where given.
-- `latitude, longitude`: Numeric. Decimal degrees.
-- `utc_offset`: Numeric. Offset of local standard time from UTC, in hours.
-- `tidal`: Logical. (`"waterlevels"` and `"watertemp"` only.) `FALSE` for Great Lakes gauges, which have no astronomical tide.
-- `prediction_type`: Character. (`"tidepredictions"` only.) `"harmonic"` or `"subordinate"`.
-- `reference_station`: Character. (`"tidepredictions"` only.) The harmonic station a subordinate station is derived from.
-- `distance_km`: Numeric. Only when `lat` and `lon` are given.
+- `station`: Station ID.
+- `name, state`: Name, and code of the state or territory.
+- `latitude, longitude`: Position in degrees.
+- `utc_offset`: Hours between local standard time and UTC.
+- `tidal`: For `"waterlevels"` and `"watertemp"`: `FALSE` where there is no tide, as on the Great Lakes.
+- `prediction_type, reference_station`: For `"tidepredictions"`: see above.
+- `distance_km`: If you gave a point.
+
+If no station matches, it has no rows.
 
 **Example**
 
 ```r
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  # Tide gauges in California
-  noaa_tide_stations(state = "CA")
-
-  # Prediction stations within 20 km of Sapelo Island, Georgia
-  noaa_tide_stations("tidepredictions", lat = 31.42, lon = -81.29,
-                     radius_km = 20)
-
-  # Water temperature sensors in Alaska
-  noaa_tide_stations("watertemp", state = "AK")
-})
+try(noaa_tide_stations(state = "CA"))
 options(op)
 ```
 
@@ -669,7 +586,7 @@ options(op)
 
 **Tide predictions**
 
-Returns NOAA's astronomical tide predictions for a CO-OPS station: the height of the tide from the harmonic constituents, with no weather effects. Predictions are available for past and future dates, so this is the function for tide tables and for flagging spring tides ahead of time. For what the water actually did, use `noaa_water_level()`.
+The height of the tide that the sun and the moon should cause, for any date, past or future. This is what a tide table shows. Wind and air pressure also move the water: `noaa_water_level()` gives the level that was measured.
 
 **Usage**
 
@@ -678,7 +595,7 @@ noaa_tides(
   station,
   start_date,
   end_date,
-  interval = c("hilo", "h", "6"),
+  interval = "hilo",
   datum = "MLLW",
   units = "metric",
   tz = "UTC",
@@ -689,38 +606,31 @@ noaa_tides(
 
 **Arguments**
 
-- `station`: Character. A seven-digit CO-OPS station ID (see `noaa_tide_stations()` with `type = "tidepredictions"`).
-- `start_date, end_date`: Character. Start and end dates in `"YYYY-MM-DD"` or `"YYYY-MM"` format, inclusive. A month means its first day as a start and its last day as an end.
-- `interval`: Character. `"hilo"` (default) for the times and heights of each high and low tide, `"h"` for hourly, or `"6"` for every six minutes.
-- `datum`: Character. Vertical datum the heights are measured from. Default `"MLLW"` (mean lower low water, the chart datum in the United States). Others include `"MSL"`, `"MHHW"`, `"MLW"`, `"MHW"`, `"STND"` and `"NAVD"`; not every station supports every datum.
-- `units`: Character. `"metric"` (default, metres) or `"standard"` (feet).
-- `tz`: Character. Time zone for the `datetime` column, as an Olson name such as `"America/New_York"`. Default `"UTC"`.
-- `cache`: Logical. Cache results locally (default `TRUE`). Predictions never change, so cached copies do not expire.
-- `refresh`: Logical. Ignore any cached copy and refetch (default `FALSE`).
+- `station`: One station ID, such as `"9414290"` for San Francisco. Find it with `noaa_tide_stations()`.
+- `start_date, end_date`: First and last day in UTC, as `"2024-01-31"` or a `Date`. A month, such as `"2024-01"`, means its first day in `start_date` and its last in `end_date`.
+- `interval`: `"hilo"` for the time and height of each high and low tide, `"h"` for every hour, or `"6"` for every six minutes.
+- `datum`: The level that heights are measured from. The default is `"MLLW"`, mean lower low water, which NOAA's tide tables use. Others are `"MSL"` (mean sea level), `"MHHW"`, `"MHW"`, `"MLW"`, `"STND"` and `"NAVD"`. The Great Lakes use `"IGLD"` or `"LWD"`. Not every station has every one, and NOAA explains them.
+- `units`: `"metric"` (metres, or degrees Celsius) or `"standard"` (feet, or degrees Fahrenheit).
+- `tz`: Time zone in which to show the times, such as `"America/New_York"`. The default is UTC. It does not change which days are fetched. See `OlsonNames()`.
+- `cache`: If `TRUE` (the default), save each download and use it again. See readnoaa-package for how long.
+- `refresh`: If `TRUE`, download again even if there is a saved copy.
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each prediction. The attributes `datum` and `units` say what the heights are.
 
-- `station`: Character. Station identifier.
-- `datetime`: POSIXct. Time of the prediction.
-- `prediction`: Numeric. Predicted height above `datum`.
-- `type`: Character. `"H"` or `"L"`, for high or low tide (`interval = "hilo"` only).
-
-The `datum` and `units` are stored as attributes.
+- `station`: Station ID.
+- `datetime`: Time, a `POSIXct`.
+- `prediction`: Height.
+- `type`: `"H"` for a high tide or `"L"` for a low one, with `interval = "hilo"`.
 
 **Example**
 
 ```r
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  # High and low tides at San Francisco for a week
-  noaa_tides("9414290", "2026-01-01", "2026-01-07")
-
-  # Hourly predictions shown in local time
-  noaa_tides("9414290", "2026-01-01", "2026-01-02", interval = "h",
-             tz = "America/Los_Angeles")
-})
+try(
+  noaa_tides("9414290", "2026-01-01", "2026-01-03", tz = "America/Los_Angeles")
+)
 options(op)
 ```
 
@@ -728,9 +638,9 @@ options(op)
 
 ## `noaa_water_level()`
 
-**Observed water levels**
+**Measured water levels**
 
-Returns water levels measured at a NOAA CO-OPS tide gauge: the actual height of the water, including storm surge and other weather effects. Compare with `noaa_tides()` for the astronomical prediction.
+The height of the water at a tide gauge, including storm surges and everything else that the tide table does not know about.
 
 **Usage**
 
@@ -739,7 +649,7 @@ noaa_water_level(
   station,
   start_date,
   end_date,
-  interval = c("h", "6", "monthly"),
+  interval = "h",
   datum = "MLLW",
   units = "metric",
   tz = "UTC",
@@ -750,39 +660,37 @@ noaa_water_level(
 
 **Arguments**
 
-- `station`: Character. A seven-digit CO-OPS station ID (see `noaa_tide_stations()`).
-- `start_date, end_date`: Character. Start and end dates in `"YYYY-MM-DD"` or `"YYYY-MM"` format, inclusive. A month means its first day as a start and its last day as an end.
-- `interval`: Character. `"h"` (default) for verified hourly heights, `"6"` for six-minute observations, or `"monthly"` for monthly means and tidal datums.
-- `datum`: Character. Vertical datum the heights are measured from. Default `"MLLW"` (mean lower low water, the chart datum in the United States). Others include `"MSL"`, `"MHHW"`, `"MLW"`, `"MHW"`, `"STND"` and `"NAVD"`; not every station supports every datum.
-- `units`: Character. `"metric"` (default, metres) or `"standard"` (feet).
-- `tz`: Character. Time zone for the `datetime` column, as an Olson name such as `"America/New_York"`. Default `"UTC"`.
-- `cache`: Logical. Cache results locally (default `TRUE`). Cached copies expire after 30 days (option `readnoaa.cache_days`).
-- `refresh`: Logical. Ignore any cached copy and refetch (default `FALSE`).
+- `station`: One station ID, such as `"9414290"` for San Francisco. Find it with `noaa_tide_stations()`.
+- `start_date, end_date`: First and last day in UTC, as `"2024-01-31"` or a `Date`. A month, such as `"2024-01"`, means its first day in `start_date` and its last in `end_date`.
+- `interval`: `"h"` for every hour, `"6"` for every six minutes, or `"monthly"` for the average and extreme levels of each month.
+- `datum`: The level that heights are measured from. The default is `"MLLW"`, mean lower low water, which NOAA's tide tables use. Others are `"MSL"` (mean sea level), `"MHHW"`, `"MHW"`, `"MLW"`, `"STND"` and `"NAVD"`. The Great Lakes use `"IGLD"` or `"LWD"`. Not every station has every one, and NOAA explains them.
+- `units`: `"metric"` (metres, or degrees Celsius) or `"standard"` (feet, or degrees Fahrenheit).
+- `tz`: Time zone in which to show the times, such as `"America/New_York"`. The default is UTC. It does not change which days are fetched. See `OlsonNames()`.
+- `cache`: If `TRUE` (the default), save each download and use it again. See readnoaa-package for how long.
+- `refresh`: If `TRUE`, download again even if there is a saved copy.
 
 **Returns**
 
-For `interval = "6"` or `"h"`, a data frame with columns:
+A data frame with one row for each measurement. The attributes `datum` and `units` say what the heights are.
 
-- `station`: Character. Station identifier.
-- `datetime`: POSIXct. Time of the observation.
-- `water_level`: Numeric. Observed height above `datum`.
-- `sigma`: Numeric. Standard deviation of the 1-second samples used to compute the value.
-- `...`: NOAA's data flags: `o_or_i` (count of outliers, or inferred value), `f` (flat tolerance exceeded), `r` (rate of change exceeded), `l` (limits exceeded), and for 6-minute data `quality` (`"v"` verified, `"p"` preliminary).
+- `station`: Station ID.
+- `datetime`: Time, a `POSIXct`.
+- `water_level`: Height.
+- `sigma`: Standard deviation of the one-second readings behind the value.
+- `o_or_i`: For six-minute data, how many of those readings were more than three `sigma` from the average. For verified data, 1 if NOAA inferred the value.
+- `f, r, l`: 1 if the water did not move at all for too long, changed too fast, or went beyond the expected highest or lowest level.
+- `quality`: `"p"` or `"v"`, for six-minute data.
 
-For `interval = "monthly"`, one row per month with `station`, `date` (first of the month), and the monthly extremes and tidal datums (`highest`, `mhhw`, `mhw`, `msl`, `mtl`, `mlw`, `mllw`, `lowest`, and others) measured from `datum`. The `datum` and `units` are stored as attributes.
+With `interval = "monthly"` there is one row for each month, with `date` (its first day), the highest and lowest level, and averages such as `msl` (mean sea level), `mhhw` and `mllw` (mean higher high and lower low water).
 
 **Example**
 
 ```r
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  # Hourly water level at San Francisco for January 2025
-  noaa_water_level("9414290", "2025-01-01", "2025-01-31")
-
-  # Monthly mean sea level since 2000
-  noaa_water_level("9414290", "2000-01-01", "2024-12-31",
-                   interval = "monthly", datum = "MSL")
-})
+try(noaa_water_level("9414290", "2025-01-01", "2025-01-02"))
+try(
+  noaa_water_level("9414290", "2024-01", "2024-12", interval = "monthly", datum = "MSL")
+)
 options(op)
 ```
 
@@ -792,7 +700,7 @@ options(op)
 
 **Water temperature**
 
-Returns water temperature measured at a NOAA CO-OPS station. Most sensors sit on tide gauges, near the surface at a pier or dock, so the readings describe nearshore water rather than the open ocean. Find stations with `noaa_tide_stations()` and `type = "watertemp"`.
+The temperature of the water at a NOAA station, most often at a pier or in a harbour, so it may differ from the open sea.
 
 **Usage**
 
@@ -801,7 +709,7 @@ noaa_water_temperature(
   station,
   start_date,
   end_date,
-  interval = c("h", "6"),
+  interval = "h",
   units = "metric",
   tz = "UTC",
   cache = TRUE,
@@ -811,38 +719,28 @@ noaa_water_temperature(
 
 **Arguments**
 
-- `station`: Character. A seven-digit CO-OPS station ID (see `noaa_tide_stations()` with `type = "watertemp"`).
-- `start_date, end_date`: Character. Start and end dates in `"YYYY-MM-DD"` or `"YYYY-MM"` format, inclusive. A month means its first day as a start and its last day as an end.
-- `interval`: Character. `"h"` (default) for hourly values or `"6"` for every six minutes.
-- `units`: Character. `"metric"` (default, degrees Celsius) or `"standard"` (degrees Fahrenheit).
-- `tz`: Character. Time zone for the `datetime` column, as an Olson name such as `"America/New_York"`. Default `"UTC"`.
-- `cache`: Logical. Cache results locally (default `TRUE`). Cached copies expire after 30 days (option `readnoaa.cache_days`).
-- `refresh`: Logical. Ignore any cached copy and refetch (default `FALSE`).
+- `station`: One station ID, such as `"9414290"` for San Francisco. Find it with `noaa_tide_stations()`.
+- `start_date, end_date`: First and last day in UTC, as `"2024-01-31"` or a `Date`. A month, such as `"2024-01"`, means its first day in `start_date` and its last in `end_date`.
+- `interval`: `"h"` for the reading on each hour, or `"6"` for every six minutes.
+- `units`: `"metric"` (metres, or degrees Celsius) or `"standard"` (feet, or degrees Fahrenheit).
+- `tz`: Time zone in which to show the times, such as `"America/New_York"`. The default is UTC. It does not change which days are fetched. See `OlsonNames()`.
+- `cache`: If `TRUE` (the default), save each download and use it again. See readnoaa-package for how long.
+- `refresh`: If `TRUE`, download again even if there is a saved copy.
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each reading. The attribute `units` says what the temperatures are.
 
-- `station`: Character. Station identifier.
-- `datetime`: POSIXct. Time of the observation.
-- `water_temperature`: Numeric. Water temperature.
-- `x, n, r`: Numeric. NOAA's data flags: 1 if the value exceeded the sensor's maximum (`x`) or minimum (`n`) limit, or its rate-of-change tolerance (`r`), otherwise 0.
-
-The `units` are stored as an attribute.
+- `station`: Station ID.
+- `datetime`: Time, a `POSIXct`.
+- `water_temperature`: Temperature.
+- `x, n, r`: 1 if the value was above the highest or below the lowest that NOAA expects, or changed too fast. Such values are returned like the others.
 
 **Example**
 
 ```r
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
-try({
-  # Hourly water temperature at Valdez, Alaska, for January 2025
-  noaa_water_temperature("9454240", "2025-01-01", "2025-01-31")
-
-  # Six-minute readings in Fahrenheit, shown in local time
-  noaa_water_temperature("9413450", "2025-07-01", "2025-07-02",
-                         interval = "6", units = "standard",
-                         tz = "America/Los_Angeles")
-})
+try(noaa_water_temperature("9454240", "2025-01-01", "2025-01-02"))
 options(op)
 ```
 

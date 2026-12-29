@@ -98,7 +98,7 @@ are safe across daylight saving changes.
 
 
 
-<img src="figures/tides-spring-chart-1.png" alt="Every predicted high and low water at Fort Pulaski, Georgia, from January to March 2027, joined into a zigzag band. The band widens to a range of nearly 3 metres a day or so after each new and full moon (spring tides) and narrows between them (neap tides). The highest tide, 2.52 metres above mean lower low water, falls on 23 January, a day after the full moon." width="100%" />
+<img src="figures/tides-spring-chart-1.png" alt="Every predicted high and low water at Fort Pulaski, Georgia, from January to March 2027, joined into a zigzag band. The band widens a day or so after each new and full moon (spring tides), to about 3 metres after the full moon of January, and narrows between them (neap tides). The highest tide, 2.52 metres above mean lower low water, falls on 23 January, a day after the full moon." width="100%" />
 
 ## Observed water and storm surge
 
@@ -123,12 +123,14 @@ matthew[which.max(matthew$water_level), ]
 ```
 
 
+
+
 <img src="figures/tides-matthew-chart-1.png" alt="Hourly observed and predicted water level at Fort Pulaski from 5 to 10 October 2016. The observed line follows the predicted tide until 7 October, then rises well above it, peaking at about 3.8 metres above mean lower low water early on 8 October, about 2 metres above the predicted tide, before falling back." width="100%" />
 
 Requests longer than NOAA's per-call limit (31 days of six-minute data, a
 year of hourly) are split into pieces automatically. Recent data are
-preliminary until NOAA verifies them, so readnoaa does not cache a window
-that ends in the last 60 days.
+preliminary until NOAA verifies them, so readnoaa always downloads the last 60
+days again.
 
 ## Ninety years of sea level
 
@@ -152,12 +154,13 @@ c(mm_per_year = mm_per_year,
 ```
 
 
+
+
 <img src="figures/tides-msl-chart-1.png" alt="Monthly mean sea level at Fort Pulaski from 1935 to 2025, with a linear trend of 3.7 millimetres a year, a rise of about 33 centimetres over the record." width="100%" />
 
-A gauge measures sea level relative to the land it stands on, so its trend
-mixes ocean rise with any vertical land movement. NOAA's published trend for
-each station accounts for the full record and its gaps; the straight line
-here is a quick check, not a replacement.
+The straight line here is a quick check. NOAA publishes
+[trends for each gauge](https://tidesandcurrents.noaa.gov/sltrends/) and shows how
+much of them comes from land that is rising or sinking.
 
 ## Water temperature
 
@@ -180,6 +183,8 @@ daily[c(which.min(daily$water_temperature),
 #> 1820 2025-01-25           7.82500
 #> 2005 2025-07-29          31.27917
 ```
+
+
 
 
 <img src="figures/tides-water-temp-chart-1.png" alt="Daily mean water temperature at Fort Pulaski for each year from 2020 to 2025, overlaid on a single January to December axis. Every year follows the same cycle from around 10 degrees in January to around 30 in late July, with 2025 highlighted. The range runs from 7.8 degrees on 25 January 2025 to 31.3 degrees on 29 July 2025." width="100%" />

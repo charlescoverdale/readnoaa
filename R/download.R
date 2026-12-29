@@ -62,7 +62,7 @@ noaa_changed <- function() {
                 paste("Try again later. If it goes on, please report it at", NOAA_ISSUES))
 }
 
-# One request: at most five in ten seconds, three tries. A connection may take 20
+# One request: about one every two seconds after the first five, three tries. A connection may take 20
 # seconds to open and stall for 60. There is no limit on the whole, because one
 # file is 36 MB and some connections are slow.
 noaa_request <- function(url, query) {

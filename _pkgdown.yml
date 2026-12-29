@@ -5,7 +5,7 @@ template:
 
 navbar:
   structure:
-    left:  [intro, reference, articles, news]
+    left:  [reference, articles, news]
     right: [search, github]
   components:
     github:
@@ -14,61 +14,40 @@ navbar:
       aria-label: GitHub
 
 articles:
-  - title: "Get started"
+  - title: "Guides"
     navbar: ~
     contents:
-      - readnoaa
-  - title: "Showcase"
-    contents:
       - articles/coast
-  - title: "Guides"
-    contents:
-      - finding-stations
-      - climate-normals
       - tides
 
 reference:
-  - title: "Weather Data"
-    desc: "Fetch weather and climate observations"
+  - title: "Weather"
+    desc: "Daily, monthly and annual weather, and what is usual"
     contents:
       - noaa_daily
       - noaa_monthly
       - noaa_annual
       - noaa_normals
 
-  - title: "Tides and Water Levels"
-    desc: "Tide predictions, gauge observations and water temperature from NOAA CO-OPS"
+  - title: "Tides and the sea"
+    desc: "Tide predictions, and what NOAA's gauges measured"
     contents:
       - noaa_tides
       - noaa_water_level
       - noaa_water_temperature
+
+  - title: "Finding a station"
+    desc: "By place or name, and what each has measured"
+    contents:
+      - noaa_nearby
+      - noaa_stations
+      - noaa_coverage
       - noaa_tide_stations
 
-  - title: "Station Discovery"
-    desc: "Find weather stations, and check what they record"
-    contents:
-      - noaa_stations
-      - noaa_nearby
-      - noaa_coverage
-
-  - title: "Data Access"
-    desc: "Generic data access and discovery"
+  - title: "Everything else"
     contents:
       - noaa_get
       - noaa_datasets
       - noaa_datatypes
-
-  - title: "Cache"
-    desc: "Inspect and clear the local cache"
-    contents:
-      - noaa_cache_info
       - noaa_clear_cache
-
-  - title: "Package"
-    contents:
       - readnoaa-package
-
-  - title: "Deprecated"
-    desc: "Old names kept for one release"
-    contents:
-      - readnoaa-deprecated

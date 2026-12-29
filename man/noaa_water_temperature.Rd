@@ -56,8 +56,8 @@ The temperature of the water at a NOAA station, most often at a pier or in a
 harbour, so it may differ from the open sea.
 }
 \details{
-A long period is split into several requests, no more than five in ten seconds: one
-for each year of hourly data, and one for each month of six-minute data. A missing reading is
+A long period is split into several requests, about one every two seconds: one for
+each year of hourly data, and one for each month of six-minute data. A missing reading is
 \code{NA}, or has no row. If NOAA has nothing for a whole part of the period, a warning
 says which.
 }

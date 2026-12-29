@@ -1,25 +1,20 @@
-# Pre-render vignettes that depend on NOAA API access.
+# The guides and the README need NOAA's websites, which R CMD check must not depend
+# on. So they are run here, by hand, and the results are committed. After changing a
+# .orig file or README.Rmd, or for new data, run from the package root, with the
+# package installed:
 #
-# Run from the package root:
 #   Rscript vignettes/precompute.R
 #
-# This knits each .Rmd.orig into the .Rmd that ships with the package.
-# Figures are committed alongside the .Rmd files.
+# Then read the results: text about the numbers may need changing too. The coast
+# article sends about 900 requests, two seconds apart, unless they are saved.
 
-library(knitr)
-
-# Knit from each file's own folder so figures land beside it:
-# vignettes/figures/ for the CRAN vignettes, vignettes/articles/figures/ for
-# the pkgdown-only articles (which are .Rbuildignored and need ragg).
-orig_files <- list.files("vignettes", pattern = "\\.Rmd\\.orig$",
-                         full.names = TRUE, recursive = TRUE)
-
-for (orig in orig_files) {
-  message("Rendering ", orig)
-  withr::with_dir(dirname(orig), {
-    dir.create("figures", showWarnings = FALSE)
-    knit(basename(orig), output = sub("\\.orig$", "", basename(orig)))
-  })
+knit <- function(folder, guide) {
+  old <- setwd(folder)
+  on.exit(setwd(old))
+  knitr::knit(paste0(guide, ".Rmd.orig"), paste0(guide, ".Rmd"), quiet = TRUE,
+              envir = new.env(parent = globalenv()))
 }
-
-message("Done. Commit the .Rmd files and their figures/ directories.")
+rmarkdown::render("README.Rmd", quiet = TRUE)
+unlink("README.html")
+knit("vignettes", "tides")
+knit("vignettes/articles", "coast")
