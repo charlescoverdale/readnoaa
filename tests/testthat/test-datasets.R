@@ -67,6 +67,25 @@ test_that("letters in the local climatological data are read as NCEI documents t
   }
 })
 
+test_that("a station that version 2 of the local data does not have is named", {
+  # NOAA's answer for Heathrow on 29 December 2026: status 200, text/csv, and nothing in it
+  local_reply("")
+  get <- function(...) noaa_get("local-climatological-data-v2", "UKM00003772", "2026-06-01", "2026-06-02", ...)
+  expect_warning(x <- get(), "No data for station \"UKM00003772\".*mostly for stations in the United States")
+  expect_identical(dim(x), c(0L, 3L))
+  expect_identical(names(x), c("station", "name", "date"))
+  expect_warning(x <- get(datatypes = "HourlyDryBulbTemperature"), "No data for station")
+  expect_identical(nrow(x), 0L)
+  expect_warning(x <- noaa_datatypes("local-climatological-data-v2", "UKM00003772"), "Nothing found")
+  expect_identical(x, character())
+  expect_length(list.files(getOption("readnoaa.cache_dir")), 0L)
+  # An empty web page is still a fault, and so is an empty reply for the other datasets,
+  # which send the names of the columns
+  expect_error(noaa_get("local-climatological-data", "72505394728", "2024-01-01", "2024-01-02"), "something else in place of the data")
+  local_reply("", type = "text/html")
+  expect_error(get(), "something else in place of the data")
+})
+
 test_that("waves and swell are in metres or feet, not in NOAA's half metres", {
   local_reply(c("STATION,DATE,WAVE_HGT,SWELL_HGT,WAVE_DIR,WIND_SPEED",
                 "4400013,2024-01-10T00:20:00,4,,18,12.0", "4400013,2024-01-10T04:20:00,6,,,12.0"))

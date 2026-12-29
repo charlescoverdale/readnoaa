@@ -80,7 +80,8 @@ These faults are in version 0.2.2:
   `noaa_water_temperature()` what NOAA's gauges measured, and
   `noaa_tide_stations()` finds the station.
 * `noaa_get("local-climatological-data-v2")` has hourly weather since August 2025, in
-  metric units throughout. The help said that there was none.
+  metric units throughout. It is mostly for stations in the United States. For a
+  station that it does not have you get no rows, and a warning that says so.
 * If NOAA's website is down, an old saved copy is used, with a warning that gives
   its date. It was an error.
 * `noaa_datasets()` says which three datasets NOAA stopped updating in August 2025.

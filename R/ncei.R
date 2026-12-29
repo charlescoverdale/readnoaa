@@ -79,6 +79,12 @@ ncei_rows <- function(dataset, station, period, datatypes, units, ...) {
 # {"errorMessage":"...","errors":[{"field":"dataset","message":"Unsupported dataset."}]}
 check_ncei <- function(reply, dataset) {
   if (reply$status == 200L && grepl('^"?STATION"?,', reply$text)) return(reply$text)
+  # With no rows to give, the service sends the names of the columns. For this dataset
+  # it sends an empty file.
+  if (reply$status == 200L && dataset == "local-climatological-data-v2" &&
+      identical(reply$type, "text/csv") && !nzchar(trimws(reply$text))) {
+    return('"STATION","NAME","DATE"\n')
+  }
   part <- function(name) {
     hits <- regmatches(reply$text, gregexpr(paste0('"', name, '"\\s*:\\s*"[^"]*"'), reply$text))[[1L]]
     sub('"$', "", sub('^[^:]*:\\s*"', "", hits))
@@ -299,12 +305,16 @@ is_empty <- function(column) all(is.na(column))
 
 # The service answers a request for an unknown station with no rows, and for an
 # unknown data type with an empty column, and says nothing about it.
-warn_if_empty <- function(x, station, datatypes) {
+warn_if_empty <- function(x, station, datatypes, dataset) {
   absent <- station[!toupper(station) %in% toupper(x$station)]
   if (length(absent) > 0L) {
     cli::cli_warn(c(
       "No data for station{?s} {.val {absent}}.",
-      "i" = "Check the ID and the dates. {.fn noaa_coverage} shows what a weather station has recorded."
+      "i" = if (dataset == "local-climatological-data-v2") {
+        "Check the ID and the dates. This dataset is mostly for stations in the United States, with IDs such as {.val USW00094728}."
+      } else {
+        "Check the ID and the dates. {.fn noaa_coverage} shows what a weather station has recorded."
+      }
     ), call = NULL)
   }
   if (nrow(x) == 0L) return(invisible())
@@ -328,7 +338,7 @@ ncei_table <- function(dataset, station, periods, datatypes, units, bbox = NULL,
     ncei_rows(dataset, station, period, datatypes, units, bbox, include_flags,
               include_location, cache, refresh)
   }))
-  warn_if_empty(x, station, datatypes)
+  warn_if_empty(x, station, datatypes, dataset)
   if (drop_empty) x <- drop_empty_columns(x)
   if (sorted) x <- x[do.call(order, unname(as.list(x[intersect(c("station", "date"), names(x))]))), ]
   rownames(x) <- NULL

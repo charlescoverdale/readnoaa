@@ -63,6 +63,9 @@ test_that("hourly datasets", {
   last_month <- Sys.Date() - 40
   x <- suppressWarnings(noaa_get("local-climatological-data-v2", NY, last_month, last_month + 1))
   expect_true(is.numeric(x$hourlydrybulbtemperature))
+  # Heathrow is not in it, and the service answers with an empty file
+  expect_warning(x <- noaa_get("local-climatological-data-v2", "UKM00003772", last_month, last_month + 1), "No data for station")
+  expect_identical(nrow(x), 0L)
   # Snow is in millimetres and wind in metres per second, as in the daily data
   x <- suppressWarnings(noaa_get("local-climatological-data-v2", NY, "2026-01-25", "2026-01-31"))
   expect_equal(max(x$dailysnowfall, na.rm = TRUE), max(noaa_daily(NY, "2026-01-25", "2026-01-31")$snow, na.rm = TRUE))
