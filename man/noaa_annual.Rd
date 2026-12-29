@@ -53,7 +53,9 @@ default unless you name \code{datatypes}.}
 }
 \value{
 A data frame like that of \code{\link[=noaa_daily]{noaa_daily()}}, with one row for each station
-and year. \code{date} is 1 January. A year that NOAA has nothing for has no row.
+and year. \code{date} is 1 January, also for the figures of a year that starts in
+another month. A year that NOAA has nothing for has no row. A year that is only
+partly in the period you ask for is given whole.
 }
 \description{
 Average temperature, total rain and other summaries for each year, from NOAA's
@@ -63,11 +65,24 @@ Global Summary of the Year.
 NOAA works these out from the months in \code{\link[=noaa_monthly]{noaa_monthly()}}. The average for a year
 gives every month the same weight, and is missing if a month is missing. Values
 that failed a quality check are left out.
+}
+\section{Years that do not start in January}{
+
+Heating degree days (\code{htdd}) are for a heating season. North of the equator the
+figure for 2025 is for July 2024 to June 2025, and at Central Park that is 2,387
+degree days, against 2,567 for the calendar year. South of the equator it is cooling
+degree days (\code{cldd}) that run from July to June. The dates of the first and last
+freeze (\code{fzf0} to \code{fzf9}) are for a year that starts on 1 August. For degree days in a
+calendar year, add up \code{\link[=noaa_monthly]{noaa_monthly()}}.
+}
+
+\section{Changes at the station}{
 
 The figures are not adjusted for changes at the station, such as a new
 thermometer, a move, or a city that grew around it. A trend can come from any of
 these.
 }
+
 \section{Records from other countries}{
 
 For places outside the United States,

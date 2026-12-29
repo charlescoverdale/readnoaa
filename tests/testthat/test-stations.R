@@ -57,7 +57,7 @@ test_that("searches work across the 180 degree line and near the poles", {
 
 test_that("coverage gives the years, and names unknown stations", {
   local_noaa()
-  expect_warning(x <- noaa_coverage(c("ASN00066062", "nope"), c("tmax", "PRCP")), "nope")
+  expect_warning(x <- noaa_coverage(c("ASN00066062", "NOPE"), c("tmax", "PRCP")), "NOPE")
   expect_identical(x, data.frame(station = "ASN00066062", element = c("PRCP", "TMAX"),
                                  first_year = c(1858L, 1859L), last_year = 2020L, years = c(163L, 162L)))
 })

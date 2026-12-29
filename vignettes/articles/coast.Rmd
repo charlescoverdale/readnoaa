@@ -71,7 +71,7 @@ nrow(monthly)
 
 
 
-<img src="figures/coast-hero-chart-1.png" alt="Heat map of three-month water temperature anomalies at 48 US tide gauges from 2010 to 2025, grouped into Alaska, the Pacific, the Gulf of Mexico and the Atlantic. A solid red block runs through every Alaska and Pacific gauge from 2014 to 2016, the marine heatwave known as the Blob. Smaller red blocks mark the northwest Atlantic in 2012 and the Gulf in 2023 and 2024." width="100%" />
+<img src="figures/coast-hero-chart-1.png" alt="Heat map of three-month water temperature anomalies at 48 US tide gauges from 2010 to 2025, grouped into Alaska, the Pacific, the Gulf of Mexico and the Atlantic. Nearly every gauge in Alaska and on the Pacific turns red during 2014 and stays red into 2016, the marine heatwave known as the Blob. Smaller red blocks mark the northwest Atlantic in 2012 and the Gulf in 2023 and 2024." width="100%" />
 
 From late 2013 a vast patch of warm water, nicknamed the Blob, sat off
 the Pacific coast of North America. Nearly every gauge from the Aleutians to

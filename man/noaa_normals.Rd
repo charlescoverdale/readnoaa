@@ -33,7 +33,8 @@ in New York. NOAA allows 100 at a time. Find them with \code{\link[=noaa_station
 default, \code{NULL}, gives everything the station has.}
 
 \item{start_date, end_date}{For daily and hourly normals, the part of the year you
-want, as dates in any one year. The default is the whole year.}
+want, as dates in any one year. The default is the whole year. For December to
+February, ask for the whole year and keep the rows you need.}
 
 \item{include_flags}{If \code{TRUE}, add columns that say how complete the record
 behind each normal is, and how many years it has.}

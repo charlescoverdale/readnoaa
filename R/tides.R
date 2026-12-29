@@ -354,7 +354,7 @@ check_coops <- function(reply, column, query) {
   } else if (query$product == "predictions" && !identical(query$interval, "hilo")) {
     "Subordinate stations have only {.code interval = \"hilo\"}. Otherwise, check the station ID and {.arg datum}."
   } else if (grepl("Datum", told, fixed = TRUE)) {
-    "Try another {.arg datum}, or check the station ID with {.fn noaa_tide_stations}."
+    "Try again, as NOAA can answer like this for a moment. Then try another {.arg datum}, or check the station ID with {.fn noaa_tide_stations}."
   } else {
     "Check the station ID with {.fn noaa_tide_stations}."
   }

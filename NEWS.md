@@ -62,6 +62,9 @@ These faults are in version 0.2.2:
   the daily data do, and keeps numbers that have a letter after them, such as
   `"2.82V"`. Both were `NA`: 131 of the 953 hourly readings of rain at Central Park
   in January 2024. Its times are local, not UTC, and a message says so.
+* `noaa_get("global-marine")` gives the heights of waves and swell in metres, or feet
+  in standard units. NOAA sends them as a number of half metres in both, so a wave of
+  2 metres was 4.
 * `noaa_get()` takes `bbox` in the order that its help page gives. NOAA refused
   that order, so `global-marine` could not be used.
 * `noaa_stations()` and `noaa_nearby()` find stations on both sides of the 180
@@ -76,10 +79,11 @@ These faults are in version 0.2.2:
 * `noaa_tides()` gives tide predictions, `noaa_water_level()` and
   `noaa_water_temperature()` what NOAA's gauges measured, and
   `noaa_tide_stations()` finds the station.
+* `noaa_get("local-climatological-data-v2")` has hourly weather since August 2025, in
+  metric units throughout. The help said that there was none.
 * If NOAA's website is down, an old saved copy is used, with a warning that gives
   its date. It was an error.
-* `noaa_datasets()` says which three datasets NOAA stopped updating in August 2025,
-  the hourly weather among them.
+* `noaa_datasets()` says which three datasets NOAA stopped updating in August 2025.
 * A web page, or a file that NOAA has changed, is never taken for data. The message
   says what could not be fetched, from where, and what to do.
 * A wrong input stops at once, with a message that names the argument.
@@ -88,7 +92,11 @@ These faults are in version 0.2.2:
 * `noaa_stations()` and `noaa_nearby()` say how many stations there were if they
   show only the first 25.
 * The help pages say how to find values that failed NOAA's checks, what a missing
-  day looks like, and which times are local.
+  day looks like, that a trace of rain is 0, and which times are local. That of
+  `noaa_annual()` says that heating degree days are for a season that ends in June.
+* Station IDs may be in lower case, and one that is given twice counts once.
+* `noaa_normals()` with only a `start_date` runs to the end of that year. After 2020 it
+  stopped with an error about a date that you had not given.
 * `options(readnoaa.quiet = TRUE)` turns off the messages.
 
 ## Fixes

@@ -54,7 +54,8 @@ test_that("letters in the local climatological data are read as NCEI documents t
     '"72505394728","2024-01-01T02:51:00","7","","M","VRB","CLR:00",""'
   ))
   withr::local_options(readnoaa.quiet = FALSE)
-  get <- function(...) noaa_get("local-climatological-data", "72505394728", "2024-01-01", "2024-01-01", ...)
+  for (dataset in c("local-climatological-data", "local-climatological-data-v2")) {
+  get <- function(...) noaa_get(dataset, "72505394728", "2024-01-01", "2024-01-01", ...)
   # What is lost is counted. What is documented as missing is not.
   expect_message(expect_warning(x <- get(), 'hourlywinddirection: 2 \\("VRB"\\)'), "local standard time")
   expect_identical(x$hourlyprecipitation, c(0, 0.25, NA))
@@ -63,6 +64,18 @@ test_that("letters in the local climatological data are read as NCEI documents t
   expect_identical(x$hourlywinddirection, c(NA, 40, NA))
   expect_identical(x$hourlyskyconditions[1], "OVC:08 50")
   expect_identical(x$date[1], as.POSIXct("2024-01-01 00:51", tz = "UTC"))
+  }
+})
+
+test_that("waves and swell are in metres or feet, not in NOAA's half metres", {
+  local_reply(c("STATION,DATE,WAVE_HGT,SWELL_HGT,WAVE_DIR,WIND_SPEED",
+                "4400013,2024-01-10T00:20:00,4,,18,12.0", "4400013,2024-01-10T04:20:00,6,,,12.0"))
+  get <- function(...) noaa_get("global-marine", bbox = c(42, -71, 43, -70), start_date = "2024-01-10", end_date = "2024-01-10", drop_empty = FALSE, ...)
+  # NOAA's own file for this buoy has 1.91 and 3.25 metres
+  expect_identical(get()$wave_hgt, c(2, 3))
+  expect_identical(get(units = "standard")$wave_hgt, c(6.6, 9.8))
+  expect_true(all(is.na(get()$swell_hgt)))
+  expect_identical(get()$wave_dir, c(18, NA))
 })
 
 test_that("identifiers and flags stay text", {
@@ -84,7 +97,9 @@ test_that("an area is sent as north, west, south, east", {
 
 test_that("codes in mixed case are sent as given", {
   log <- local_reply(c('"STATION","DATE","HourlyDryBulbTemperature"', '"72505394728","2024-01-01T00:51:00","5.6"'))
-  noaa_get("local-climatological-data", "72505394728", "2024-01-01", "2024-01-01", "HourlyDryBulbTemperature")
+  for (dataset in c("local-climatological-data", "local-climatological-data-v2")) {
+    noaa_get(dataset, "72505394728", "2024-01-01", "2024-01-01", "HourlyDryBulbTemperature")
+  }
   expect_match(log$urls, "dataTypes=HourlyDryBulbTemperature")
 })
 
@@ -96,7 +111,7 @@ test_that("NOAA's own explanation of a bad request is shown", {
 
 test_that("every dataset in the list needs what it says", {
   x <- noaa_datasets()
-  expect_identical(dim(x), c(12L, 4L))
+  expect_identical(dim(x), c(13L, 4L))
   expect_true(all(x$requires %in% c("", "dates", "bbox")))
 })
 

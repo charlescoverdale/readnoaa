@@ -88,6 +88,24 @@ test_that("normals are asked for as published, and have a month", {
   expect_warning(noaa_normals(NY, "monthly", start_date = "2020-01-01"), "ignored")
 })
 
+test_that("one date is enough for a part of the normals, and both must be in one year", {
+  log <- local_reply(c("STATION,DATE,DLY-TAVG-NORMAL", "USW00094728,06-01,68.1"))
+  noaa_normals(NY, "daily", start_date = "2024-06")
+  noaa_normals(NY, "daily", end_date = "2023-03-31")
+  noaa_normals(NY, "daily")
+  expect_match(log$urls[1], "startDate=2024-06-01&endDate=2024-12-31")
+  expect_match(log$urls[2], "startDate=2023-01-01&endDate=2023-03-31")
+  expect_match(log$urls[3], "startDate=2020-01-01&endDate=2020-12-31")
+  expect_error(noaa_normals(NY, "daily", start_date = "2020-12-01", end_date = "2021-02-28"), "same year.*December to\\s+February")
+})
+
+test_that("a station in lower case or given twice is asked for once", {
+  log <- local_noaa()
+  x <- noaa_daily(c("usw00094728", NY), "2024-01-01", "2024-01-02")
+  expect_match(log$urls, "stations=USW00094728(&|$)")
+  expect_false(anyDuplicated(x$date) > 0)
+})
+
 test_that("normals that the service leaves out are asked for by name", {
   # Central Park: January and February, with a gap to test the match by month.
   log <- local_noaa(function(req) {

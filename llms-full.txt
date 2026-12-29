@@ -50,7 +50,7 @@ noaa_annual(
 
 **Returns**
 
-A data frame like that of `noaa_daily()`, with one row for each station and year. `date` is 1 January. A year that NOAA has nothing for has no row.
+A data frame like that of `noaa_daily()`, with one row for each station and year. `date` is 1 January, also for the figures of a year that starts in another month. A year that NOAA has nothing for has no row. A year that is only partly in the period you ask for is given whole.
 
 **Example**
 
@@ -291,7 +291,7 @@ noaa_get(
 - `dataset`: Name of the dataset, such as `"global-hourly"`.
 - `station`: One or more station IDs, or `NULL` for datasets that go by area.
 - `start_date, end_date`: First and last day, as in `noaa_daily()`. Most datasets need them.
-- `datatypes`: Codes of the variables you want. `local-climatological-data` and `coop-hourly-precipitation` have codes in mixed case, such as `"HourlyDryBulbTemperature"`, which must be spelt exactly.
+- `datatypes`: Codes of the variables you want. `local-climatological-data` (both editions) and `coop-hourly-precipitation` have codes in mixed case, such as `"HourlyDryBulbTemperature"`, which must be spelt exactly.
 - `bbox`: An area, as `c(south, west, north, east)` in degrees. For an area across the 180 degree line, west is greater than east, as in `c(-20, 177, -15, -178)`.
 - `units`: `"metric"` (the default: degrees Celsius, millimetres, metres per second) or `"standard"` (degrees Fahrenheit, inches, miles per hour).
 - `include_flags`: If `TRUE`, add NOAA's flags for each variable.
@@ -354,7 +354,7 @@ noaa_monthly(
 
 **Returns**
 
-A data frame like that of `noaa_daily()`, with one row for each station and month. `date` is the first day of the month. A month that NOAA has nothing for has no row.
+A data frame like that of `noaa_daily()`, with one row for each station and month. `date` is the first day of the month. A month that NOAA has nothing for has no row. A month that is only partly in the period you ask for is given whole.
 
 **Example**
 
@@ -443,7 +443,7 @@ noaa_normals(
 - `station`: One or more station IDs, such as `"USW00094728"` for Central Park in New York. NOAA allows 100 at a time. Find them with `noaa_stations()` or `noaa_nearby()`.
 - `period`: `"monthly"` (12 rows), `"daily"` (366), `"hourly"` (8,760) or `"annual"` (one row, with figures for the year and the seasons).
 - `datatypes`: Codes of the normals you want, such as `"MLY-TAVG-NORMAL"`. The default, `NULL`, gives everything the station has.
-- `start_date, end_date`: For daily and hourly normals, the part of the year you want, as dates in any one year. The default is the whole year.
+- `start_date, end_date`: For daily and hourly normals, the part of the year you want, as dates in any one year. The default is the whole year. For December to February, ask for the whole year and keep the rows you need.
 - `include_flags`: If `TRUE`, add columns that say how complete the record behind each normal is, and how many years it has.
 - `include_location`: If `TRUE`, add the station's latitude, longitude and elevation in metres.
 - `drop_empty`: If `TRUE`, leave out variables without any data. This is the default unless you name `datatypes`.

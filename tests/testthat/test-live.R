@@ -60,6 +60,13 @@ test_that("hourly datasets", {
   live()
   x <- suppressWarnings(noaa_get("local-climatological-data", "72505394728", "2024-01-01", "2024-01-02"))
   expect_true(is.numeric(x$hourlydrybulbtemperature))
+  last_month <- Sys.Date() - 40
+  x <- suppressWarnings(noaa_get("local-climatological-data-v2", NY, last_month, last_month + 1))
+  expect_true(is.numeric(x$hourlydrybulbtemperature))
+  # Snow is in millimetres and wind in metres per second, as in the daily data
+  x <- suppressWarnings(noaa_get("local-climatological-data-v2", NY, "2026-01-25", "2026-01-31"))
+  expect_equal(max(x$dailysnowfall, na.rm = TRUE), max(noaa_daily(NY, "2026-01-25", "2026-01-31")$snow, na.rm = TRUE))
+  expect_equal(max(x$monthlyaveragewindspeed, na.rm = TRUE), noaa_monthly(NY, "2026-01", "2026-01")$awnd)
   x <- noaa_get("global-hourly", "72505394728", "2024-01-01", "2024-01-02")
   expect_match(x$tmp[1], "^[+-][0-9]{4},")
   x <- noaa_get("coop-hourly-precipitation", "USC00087851", "2012-01-18", "2012-01-18")
@@ -67,6 +74,10 @@ test_that("hourly datasets", {
   x <- suppressWarnings(noaa_get("global-marine", bbox = c(10, 170, 20, -170),
                                  start_date = "2010-01-01", end_date = "2010-01-02"))
   expect_gt(nrow(x), 100)
+  # A buoy off Boston, whose own file has waves of 1.91 metres at this time
+  x <- suppressWarnings(noaa_get("global-marine", bbox = c(42.2, -70.8, 42.5, -70.5),
+                                 start_date = "2024-01-10", end_date = "2024-01-10"))
+  expect_identical(x$wave_hgt[x$station == "4400013" & format(x$date, "%H:%M") == "00:20"], 2)
 })
 
 test_that("weather stations", {

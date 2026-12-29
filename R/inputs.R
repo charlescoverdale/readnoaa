@@ -14,6 +14,12 @@ check_text <- function(x, arg, example, several = TRUE, null_ok = FALSE) {
   trimws(x)
 }
 
+# Station IDs of the weather datasets: in capitals, and each one once.
+check_station <- function(station, example, several = TRUE, null_ok = FALSE) {
+  station <- check_text(station, "station", example, several, null_ok)
+  if (is.null(station)) NULL else unique(toupper(station))
+}
+
 check_choice <- function(x, choices, arg) {
   hit <- if (length(x) == 1L) match(tolower(as.character(x)), choices) else NA
   if (is.na(hit)) {
@@ -126,10 +132,10 @@ check_point <- function(lat, lon, radius_km) {
   check_number(radius_km, "radius_km", 0, Inf)
 }
 
-# Codes are upper case, except in two datasets with names such as
+# Codes are upper case, except in the datasets with names such as
 # HourlyDryBulbTemperature.
 check_datatypes <- function(datatypes, dataset = "") {
   datatypes <- check_text(datatypes, "datatypes", "TMAX", null_ok = TRUE)
-  mixed <- c("local-climatological-data", "coop-hourly-precipitation")
+  mixed <- c(LOCAL_DATA, "coop-hourly-precipitation")
   if (is.null(datatypes) || dataset %in% mixed) datatypes else toupper(datatypes)
 }

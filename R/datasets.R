@@ -27,7 +27,8 @@ noaa_datasets <- function() {
     "global-hourly", "Hourly weather observations (ISD), up to August 2025", "Hourly", "dates",
     "global-summary-of-the-day", "Daily summary of global observations (GSOD), up to August 2025", "Daily", "dates",
     "global-marine", "Marine surface observations", "Variable", "bbox",
-    "local-climatological-data", "Local climatological data (hourly, daily, monthly), in local time, up to August 2025", "Hourly/Daily/Monthly", "dates",
+    "local-climatological-data-v2", "Local climatological data (hourly, daily, monthly), in local time", "Hourly/Daily/Monthly", "dates",
+    "local-climatological-data", "The older edition of the same, up to August 2025", "Hourly/Daily/Monthly", "dates",
     "coop-hourly-precipitation", "Cooperative observer hourly precipitation", "Hourly", "dates"
   ), ncol = 4L, byrow = TRUE)
   stats::setNames(as.data.frame(x), c("dataset", "description", "frequency", "requires"))
@@ -73,7 +74,7 @@ ENDED <- c("global-hourly", "global-summary-of-the-day", "local-climatological-d
 #' }
 noaa_datatypes <- function(dataset, station, start_date = NULL, end_date = NULL, cache = TRUE) {
   dataset <- check_text(dataset, "dataset", "daily-summaries", several = FALSE)
-  station <- check_text(station, "station", "USW00094728", several = FALSE)
+  station <- check_station(station, "USW00094728", several = FALSE)
   period  <- check_dates(start_date, end_date, null_ok = TRUE)
   check_flags(cache = cache)
   year <- function(date) as.integer(substr(date, 1L, 4L))

@@ -134,7 +134,7 @@ noaa_nearby <- function(lat, lon, radius_km = 50, datatypes = NULL, active_since
 #' }
 noaa_coverage <- function(station, datatypes = NULL, cache = TRUE, refresh = FALSE,
                           element = NULL) {
-  station   <- check_text(station, "station", "USW00094728")
+  station   <- check_station(station, "USW00094728")
   datatypes <- check_datatypes(old_element(datatypes, element))
   check_flags(cache = cache, refresh = refresh)
 

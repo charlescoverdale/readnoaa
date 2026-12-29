@@ -145,13 +145,17 @@ read_ncei <- function(text, dataset, units = "metric") {
   x <- read_dates(x, dataset)
   if (dataset == "global-summary-of-the-day") x <- fix_gsod_pressure(x)
   if (dataset %in% CONVERTED_HERE) x <- convert_units(x, dataset, units)
+  if (dataset == "global-marine") x <- marine_heights(x, units)
   x
 }
+
+# Hourly, daily and monthly figures in one table. Version 2 replaced the first in 2025.
+LOCAL_DATA <- c("local-climatological-data", "local-climatological-data-v2")
 
 # Turn a dataset's missing codes into NA. One dataset's code is another's data, so
 # each is matched only where NCEI documents it.
 blank_missing <- function(value, column, dataset) {
-  lcd <- dataset == "local-climatological-data"
+  lcd <- dataset %in% LOCAL_DATA
   if (startsWith(dataset, "normals-") || (lcd && startsWith(column, "normals")) ||
       (dataset == "coop-hourly-precipitation" && column %in% hourly_rain(column))) {
     # The 1991-2020 normals use only -9999. The others are in the 1981-2010
@@ -255,6 +259,17 @@ convert_units <- function(x, dataset, units) {
     convert("sndp", function(v) round(v * 25.4, 1))
   } else {
     convert(c("slp", "stp"), function(v) round(v / 33.86389, 2))
+  }
+  x
+}
+
+# The marine archive has the heights of waves and swell as whole numbers of half
+# metres (IMMA format, field WH). The service sends that number whatever the units.
+marine_heights <- function(x, units) {
+  for (column in intersect(c("wave_hgt", "swell_hgt", "hgt_of_swell2"), names(x))) {
+    if (!is.numeric(x[[column]])) next
+    metres <- x[[column]] / 2
+    x[[column]] <- if (units == "metric") metres else round(metres / 0.3048, 1)
   }
   x
 }

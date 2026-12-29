@@ -77,6 +77,9 @@ need one request.
 
 A day on which the station reported nothing has no row. A day with some readings
 has \code{NA} for the others. Count the rows before you add up a year of rain.
+
+A trace, too little rain or snow to measure, is 0. With \code{include_flags = TRUE} its
+first mark is \code{T}. Central Park had 44 such days of rain in 2024.
 }
 
 \section{Values that failed a quality check}{

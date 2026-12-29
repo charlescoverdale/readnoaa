@@ -54,7 +54,8 @@ default unless you name \code{datatypes}.}
 \value{
 A data frame like that of \code{\link[=noaa_daily]{noaa_daily()}}, with one row for each station
 and month. \code{date} is the first day of the month. A month that NOAA has nothing
-for has no row.
+for has no row. A month that is only partly in the period you ask for is given
+whole.
 }
 \description{
 Average temperature, total rain and more than 40 other summaries for each month,

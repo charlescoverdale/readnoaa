@@ -31,8 +31,8 @@ noaa_get(
 \item{start_date, end_date}{First and last day, as in \code{\link[=noaa_daily]{noaa_daily()}}. Most datasets
 need them.}
 
-\item{datatypes}{Codes of the variables you want. \code{local-climatological-data} and
-\code{coop-hourly-precipitation} have codes in mixed case, such as
+\item{datatypes}{Codes of the variables you want. \code{local-climatological-data} (both
+editions) and \code{coop-hourly-precipitation} have codes in mixed case, such as
 \code{"HourlyDryBulbTemperature"}, which must be spelt exactly.}
 
 \item{bbox}{An area, as \code{c(south, west, north, east)} in degrees. For an area
@@ -69,24 +69,34 @@ needs.
 \details{
 \strong{Three of them have ended.} NOAA stopped adding to \code{global-hourly},
 \code{global-summary-of-the-day} and \code{local-climatological-data} on 29 August 2025. For
-hourly weather since then, use the
-\href{https://CRAN.R-project.org/package=worldmet}{worldmet} package.
+hourly weather since then use \code{local-climatological-data-v2}, which is mostly for
+stations in the United States. For the rest of the world there is the
+\href{https://CRAN.R-project.org/package=worldmet}{worldmet} package: from this service,
+NOAA's newest hourly dataset comes without its dates and stations.
 
-Station IDs differ between datasets. The daily, monthly and annual summaries and
-the normals use IDs such as \code{"USW00094728"}. The hourly ones and
-\code{global-summary-of-the-day} use IDs such as \code{"72505394728"}.
+Station IDs differ between datasets. The daily, monthly and annual summaries, the
+normals and \code{local-climatological-data-v2} use IDs such as \code{"USW00094728"}. The
+three that have ended use IDs such as \code{"72505394728"}.
 }
 \section{Times and units}{
 
 \itemize{
-\item \strong{\code{global-hourly} and \code{global-marine}} have times in UTC.
-\code{local-climatological-data} gives the station's local standard time, without
+\item \strong{\code{global-hourly} and \code{global-marine}} have times in UTC. Both editions of
+\code{local-climatological-data} give the station's local standard time, without
 daylight saving. R labels it UTC, and a message reminds you. New York is five
 hours behind UTC.
-\item \strong{\code{local-climatological-data}}: a trace of rain or snow (\code{T}) is 0, as in
-GHCN-Daily. Letters that NOAA adds to a number, such as \code{s} for suspect, are
-removed. In metric units, NOAA leaves degree days, departures from normal and
-the heaviest short bursts of rain in Fahrenheit and inches.
+\item \strong{\code{local-climatological-data}}, both editions: a trace of rain or snow (\code{T}) is 0,
+as in GHCN-Daily. Letters that NOAA adds to a number, such as \code{s} for suspect, are
+removed. In the older edition, metric units are not metric throughout. NOAA leaves
+degree days, departures from normal and the heaviest short bursts of rain in
+Fahrenheit and inches, and the month's average wind (\code{awnd}) in miles per hour. Snow
+is in centimetres there, and in millimetres in version 2 and \code{\link[=noaa_daily]{noaa_daily()}}.
+\item \strong{\code{global-marine}}: heights of waves and swell are in metres, or feet in standard
+units, to the nearest half metre. NOAA sends them as a number of half metres in
+both, and readnoaa converts them. Their directions are in tens of degrees, from 1
+to 36, with 0 for calm and 37 or 38 for a confused sea. Wind in standard units is in
+knots. Other columns, such as \code{visibility} and \code{ship_spd}, hold codes that are
+explained in the \href{https://www.ncei.noaa.gov/data/international-comprehensive-ocean-atmosphere/v3/doc/R3.0-imma1_short.pdf}{guide to the format}.
 \item \strong{\code{global-summary-of-the-day}}: days are UTC. Metric units are degrees Celsius,
 metres per second, kilometres, hectopascals and millimetres. Standard units are
 degrees Fahrenheit, knots, miles, inches of mercury and inches. \code{frshtt} is six
