@@ -27,6 +27,7 @@ Version: 0.2.2.9000. License: MIT.
 ## Guides
 
 - [Tides and water levels](https://charlescoverdale.github.io/readnoaa/articles/tides.html)
+- [The US coast in five charts](https://charlescoverdale.github.io/readnoaa/articles/coast.html)
 
 ## Documentation
 
