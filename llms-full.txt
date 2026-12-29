@@ -551,7 +551,9 @@ noaa_tide_stations(
 **Arguments**
 
 - `type`: `"waterlevels"`, `"tidepredictions"` or `"watertemp"`.
+- `text`: Part of a station's name, in upper or lower case.
 - `state`: One or more codes of a state or territory, such as `c("CA", "OR")`.
+- `bbox`: An area, as `c(south, west, north, east)` in degrees. For an area across the 180 degree line, west is greater than east, as in `c(-20, 177, -15, -178)`.
 - `lat, lon`: A point, in degrees, to find the stations within `radius_km` of it, nearest first.
 - `radius_km`: How far to look, in kilometres.
 - `limit`: The most stations to return.

@@ -74,7 +74,7 @@ the normals use IDs such as \code{"USW00094728"}. The hourly ones and
 \section{Times and units}{
 
 \itemize{
-\item \strong{Hourly datasets} have times in UTC, with one exception.
+\item \strong{\code{global-hourly} and \code{global-marine}} have times in UTC.
 \code{local-climatological-data} gives the station's local standard time, without
 daylight saving. R labels it UTC, and a message reminds you. New York is five
 hours behind UTC.

@@ -13,6 +13,7 @@
 #' - `"watertemp"`: stations with a thermometer in the water, for
 #'   [noaa_water_temperature()].
 #'
+#' @inheritParams noaa_stations
 #' @inheritParams noaa_nearby
 #' @param type `"waterlevels"`, `"tidepredictions"` or `"watertemp"`.
 #' @param state One or more codes of a state or territory, such as `c("CA", "OR")`.

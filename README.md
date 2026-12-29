@@ -277,8 +277,8 @@ charts](https://charlescoverdale.github.io/readnoaa/articles/coast.html).
   north-west London, is listed to the east of Greenwich
 - **Units.** Metric unless you ask for `units = "standard"`. Normals are
   always in degrees Fahrenheit and inches
-- **Time.** Tides, water levels and hourly weather are in UTC, and `tz`
-  shows tides and water levels in local time. The dataset
+- **Time.** Tides and water levels are in UTC unless you give `tz`. So
+  is the hourly weather in the dataset `global-hourly`, but
   `local-climatological-data` is in the station’s standard time
 - **Saved files.** Downloads are kept in
   `tools::R_user_dir("readnoaa", "cache")` and used for 30 days, or for

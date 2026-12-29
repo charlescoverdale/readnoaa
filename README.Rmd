@@ -227,7 +227,7 @@ There is a guide, [Tides and water levels](https://charlescoverdale.github.io/re
 - **Doubtful values.** NOAA checks every daily value and marks the ones that fail, but publishes them all. So does `noaa_daily()`: `include_flags = TRUE` adds the marks, and its help page shows how to remove those values. Monthly and annual figures leave them out
 - **Positions.** They are NOAA's, and a few are wrong. Hampstead, in north-west London, is listed to the east of Greenwich
 - **Units.** Metric unless you ask for `units = "standard"`. Normals are always in degrees Fahrenheit and inches
-- **Time.** Tides, water levels and hourly weather are in UTC, and `tz` shows tides and water levels in local time. The dataset `local-climatological-data` is in the station's standard time
+- **Time.** Tides and water levels are in UTC unless you give `tz`. So is the hourly weather in the dataset `global-hourly`, but `local-climatological-data` is in the station's standard time
 - **Saved files.** Downloads are kept in `tools::R_user_dir("readnoaa", "cache")` and used for 30 days, or for one day if they are recent. Tide predictions are kept for good. `refresh = TRUE` downloads again
 - **When NOAA is down,** you get the saved copy and a warning with its date
 - **Speed.** The package sends about one request every two seconds. Fifty years of daily weather take two minutes, and fifty years of monthly weather take a moment

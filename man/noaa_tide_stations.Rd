@@ -23,7 +23,13 @@ noaa_tide_stations(
 \arguments{
 \item{type}{\code{"waterlevels"}, \code{"tidepredictions"} or \code{"watertemp"}.}
 
+\item{text}{Part of a station's name, in upper or lower case.}
+
 \item{state}{One or more codes of a state or territory, such as \code{c("CA", "OR")}.}
+
+\item{bbox}{An area, as \code{c(south, west, north, east)} in degrees. For an area
+across the 180 degree line, west is greater than east, as in
+\code{c(-20, 177, -15, -178)}.}
 
 \item{lat, lon}{A point, in degrees, to find the stations within \code{radius_km} of it,
 nearest first.}

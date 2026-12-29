@@ -246,7 +246,7 @@ noaa_normals <- function(station, period = "monthly", datatypes = NULL, start_da
 #' `global-summary-of-the-day` use IDs such as `"72505394728"`.
 #'
 #' @section Times and units:
-#' - **Hourly datasets** have times in UTC, with one exception.
+#' - **`global-hourly` and `global-marine`** have times in UTC.
 #'   `local-climatological-data` gives the station's local standard time, without
 #'   daylight saving. R labels it UTC, and a message reminds you. New York is five
 #'   hours behind UTC.
