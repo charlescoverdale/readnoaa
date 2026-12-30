@@ -42,7 +42,7 @@
 <div class="section level3">
 <h3 id="correction-the-monthly-wet-bulb-temperature-development-version">Correction: the monthly wet-bulb temperature<a class="anchor" aria-label="anchor" href="#correction-the-monthly-wet-bulb-temperature-development-version"></a></h3>
 <ul><li>
-<code><a href="../reference/noaa_monthly.html">noaa_monthly()</a></code> gave the average wet-bulb temperature (<code>AWBT</code>) ten times too small: 2.1 C for the 21.15 C of July 2024 at Central Park, and 35.8 F for 70.1 F. So did <code>noaa_get("global-summary-of-the-month")</code>. NOAA’s service makes the mistake when it converts units, so the package now asks for this variable as published and converts it. This takes one more request when <code>AWBT</code> is among the variables. Version 0.2.2 has the fault too.</li>
+<code><a href="../reference/noaa_monthly.html">noaa_monthly()</a></code> gave the average wet-bulb temperature (<code>AWBT</code>) ten times too small: 2.1 C for the 21.15 C of July 2024 at Central Park, and 35.8 F for 70.1 F. So did <code>noaa_get("global-summary-of-the-month")</code>. NOAA’s service makes the mistake when it converts units, so the package now asks for this variable as published and converts it. This takes one more request when the station has <code>AWBT</code>. Version 0.2.2 has the fault too.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="variables-of-the-normals-development-version">Variables of the normals<a class="anchor" aria-label="anchor" href="#variables-of-the-normals-development-version"></a></h3>
