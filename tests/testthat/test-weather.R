@@ -43,6 +43,14 @@ test_that("the wet-bulb temperature of a month is the one NOAA publishes", {
   expect_length(log$urls, before + 1L)
 })
 
+test_that("a station without a wet bulb takes one request", {
+  log <- local_noaa(function(req) respond(c("STATION,DATE,AWBT,TAVG", "A,2024-07,,20.1", "A,2024-08,,19.4")))
+  x <- noaa_monthly("A", "2024-07", "2024-08")
+  expect_true(all(is.na(x$awbt)))
+  expect_identical(x$tavg, c(20.1, 19.4))
+  expect_length(log$urls, 1L)
+})
+
 test_that("a month without a published wet bulb is NA, and rows are matched by station and month", {
   local_noaa(function(req) {
     if (is.null(httr2::url_parse(req$url)$query$units)) {

@@ -72,7 +72,7 @@ ncei_rows <- function(dataset, station, period, datatypes, units, ...) {
     new  <- setdiff(names(more), names(x))
     x[new] <- more[match(key(x), key(more)), new]
   }
-  if (dataset == "global-summary-of-the-month" && is.numeric(x$awbt)) {
+  if (dataset == "global-summary-of-the-month" && is.numeric(x$awbt) && !all(is.na(x$awbt))) {
     as_published <- read_ncei(ncei_text(dataset, station, period, "AWBT", units = NULL, ...), dataset)
     x$awbt <- wet_bulb(x, as_published, units)
   }
