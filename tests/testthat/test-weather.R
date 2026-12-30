@@ -18,6 +18,42 @@ test_that("monthly and annual dates are the first day", {
   expect_identical(c(x$prcp[1], x$tavg[1]), c(1152.8, 14.1))
 })
 
+test_that("the wet-bulb temperature of a month is the one NOAA publishes", {
+  # Real replies for July and August 2024. Asked for units, the service sends a tenth of
+  # the wet bulb.
+  reply <- function(req) {
+    q <- httr2::url_parse(req$url)$query
+    wet <- if (is.null(q$units)) c("21.15", "19.32") else if (q$units == "metric") c("2.1", "1.9") else c("35.8", "35.5")
+    dew <- if (is.null(q$units)) c("18.35", "16.61") else if (q$units == "metric") c("18.4", "16.6") else c("65.0", "61.9")
+    if (identical(q$dataTypes, "ADPT")) return(respond(c("STATION,DATE,ADPT", sprintf("%s,2024-0%d,%s", NY, 7:8, dew))))
+    respond(c("STATION,DATE,ADPT,AWBT", sprintf("%s,2024-0%d,%s,%s", NY, 7:8, dew, wet)))
+  }
+  log <- local_noaa(reply)
+  x <- noaa_monthly(NY, "2024-07", "2024-08")
+  expect_identical(x$awbt, c(21.15, 19.32))
+  expect_identical(x$adpt, c(18.4, 16.6))
+  expect_true(all(x$awbt > x$adpt))
+  expect_match(log$urls[2], "dataTypes=AWBT")
+  expect_no_match(log$urls[2], "units=")
+  expect_equal(noaa_monthly(NY, "2024-07", "2024-08", "AWBT", units = "standard")$awbt, c(70.1, 66.8))
+  expect_identical(noaa_get("global-summary-of-the-month", NY, "2024-07", "2024-08", "AWBT")$awbt, x$awbt)
+  # Nothing more is asked for if the wet bulb is not wanted.
+  before <- length(log$urls)
+  noaa_monthly(NY, "2024-07", "2024-08", "ADPT")
+  expect_length(log$urls, before + 1L)
+})
+
+test_that("a month without a published wet bulb is NA, and rows are matched by station and month", {
+  local_noaa(function(req) {
+    if (is.null(httr2::url_parse(req$url)$query$units)) {
+      respond(c("STATION,DATE,AWBT", "B,2024-07,10.04", "A,2024-08,", "A,2024-07,20.06"))
+    } else {
+      respond(c("STATION,DATE,AWBT", "A,2024-07,2.0", "A,2024-08,1.0", "A,2024-09,1.0", "B,2024-07,1.0"))
+    }
+  })
+  expect_equal(noaa_monthly(c("A", "B"), "2024-07", "2024-09")$awbt, c(20.06, NA, NA, 10.04))
+})
+
 test_that("a month as the end of a period means its last day", {
   log <- local_noaa()
   noaa_daily(NY, "2024-01", "2024-02")

@@ -72,7 +72,21 @@ ncei_rows <- function(dataset, station, period, datatypes, units, ...) {
     new  <- setdiff(names(more), names(x))
     x[new] <- more[match(key(x), key(more)), new]
   }
+  if (dataset == "global-summary-of-the-month" && is.numeric(x$awbt)) {
+    as_published <- read_ncei(ncei_text(dataset, station, period, "AWBT", units = NULL, ...), dataset)
+    x$awbt <- wet_bulb(x, as_published, units)
+  }
   x
+}
+
+# NCEI publishes a month's average wet-bulb temperature in Celsius. Asked for units,
+# the service sends a tenth of it: 2.1 for the 21.15 of July 2024 at Central Park, and
+# 35.8 F. So it is asked for once more as published, and converted here.
+wet_bulb <- function(x, as_published, units) {
+  key     <- function(d) paste(d$station, d$date)
+  celsius <- as_published$awbt[match(key(x), key(as_published))]
+  if (is.null(celsius)) celsius <- rep(NA_real_, nrow(x))
+  if (units == "metric") celsius else round(celsius * 9 / 5 + 32, 1)
 }
 
 # NCEI explains a request it cannot answer in JSON, such as

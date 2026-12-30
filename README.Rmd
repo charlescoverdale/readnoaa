@@ -75,14 +75,15 @@ We built `readnoaa` to make everyday weather records easy to get. It covers dail
 ## Installation
 
 ```r
-install.packages("readnoaa")
-
-# Or install the development version from GitHub
+# The version this page describes
 # install.packages("devtools")
 devtools::install_github("charlescoverdale/readnoaa")
+
+# The version on CRAN
+install.packages("readnoaa")
 ```
 
-This page describes the development version. The [change log](https://charlescoverdale.github.io/readnoaa/news/) lists what differs from the version on CRAN.
+The examples on this page need the version on GitHub. The [change log](https://charlescoverdale.github.io/readnoaa/news/) lists what differs from the version on CRAN.
 
 ## Examples
 

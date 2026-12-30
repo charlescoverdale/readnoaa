@@ -21,6 +21,9 @@ test_that("monthly and annual weather", {
   live()
   # Rounded, because NOAA works the summaries out again from time to time.
   expect_equal(noaa_monthly(NY, "2024-01", "2024-01", "PRCP")$prcp, 134.1, tolerance = 0.02)
+  # The service sends a tenth of this one if it is asked for units.
+  wet <- noaa_daily(NY, "2024-07-01", "2024-07-31", "AWBT")$awbt
+  expect_equal(noaa_monthly(NY, "2024-07", "2024-07", "AWBT")$awbt, mean(wet), tolerance = 0.005)
   expect_gt(max(noaa_monthly(NY, days_ago(300), days_ago(0), "TMAX")$date), Sys.Date() - 120)
   x <- noaa_annual(NY, "2020-01-01", format(Sys.Date()), "TAVG")
   expect_equal(x$tavg[1], 14.1, tolerance = 0.02)
