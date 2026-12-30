@@ -1,5 +1,12 @@
 # readnoaa (development version)
 
+## Variables of the daily and hourly normals
+
+* `noaa_datatypes()` found nothing for daily and hourly normals between 11 January and 9
+  February of any year, and said to check the station. It asked for 31 days that ran past
+  New Year, and NOAA answers that with no rows. It now asks for the whole year.
+* The README said that an unknown station or variable is an error. It is a warning.
+
 ## Cut to fifteen functions
 
 The functions that download data are all here, with four new ones for tides and

@@ -44,7 +44,8 @@ For other datasets, a sample of the station's data is downloaded and the columns
 with data in them are listed. The sample is the whole record for the monthly and
 annual summaries, and otherwise the 31 days up to \code{end_date}. Without one, they are
 the 31 days up to ten days ago, or up to 20 August 2025 for the datasets that
-ended that month.
+ended that month. Daily and hourly normals describe one year with no date, so for them
+it is the whole year, or the days of it up to \code{end_date}.
 }
 \examples{
 \donttest{

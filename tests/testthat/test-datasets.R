@@ -148,3 +148,16 @@ test_that("data types come from the inventory, or from a sample", {
   # In the spelling that the service accepts
   expect_identical(noaa_datatypes("normals-monthly-1991-2020", NY), c("MLY-TMAX-NORMAL", "MLY-TMIN-NORMAL"))
 })
+
+test_that("daily and hourly normals are never asked for across a New Year", {
+  # NOAA answers a range that runs past 31 December with no rows
+  for (dataset in c("normals-daily-1991-2020", "normals-hourly-1991-2020")) {
+    log <- local_reply(c('"STATION","DATE","DLY-TMAX-NORMAL"', '"USW00094728","01-01","39.7"'))
+    expect_identical(noaa_datatypes(dataset, NY), "DLY-TMAX-NORMAL")
+    expect_match(log$urls, "startDate=2020-01-01&endDate=2020-12-31")
+    noaa_datatypes(dataset, NY, end_date = "2026-01-09")
+    noaa_datatypes(dataset, NY, start_date = "2025-12-20")
+    expect_match(log$urls[2], "startDate=2026-01-01&endDate=2026-01-09")
+    expect_match(log$urls[3], "startDate=2025-12-20&endDate=2025-12-31")
+  }
+})
