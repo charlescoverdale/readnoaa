@@ -2,6 +2,17 @@
 
 ## readnoaa (development version)
 
+### Correction: the monthly wet-bulb temperature
+
+- [`noaa_monthly()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_monthly.md)
+  gave the average wet-bulb temperature (`AWBT`) ten times too small:
+  2.1 C for the 21.15 C of July 2024 at Central Park, and 35.8 F for
+  70.1 F. So did `noaa_get("global-summary-of-the-month")`. NOAA’s
+  service makes the mistake when it converts units, so the package now
+  asks for this variable as published and converts it. This takes one
+  more request when `AWBT` is among the variables. Version 0.2.2 has the
+  fault too.
+
 ### Variables of the normals
 
 - [`noaa_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datatypes.md)
