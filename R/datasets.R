@@ -52,8 +52,8 @@ ENDED <- c("global-hourly", "global-summary-of-the-day", "local-climatological-d
 #' with data in them are listed. The sample is the whole record for the monthly and
 #' annual summaries, and otherwise the 31 days up to `end_date`. Without one, they are
 #' the 31 days up to ten days ago, or up to 20 August 2025 for the datasets that
-#' ended that month. Daily and hourly normals describe one year with no date, so for them
-#' it is the whole year, or the days of it up to `end_date`.
+#' ended that month. Monthly, daily and hourly normals describe one year with no date,
+#' so for them it is the whole year, or the part of it up to `end_date`.
 #'
 #' @inheritParams noaa_daily
 #' @param dataset Name of the dataset, such as `"daily-summaries"`. See
@@ -89,10 +89,16 @@ noaa_datatypes <- function(dataset, station, start_date = NULL, end_date = NULL,
   } else {
     whole <- dataset %in% c("global-summary-of-the-month", "global-summary-of-the-year")
     # Normals have no year, and a range that runs past 31 December gets no rows
-    if (grepl("^normals-(daily|hourly)", dataset)) {
+    if (grepl("^normals-(monthly|daily|hourly)", dataset)) {
       if (is.null(period$start) && is.null(period$end)) period <- list(start = "2020-01-01", end = "2020-12-31")
       if (is.null(period$start)) period$start <- paste0(year(period$end), "-01-01")
       if (is.null(period$end)) period$end <- paste0(year(period$start), "-12-31")
+      if (year(period$start) != year(period$end)) {
+        cli::cli_abort(c(
+          "{.arg start_date} and {.arg end_date} must be in the same year.",
+          "i" = "Normals have no year. Leave the dates out for the whole of it."
+        ))
+      }
     }
     if (is.null(period$end)) {
       last <- if (dataset %in% ENDED) as.Date("2025-08-20") else Sys.Date() - 10

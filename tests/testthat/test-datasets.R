@@ -149,15 +149,15 @@ test_that("data types come from the inventory, or from a sample", {
   expect_identical(noaa_datatypes("normals-monthly-1991-2020", NY), c("MLY-TMAX-NORMAL", "MLY-TMIN-NORMAL"))
 })
 
-test_that("daily and hourly normals are never asked for across a New Year", {
+test_that("monthly, daily and hourly normals are never asked for across a New Year", {
   # NOAA answers a range that runs past 31 December with no rows
-  for (dataset in c("normals-daily-1991-2020", "normals-hourly-1991-2020")) {
+  for (dataset in paste0("normals-", c("monthly", "daily", "hourly"), "-1991-2020")) {
     log <- local_reply(c('"STATION","DATE","DLY-TMAX-NORMAL"', '"USW00094728","01-01","39.7"'))
     expect_identical(noaa_datatypes(dataset, NY), "DLY-TMAX-NORMAL")
-    expect_match(log$urls, "startDate=2020-01-01&endDate=2020-12-31")
     noaa_datatypes(dataset, NY, end_date = "2026-01-09")
     noaa_datatypes(dataset, NY, start_date = "2025-12-20")
-    expect_match(log$urls[2], "startDate=2026-01-01&endDate=2026-01-09")
-    expect_match(log$urls[3], "startDate=2025-12-20&endDate=2025-12-31")
+    asked <- sub(".*startDate=([0-9-]+)&endDate=([0-9-]+).*", "\\1 to \\2", log$urls)
+    expect_identical(unique(asked), c("2020-01-01 to 2020-12-31", "2026-01-01 to 2026-01-09", "2025-12-20 to 2025-12-31"))
+    expect_error(noaa_datatypes(dataset, NY, "2025-12-20", "2026-01-09"), "must be in the same year")
   }
 })
