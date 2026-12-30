@@ -17,7 +17,7 @@ records as a data frame. It handles these steps:
 
 - Each station has a code, which you can look up by name or place
 - NOAA returns an empty table if a station or a variable doesn’t exist.
-  The package gives you an error
+  The package warns you
 - Some datasets use numbers such as -9999 for a missing value. These
   become `NA`
 - Long requests for tides are split up, because NOAA limits how much you

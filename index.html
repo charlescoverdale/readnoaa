@@ -65,7 +65,7 @@
 <p><code>readnoaa</code> has functions for finding a station and downloading its records as a data frame. It handles these steps:</p>
 <ul>
 <li>Each station has a code, which you can look up by name or place</li>
-<li>NOAA returns an empty table if a station or a variable doesn’t exist. The package gives you an error</li>
+<li>NOAA returns an empty table if a station or a variable doesn’t exist. The package warns you</li>
 <li>Some datasets use numbers such as -9999 for a missing value. These become <code>NA</code>
 </li>
 <li>Long requests for tides are split up, because NOAA limits how much you can ask for at once</li>
