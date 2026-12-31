@@ -45,6 +45,10 @@
 <code><a href="../reference/noaa_monthly.html">noaa_monthly()</a></code> gave the average wet-bulb temperature (<code>AWBT</code>) ten times too small: 2.1 C for the 21.15 C of July 2024 at Central Park, and 35.8 F for 70.1 F. So did <code>noaa_get("global-summary-of-the-month")</code>. NOAA’s service makes the mistake when it converts units, so the package now asks for this variable as published and converts it. This takes one more request when the station has <code>AWBT</code>. Version 0.2.2 has the fault too.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="a-station-that-noaa-leaves-out-for-a-while-development-version">A station that NOAA leaves out for a while<a class="anchor" aria-label="anchor" href="#a-station-that-noaa-leaves-out-for-a-while-development-version"></a></h3>
+<ul><li>The warning for a station without data also says to try again later. On 30 December 2026 NOAA’s service had nothing for one in Minnesota, <code>USC00218450</code>. The next day it did.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="variables-of-the-normals-development-version">Variables of the normals<a class="anchor" aria-label="anchor" href="#variables-of-the-normals-development-version"></a></h3>
 <ul><li>
 <code><a href="../reference/noaa_datatypes.html">noaa_datatypes()</a></code> found nothing for monthly, daily and hourly normals between 11 January and 9 February of any year, and said to check the station. It asked for 31 days that ran past New Year, and NOAA answers that with no rows. It now asks for the whole year, and stops if both dates are given and are in different years.</li>

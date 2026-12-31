@@ -13,6 +13,12 @@
   more request when the station has `AWBT`. Version 0.2.2 has the fault
   too.
 
+### A station that NOAA leaves out for a while
+
+- The warning for a station without data also says to try again later.
+  On 30 December 2026 NOAA’s service had nothing for one in Minnesota,
+  `USC00218450`. The next day it did.
+
 ### Variables of the normals
 
 - [`noaa_datatypes()`](https://charlescoverdale.github.io/readnoaa/reference/noaa_datatypes.md)

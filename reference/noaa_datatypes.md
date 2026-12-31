@@ -73,7 +73,7 @@ Other datasets:
 # \donttest{
 op <- options(readnoaa.cache_dir = file.path(tempdir(), "readnoaa"))
 try(noaa_datatypes("global-summary-of-the-month", "USW00094728"))
-#> Downloading global-summary-of-the-month (1750-01-01 to 2026-12-20) from NOAA.
+#> Downloading global-summary-of-the-month (1750-01-01 to 2026-12-21) from NOAA.
 #>  [1] "ADPT" "ASLP" "ASTP" "AWBT" "AWND" "CDSD" "CLDD" "DP01" "DP10" "DP1X"
 #> [11] "DSND" "DSNW" "DT00" "DT32" "DX32" "DX70" "DX90" "DYFG" "DYHF" "DYNT"
 #> [21] "DYSD" "DYSN" "DYTS" "DYXP" "DYXT" "EMNT" "EMSD" "EMSN" "EMXP" "EMXT"
