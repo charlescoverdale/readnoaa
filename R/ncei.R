@@ -327,7 +327,7 @@ warn_if_empty <- function(x, station, datatypes, dataset) {
       "i" = if (dataset == "local-climatological-data-v2") {
         "Check the ID and the dates. This dataset is mostly for stations in the United States, with IDs such as {.val USW00094728}."
       } else {
-        "Check the ID and the dates. {.fn noaa_coverage} shows what a weather station has recorded."
+        "Check the ID and the dates. {.fn noaa_coverage} shows what a weather station has recorded. If it has these dates, try again later: NOAA's service can leave out a station for a while."
       }
     ), call = NULL)
   }
