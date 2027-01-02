@@ -114,6 +114,8 @@ These faults are in version 0.2.2:
   lost from a column of numbers.
 * `noaa_stations()` and `noaa_nearby()` say how many stations there were if they
   show only the first 25.
+* The help of `noaa_annual()` says that the columns for the first and last freeze (`fzf0`
+  to `fzf9`) hold a temperature, and that the date is in the flags.
 * The help pages say how to find values that failed NOAA's checks, what a missing
   day looks like, that a trace of rain is 0, and which times are local. That of
   `noaa_annual()` says that heating degree days are for a season that ends in June.

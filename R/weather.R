@@ -165,9 +165,13 @@ noaa_monthly <- function(station, start_date, end_date, datatypes = NULL, units 
 #' Heating degree days (`htdd`) are for a heating season. North of the equator the
 #' figure for 2025 is for July 2024 to June 2025, and at Central Park that is 2,387
 #' degree days, against 2,567 for the calendar year. South of the equator it is cooling
-#' degree days (`cldd`) that run from July to June. The dates of the first and last
-#' freeze (`fzf0` to `fzf9`) are for a year that starts on 1 August. For degree days in a
-#' calendar year, add up [noaa_monthly()].
+#' degree days (`cldd`) that run from July to June. For degree days in a calendar year,
+#' add up [noaa_monthly()].
+#'
+#' The columns for the first and last freeze (`fzf0` to `fzf9`) are for a year that
+#' starts on 1 August, and hold the temperature on the day, not the date. The date is in
+#' the flags: with `include_flags = TRUE`, `"W,1125"` in `fzf0_attributes` means 25
+#' November.
 #'
 #' @section Changes at the station:
 #' The figures are not adjusted for changes at the station, such as a new

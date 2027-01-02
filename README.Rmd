@@ -192,13 +192,13 @@ local({
     geom_point(data = top, colour = blue, size = 2.8) +
     tag(top$datetime + 5000, top$water_level + 0.02, sprintf("%.1f metres, %s on %s", top$water_level, sub("^0", "", format(top$datetime, "%H:%M")), trimws(format(top$datetime, "%e %B"))), blue) +
     tag(as.POSIXct("2012-10-30 09:30", tz = "America/New_York"), 2.5, "Measured", blue, hjust = 0.5) +
-    tag(as.POSIXct("2012-10-29 21:30", tz = "America/New_York"), 1.72, "Tide table", "#7b8895", hjust = 0.5) +
+    tag(max(tide$datetime) + 6000, 0.78, "Tide\ntable", "#7b8895") +
     scale_y_continuous(breaks = 0:4, limits = c(-0.1, 4.7), expand = c(0, 0)) +
     scale_x_datetime(date_breaks = "1 day", labels = function(x) trimws(format(x, "%e %B", tz = "America/New_York"))) +
     words(sprintf("Hurricane Sandy pushed the sea %.1f metres above the predicted tide", max(sea$water_level - approx(as.numeric(tide$datetime), tide$prediction, as.numeric(sea$datetime))$y, na.rm = TRUE)),
           "Height of the sea at the Battery, New York, in 2012, metres above average low tide (MLLW)",
           "NOAA, station 8518750") +
-    theme_readme(right = 20)
+    coord_cartesian(clip = "off") + theme_readme(right = 40)
 })
 ```
 
